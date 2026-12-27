@@ -193,9 +193,7 @@ $(document).ready(function() {
 
         var oldTheme = reversiSetting.mTheme;
         reversiSetting.mTheme = $("#mTheme .active input").val();
-        $('head link[href="\/static\/reversi\/css\/theme\/' + oldTheme + '\/bootstrap.min.css"]').remove();
-        var addEle = '<link href="\/static\/reversi\/css\/theme\/' + reversiSetting.mTheme + '\/bootstrap.min.css" rel="stylesheet" media="screen">';
-        $('head').append(addEle);
+        replace_theme(oldTheme, reversiSetting.mTheme);
 
         reversiSetting.mPlayerColor1 = $('#mPlayerColor1 input').val();
         reversiSetting.mPlayerColor2 = $('#mPlayerColor2 input').val();
@@ -295,6 +293,22 @@ function cnvRgbToHex(r, g, b) {
     return hex;
 }
 
+function theme_href(theme) {
+    return '/static/reversi/css/theme/' + encodeURIComponent(theme) + '/bootstrap.min.css';
+}
+
+function replace_theme(oldTheme, newTheme) {
+    var oldHref = theme_href(oldTheme);
+    $('head link').filter(function() {
+        return $(this).attr('href') === oldHref;
+    }).remove();
+    $('<link>').attr({
+        href: theme_href(newTheme),
+        rel: 'stylesheet',
+        media: 'screen'
+    }).appendTo('head');
+}
+
 function set_menu_ui() {
     $('#appMenuModal .appMenuGrp label').each(function() {
         $(this).removeClass('active');
@@ -316,10 +330,7 @@ function set_menu_ui() {
     ele = $('#mBackGroundColor input').minicolors('value', reversiSetting.mBackGroundColor);
     ele = $('#mBorderColor input').attr('value', reversiSetting.mBorderColor);
     ele = $('#mBorderColor input').minicolors('value', reversiSetting.mBorderColor);
-    var oldTheme = reversiSetting.mTheme;
-    $('head link[href="\/static\/reversi\/css\/theme\/' + oldTheme + '\/bootstrap.min.css"]').remove();
-    var addEle = '<link href="\/static\/reversi\/css\/theme\/' + reversiSetting.mTheme + '\/bootstrap.min.css" rel="stylesheet" media="screen">';
-    $('head').append(addEle);
+    replace_theme(reversiSetting.mTheme, reversiSetting.mTheme);
 }
 
 function set_masu_size_squer() {
