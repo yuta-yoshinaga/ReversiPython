@@ -13,6 +13,7 @@ updates:
       github-actions:
         patterns:
           - "*"
+        update-types: [minor, patch]
   - package-ecosystem: pip
     directory: /
     target-branch: develop
@@ -20,9 +21,14 @@ updates:
       interval: weekly
     cooldown:
       default-days: 7
+    groups:
+      pip:
+        patterns:
+          - "*"
+        update-types: [minor, patch]
     commit-message:
       prefix: "chore"
     ignore:
-      # Keep Django on an LTS release.
+      # Keep Django on an LTS release; version-watch reports the next LTS.
       - dependency-name: Django
         update-types: [version-update:semver-major]

@@ -8,7 +8,7 @@ ReversiPython is a Django Reversi application. The browser sends commands to `/F
 
 - Python 3.12 or later for the application; model tests run on Python 3.12 and 3.14.
 - The app runs on Python 3.12 with dependencies installed from `requirements.txt`; CI App Check uses a CI-only `SECRET_KEY` and checks the app and smoke flow.
-- Ruff and coverage, pinned in `requirements-dev.txt`. The hooks also need jq and python3. Install Ruff with `uv tool install ruff==0.17.8`; without it, commits with staged Python files are blocked.
+- Ruff and coverage, pinned in `requirements-dev.txt`. The hooks also need jq and python3. Install Ruff using the version in `requirements-dev.txt`; without it, commits with staged Python files are blocked.
 
 ## Commands
 
@@ -53,6 +53,10 @@ The six legacy print-based suites under `reversi/test/` are run by `./test.sh` t
 - `develop` is the default branch and the target for pull requests.
 - A push to `master` creates a tag and GitHub Release through `.github/workflows/release-tag.yml`.
 - Push and merge require an explicit instruction from the user in that session.
+
+## Updates
+
+Dependabot groups pip patch/minor updates and GitHub Actions patch/minor updates; major and Python/Django lifecycle updates are reviewed manually. `version-watch` checks Python patch releases and Python/Django support dates and the next Django LTS. If a CI check name changes, update the required checks on `develop` too. In public repositories, scheduled workflows stop after 60 days without activity; re-enable them from the Actions page.
 
 ## Commit message format
 
