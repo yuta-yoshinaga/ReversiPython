@@ -203,7 +203,9 @@ if [ -n "$py_files" ]; then
     ruff_bin="$HOME/.local/bin/ruff"
   fi
   if [ -z "$ruff_bin" ]; then
-    jq -nc '{hookSpecificOutput:{hookEventName:"PreToolUse",permissionDecision:"deny",permissionDecisionReason:"Blocked: staged Python files cannot be checked because Ruff is not installed. Install it with `uv tool install ruff==0.17.8`."}}'
+    ruff_pin=$(awk '/^ruff==[0-9A-Za-z.]+$/ { print substr($0, 7); exit }' requirements-dev.txt 2>/dev/null || true)
+    if [ -n "$ruff_pin" ]; then ruff_install="uv tool install ruff==$ruff_pin"; else ruff_install="uv tool install ruff"; fi
+    jq -nc --arg install "$ruff_install" '{hookSpecificOutput:{hookEventName:"PreToolUse",permissionDecision:"deny",permissionDecisionReason:("Blocked: staged Python files cannot be checked because Ruff is not installed. Install it with `" + $install + "`.")}}'
     exit 0
   fi
 

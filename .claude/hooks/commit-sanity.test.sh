@@ -196,10 +196,17 @@ for tool in bash git jq cat awk dirname grep python3; do
   path=$(command -v "$tool" 2>/dev/null) && ln -s "$path" "$missing_bin/$tool"
 done
 printf 'x = 1\n' > missing.py
+printf 'ruff==9.8.7\n' > requirements-dev.txt
 git add missing.py
 out=$(printf '{"tool_input":{"command":"git commit -m x"}}' | HOME="$missing_home" PATH="$missing_bin" bash "$HOOK")
-printf '%s' "$out" | grep -q 'uv tool install ruff==0.17.8' || { printf 'FAIL missing Ruff was not denied: %s\n' "$out"; exit 1; }
-echo '  ok    missing Ruff denies staged Python file'
+printf '%s' "$out" | grep -q 'uv tool install ruff==9.8.7' || { printf 'FAIL pinned missing Ruff guidance was wrong: %s\n' "$out"; exit 1; }
+echo '  ok    missing Ruff guidance reads repository pin'
+git read-tree --empty
+rm requirements-dev.txt
+git add missing.py
+out=$(printf '{"tool_input":{"command":"git commit -m x"}}' | HOME="$missing_home" PATH="$missing_bin" bash "$HOOK")
+printf '%s' "$out" | grep -q 'uv tool install ruff`' || { printf 'FAIL missing requirements guidance was wrong: %s\n' "$out"; exit 1; }
+echo '  ok    missing requirements file uses unpinned Ruff guidance'
 git read-tree --empty
 rm -rf "$missing_home" "$missing_bin"
 
