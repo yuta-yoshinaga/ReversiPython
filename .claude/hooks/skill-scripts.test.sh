@@ -62,7 +62,7 @@ case "$1 $2" in
    elif [[ "$*" == *reviews* ]]; then jq -r "${*: -1}" <<< '{"reviews":[{"body":"review text"}]}'
    elif [[ "$*" == *comments* ]]; then jq -r "${*: -1}" <<< '{"comments":[]}'
    else echo 0; fi;;
- 'pr checks') case "$GH_MODE" in failgh) exit 7;; pending) echo '[{"bucket":"pending"}]';; failing) echo '[{"bucket":"fail"}]';; cancel) echo '[{"bucket":"cancel"}]';; eight) echo '[{"bucket":"pass"},{"bucket":"pass"},{"bucket":"pass"},{"bucket":"pass"},{"bucket":"pass"},{"bucket":"pass"},{"bucket":"pass"},{"bucket":"pass"}]';; *) echo '[{"bucket":"pass"},{"bucket":"pass"},{"bucket":"pass"},{"bucket":"pass"},{"bucket":"pass"},{"bucket":"pass"},{"bucket":"pass"},{"bucket":"pass"},{"bucket":"pass"}]';; esac;;
+ 'pr checks') case "$GH_MODE" in failgh) exit 7;; pending) echo '[{"bucket":"pending"}]';; failing) echo '[{"bucket":"fail"}]';; cancel) echo '[{"bucket":"cancel"}]';; eight) echo '[{"bucket":"pass"},{"bucket":"pass"},{"bucket":"pass"},{"bucket":"pass"},{"bucket":"pass"},{"bucket":"pass"},{"bucket":"pass"},{"bucket":"pass"}]';; skip) echo '[{"bucket":"pass"},{"bucket":"pass"},{"bucket":"pass"},{"bucket":"pass"},{"bucket":"pass"},{"bucket":"pass"},{"bucket":"pass"},{"bucket":"pass"},{"bucket":"skipping"}]';; *) echo '[{"bucket":"pass"},{"bucket":"pass"},{"bucket":"pass"},{"bucket":"pass"},{"bucket":"pass"},{"bucket":"pass"},{"bucket":"pass"},{"bucket":"pass"},{"bucket":"pass"}]';; esac;;
  api\ *) jq -r "${*: -1}" <<< '[{"path":"internal/domain/Reversi.go","line":42,"user":{"login":"reviewer"}}]';;
 esac
 GHCODE
@@ -76,6 +76,7 @@ check 'merge gate pending blocks' 1 env PATH="$TMP/bin:$PATH" GH_SHA=abc GH_MODE
 check 'merge gate failing blocks' 1 env PATH="$TMP/bin:$PATH" GH_SHA=abc GH_MODE=failing bash "$merge" 1 abc
 check 'merge gate cancel blocks' 1 env PATH="$TMP/bin:$PATH" GH_SHA=abc GH_MODE=cancel bash "$merge" 1 abc
 check 'merge gate eight checks blocks' 1 env PATH="$TMP/bin:$PATH" GH_SHA=abc GH_MODE=eight bash "$merge" 1 abc
+check 'merge gate skipping check does not count toward nine' 1 env PATH="$TMP/bin:$PATH" GH_SHA=abc GH_MODE=skip bash "$merge" 1 abc
 check 'merge gate SHA mismatch blocks' 1 env PATH="$TMP/bin:$PATH" GH_SHA=wrong GH_MODE=green bash "$merge" 1 abc
 check 'merge gate gh failure blocks' 1 env PATH="$TMP/bin:$PATH" GH_SHA=abc GH_MODE=failgh bash "$merge" 1 abc
 mutate="$repo/.claude/skills/mutation-proof/scripts/mutate.sh"; printf 'state = "ORIGINAL"\n' > "$TMP/sample.py"

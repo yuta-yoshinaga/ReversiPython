@@ -42,7 +42,7 @@ jobs:
         with:
           python-version: '3.12'
       - name: Install hook tools
-        run: python -m pip install ruff==0.17.8
+        run: python -m pip install -r requirements-dev.txt
       - name: Run hook tests
         run: |
           set -euo pipefail

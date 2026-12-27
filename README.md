@@ -45,5 +45,9 @@ TensorFlowを使って、AIの更新がしたい。
 4. Push to the branch  
 5. Create new Pull Request
 
+### Updates
+- ライブラリのパッチとマイナー更新は、CI が通れば Dependabot の PR が `develop` へ自動でマージされます。メジャー更新と GitHub Actions の更新は手動です。
+- Python 本体と Django の次期 LTS は、月 1 回の Version Watch が issue で知らせます。60 日間活動がないと止まるので、Actions の画面で再度有効にしてください。
+
 ## License
 [MIT](LICENSE)

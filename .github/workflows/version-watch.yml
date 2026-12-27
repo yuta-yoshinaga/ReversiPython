@@ -1,0 +1,30 @@
+name: Version Watch
+
+on:
+  schedule:
+    - cron: '17 4 1 * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: version-watch
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - name: Check Python and Django versions
+        run: python3 scripts/check_versions.py > "$RUNNER_TEMP/version-body.md"
+      - name: Update tracking issue
+        run: bash scripts/version-issue.sh "$RUNNER_TEMP/version-body.md"
+        env:
+          GH_TOKEN: ${{ github.token }}
