@@ -1,0 +1,115 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+python_bin="${PYTHON:-python}"
+port="${PORT:-18080}"
+tmp_dir="$(mktemp -d)"
+server_pid=""
+
+cleanup() {
+    if [[ -n "$server_pid" ]]; then
+        kill "$server_pid" 2>/dev/null || true
+        wait "$server_pid" 2>/dev/null || true
+    fi
+    rm -rf "$tmp_dir"
+}
+trap cleanup EXIT
+
+fail() {
+    printf 'App smoke check failed: %s\n' "$1" >&2
+    if [[ -f "$tmp_dir/server.log" ]]; then
+        printf '%s\n' '--- server log (last 40 lines) ---' >&2
+        tail -n 40 "$tmp_dir/server.log" >&2 || true
+    fi
+    exit 1
+}
+
+while IFS= read -r -d '' tracked_file; do
+    [[ "$tracked_file" == docs/* ]] && continue
+    mkdir -p "$tmp_dir/$(dirname "$tracked_file")"
+    cp "$repo_root/$tracked_file" "$tmp_dir/$tracked_file"
+done < <(git -C "$repo_root" ls-files -z)
+
+cd "$tmp_dir"
+"$python_bin" manage.py collectstatic --noinput >collectstatic.log 2>&1 || fail 'collectstatic failed'
+"$python_bin" manage.py migrate >migrate.log 2>&1 || fail 'migrate failed'
+DJANGO_SETTINGS_MODULE=reversiPython.settings "$python_bin" -m gunicorn.app.wsgiapp wsgi -b "127.0.0.1:$port" >server.log 2>&1 &
+server_pid=$!
+
+ready=0
+for ((attempt = 0; attempt < 20; attempt++)); do
+    if "$python_bin" -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:$port/', timeout=1)" >/dev/null 2>&1; then
+        ready=1
+        break
+    fi
+    sleep 1
+done
+[[ "$ready" -eq 1 ]] || fail 'server did not accept connections within 20 seconds'
+
+SMOKE_PORT="$port" "$python_bin" - <<'PY' || fail 'HTTP, static asset, CSRF, or game response validation failed'
+import http.cookiejar
+import json
+import os
+import re
+import sys
+import urllib.error
+import urllib.parse
+import urllib.request
+from html.parser import HTMLParser
+
+base = 'http://127.0.0.1:' + os.environ['SMOKE_PORT']
+
+class StaticReferences(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.urls = []
+
+    def handle_starttag(self, tag, attrs):
+        attrs = dict(attrs)
+        for key in ('src', 'href'):
+            value = attrs.get(key, '')
+            if '/static/' in value:
+                self.urls.append(urllib.parse.urljoin(base + '/', value))
+
+jar = http.cookiejar.CookieJar()
+opener = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(jar))
+try:
+    with opener.open(base + '/', timeout=5) as response:
+        if response.status != 200:
+            raise RuntimeError('GET / returned {}'.format(response.status))
+        html = response.read().decode('utf-8', 'replace')
+    parser = StaticReferences()
+    parser.feed(html)
+    if not parser.urls:
+        raise RuntimeError('page contains no /static/ src or href')
+    for url in parser.urls:
+        with opener.open(url, timeout=5) as response:
+            if response.status != 200:
+                raise RuntimeError('{} returned {}'.format(url, response.status))
+    csrf = next((cookie.value for cookie in jar if cookie.name == 'csrftoken'), None)
+    if not csrf:
+        raise RuntimeError('GET / did not set a csrftoken cookie')
+
+    def post(fields):
+        request = urllib.request.Request(base + '/FrontController',
+                                         data=urllib.parse.urlencode(fields).encode(),
+                                         headers={'X-CSRFToken': csrf})
+        with opener.open(request, timeout=5) as response:
+            payload = json.loads(response.read().decode('utf-8'))
+        if payload.get('auth') != '[SUCCESS]':
+            raise RuntimeError('{} was not accepted: {!r}'.format(fields, payload))
+        return list(payload['callbacks']['funcs'].values())
+
+    # A session has no started board until reset, which is what the page sends first.
+    post({'func': 'reset'})
+    funcs = post({'func': 'reversiPlay', 'y': '2', 'x': '4'})
+    # Black (1) must be drawn on the square that was played.
+    if not any(item.get('func') == 'DrawSingle'
+               and (item['param1'], item['param2'], item['param3']) == (2, 4, 1) for item in funcs):
+        raise RuntimeError('the move at (2, 4) was not drawn: {!r}'.format(funcs[:5]))
+except Exception as exc:
+    print(str(exc), file=sys.stderr)
+    sys.exit(1)
+print('App smoke check passed: home, {} static assets, and reversiPlay'.format(len(parser.urls)))
+PY

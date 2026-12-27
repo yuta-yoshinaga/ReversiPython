@@ -10,12 +10,17 @@
 ### Install
 ```sh
 git clone https://github.com/yuta-yoshinaga/ReversiPython.git
-cd reversipython
+cd ReversiPython
+python3.8 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+echo "DEBUG = True" > reversiPython/local_settings.py  # git 管理外の開発用設定
+python manage.py migrate
+bash runserver.sh
 ```
+Python 3.8 が必要です。`migrate` により、追跡中の `db.sqlite3` が変更されることがあります。起動後、http://localhost:8000/ を開いてください。
 
-### Deploy
-[render live](https://reversipython.onrender.com/)
-[render dev](https://reversipython-dev.onrender.com/)
+### Document
 [API Document](https://yuta-yoshinaga.github.io/ReversiPython/)
 
 ## Future Releases

@@ -62,20 +62,20 @@ case "$1 $2" in
    elif [[ "$*" == *reviews* ]]; then jq -r "${*: -1}" <<< '{"reviews":[{"body":"review text"}]}'
    elif [[ "$*" == *comments* ]]; then jq -r "${*: -1}" <<< '{"comments":[]}'
    else echo 0; fi;;
- 'pr checks') case "$GH_MODE" in failgh) exit 7;; pending) echo '[{"bucket":"pending"}]';; failing) echo '[{"bucket":"fail"}]';; cancel) echo '[{"bucket":"cancel"}]';; six) echo '[{"bucket":"pass"},{"bucket":"pass"},{"bucket":"pass"},{"bucket":"pass"},{"bucket":"pass"},{"bucket":"pass"}]';; *) echo '[{"bucket":"pass"},{"bucket":"pass"},{"bucket":"pass"},{"bucket":"pass"},{"bucket":"pass"},{"bucket":"pass"},{"bucket":"pass"}]';; esac;;
+ 'pr checks') case "$GH_MODE" in failgh) exit 7;; pending) echo '[{"bucket":"pending"}]';; failing) echo '[{"bucket":"fail"}]';; cancel) echo '[{"bucket":"cancel"}]';; eight) echo '[{"bucket":"pass"},{"bucket":"pass"},{"bucket":"pass"},{"bucket":"pass"},{"bucket":"pass"},{"bucket":"pass"},{"bucket":"pass"},{"bucket":"pass"}]';; *) echo '[{"bucket":"pass"},{"bucket":"pass"},{"bucket":"pass"},{"bucket":"pass"},{"bucket":"pass"},{"bucket":"pass"},{"bucket":"pass"},{"bucket":"pass"},{"bucket":"pass"}]';; esac;;
  api\ *) jq -r "${*: -1}" <<< '[{"path":"internal/domain/Reversi.go","line":42,"user":{"login":"reviewer"}}]';;
 esac
 GHCODE
 chmod +x "$TMP/bin/gh"
 merge="$repo/.claude/skills/land-pr/scripts/merge-gate.sh"
-check 'merge gate seven green passes' 0 env PATH="$TMP/bin:$PATH" GH_SHA=abc GH_MODE=green bash "$merge" 1 abc
+check 'merge gate nine green passes' 0 env PATH="$TMP/bin:$PATH" GH_SHA=abc GH_MODE=green bash "$merge" 1 abc
 env PATH="$TMP/bin:$PATH" GH_SHA=abc GH_MODE=green bash "$merge" 1 abc >"$TMP/gate.out" 2>&1 || true
 grep -Fq '1 PR review(s)' "$TMP/gate.out" && { echo 'ok - PR review count shown'; PASS=$((PASS+1)); } || { echo 'FAIL - PR review count missing'; FAIL=$((FAIL+1)); }
 grep -Fq 'inline: internal/domain/Reversi.go:42 reviewer' "$TMP/gate.out" && { echo 'ok - inline path and line shown'; PASS=$((PASS+1)); } || { echo 'FAIL - inline path and line missing'; FAIL=$((FAIL+1)); }
 check 'merge gate pending blocks' 1 env PATH="$TMP/bin:$PATH" GH_SHA=abc GH_MODE=pending bash "$merge" 1 abc
 check 'merge gate failing blocks' 1 env PATH="$TMP/bin:$PATH" GH_SHA=abc GH_MODE=failing bash "$merge" 1 abc
 check 'merge gate cancel blocks' 1 env PATH="$TMP/bin:$PATH" GH_SHA=abc GH_MODE=cancel bash "$merge" 1 abc
-check 'merge gate six checks blocks' 1 env PATH="$TMP/bin:$PATH" GH_SHA=abc GH_MODE=six bash "$merge" 1 abc
+check 'merge gate eight checks blocks' 1 env PATH="$TMP/bin:$PATH" GH_SHA=abc GH_MODE=eight bash "$merge" 1 abc
 check 'merge gate SHA mismatch blocks' 1 env PATH="$TMP/bin:$PATH" GH_SHA=wrong GH_MODE=green bash "$merge" 1 abc
 check 'merge gate gh failure blocks' 1 env PATH="$TMP/bin:$PATH" GH_SHA=abc GH_MODE=failgh bash "$merge" 1 abc
 mutate="$repo/.claude/skills/mutation-proof/scripts/mutate.sh"; printf 'state = "ORIGINAL"\n' > "$TMP/sample.py"
