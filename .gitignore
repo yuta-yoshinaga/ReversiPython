@@ -9,3 +9,4 @@ htmlcov/
 .venv/
 .ruff_cache/
 .claude/settings.local.json
+Doxygen/html/
