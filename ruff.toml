@@ -1,4 +1,4 @@
-target-version = "py38"
+target-version = "py312"
 exclude = ["docs"]
 
 [lint]
@@ -8,7 +8,6 @@ select = ["E9", "F"]
 "reversi/FrontController.py" = ["F401"]
 "reversi/admin.py" = ["F401"]
 "reversi/models.py" = ["F401"]
-"reversi/tests.py" = ["F401"]
 "reversi/views.py" = ["F401"]
 "reversiPython/settings.py" = ["F403"]
 

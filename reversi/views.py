@@ -6,6 +6,7 @@ import json
 import logging
 from .model import ReversiPlay
 from .model import ReversiSetting
+from .session_state import dump_play, load_play
 from . import FrontController
 
 
@@ -20,16 +21,10 @@ def frontController(request):
     frc = FrontController.FrontController()
     resJson = {}
     rvPlay = None
-    if 'rvPlay' in request.session:
-        # オブジェクト生成済み
-        rvPlay = request.session['rvPlay']
-    else:
-        # 初めてのアクセス
+    try:
+        rvPlay = load_play(request.session['rvPlay'])
+    except (KeyError, ValueError):
         rvPlay = ReversiPlay.ReversiPlay()
-        request.session['rvPlay'] = rvPlay
-    if (rvPlay == None):
-        rvPlay = ReversiPlay.ReversiPlay()
-        request.session['rvPlay'] = rvPlay
     # コールバック登録
     rvPlay.mDelegate = frc
 
@@ -67,7 +62,7 @@ def frontController(request):
         resJson['auth'] = '[SUCCESS]'
 
     resJson['callbacks'] = frc.callbacks
-    request.session['rvPlay'] = rvPlay
+    request.session['rvPlay'] = dump_play(rvPlay)
     #logging.debug(resJson)
 
     return JsonResponse(resJson)

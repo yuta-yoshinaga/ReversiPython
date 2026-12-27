@@ -21,7 +21,7 @@ failing=$(printf '%s\n' "$parsed" | sed -n '2p')
 total=$(printf '%s\n' "$parsed" | sed -n '3p')
 if [ "$pending" = 0 ]; then say ok "no pending checks ($total total)"; else say FAIL "$pending check(s) pending -- wait for them to finish"; fail=1; fi
 if [ -z "$failing" ]; then say ok 'no failing, cancelled, or unknown checks'; else say FAIL "failing/cancelled/unknown: $failing"; fail=1; fi
-# Nine checks: App Check, Hook Tests, Harness Tests, Lint, Tests (3.8), Tests (3.12), and
+# Nine checks: App Check, Hook Tests, Harness Tests, Lint, Tests (3.12), Tests (3.14), and
 # from CodeQL Analyze (python), Analyze (javascript-typescript) and the CodeQL summary;
 # fewer means the expected CI set is incomplete.
 if [ "$total" -ge 9 ] 2>/dev/null; then say ok "check count meets floor ($total >= 9)"; else say FAIL "only $total checks reported (need at least 9) -- an empty or incomplete list is not proof of green"; fail=1; fi
