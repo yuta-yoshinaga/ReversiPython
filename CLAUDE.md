@@ -2,7 +2,7 @@
 
 ## Overview
 
-ReversiPython is a Django Reversi application. The browser sends commands to `/FrontController`; game rules live in the standard-library-only `reversi/model/` package. Game state is stored in the Django session with `PickleSerializer` (see `reversiPython/settings.py`). Django's session app uses SQLite for session storage; `db.sqlite3` is tracked, so do not commit changes caused by starting the app or running migrations.
+ReversiPython is a Django Reversi application. The browser sends commands to `/FrontController`; game rules live in the standard-library-only `reversi/model/` package. Game state is stored as JSON-compatible data by `reversi/session_state.py`. Django's session app uses SQLite for session storage; `db.sqlite3` is tracked, so do not commit changes caused by starting the app or running migrations.
 
 ## Required tools
 
@@ -26,7 +26,7 @@ The Makefile wraps these as `test`, `test-harness`, `lint`, `coverage`, and `hoo
 
 For development, set `DEBUG = True` in the git-ignored `reversiPython/local_settings.py` and start the server with `bash runserver.sh`.
 
-`python manage.py test reversi` discovers zero tests (Python 3.12 reports `NO TESTS RAN`); use `./test.sh` instead. `reversi/model/` needs no Django dependency.
+Run Django application tests with `python manage.py test reversi`; run the model tests with `./test.sh`. `reversi/model/` needs no Django dependency.
 
 ## Architecture
 

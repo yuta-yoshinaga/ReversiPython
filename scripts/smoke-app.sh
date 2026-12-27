@@ -29,7 +29,7 @@ while IFS= read -r -d '' tracked_file; do
     [[ "$tracked_file" == docs/* ]] && continue
     mkdir -p "$tmp_dir/$(dirname "$tracked_file")"
     cp "$repo_root/$tracked_file" "$tmp_dir/$tracked_file"
-done < <(git -C "$repo_root" ls-files -z)
+done < <(git -C "$repo_root" ls-files -z --cached --others --exclude-standard)
 
 cd "$tmp_dir"
 "$python_bin" manage.py collectstatic --noinput >collectstatic.log 2>&1 || fail 'collectstatic failed'
@@ -113,3 +113,4 @@ except Exception as exc:
     sys.exit(1)
 print('App smoke check passed: home, {} static assets, and reversiPlay'.format(len(parser.urls)))
 PY
+"$python_bin" scripts/app_replay.py "http://127.0.0.1:$port" scripts/fixtures/two-player-game.json || fail 'recorded two-player game responses differ'

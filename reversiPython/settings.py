@@ -145,7 +145,6 @@ else:
         filemode = 'a'
     )
 
-SESSION_SERIALIZER = 'django.contrib.sessions.serializers.PickleSerializer'
 
 
 DEBUG = False

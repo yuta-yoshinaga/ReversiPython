@@ -27,6 +27,7 @@ jobs:
       - run: python manage.py check
         env:
           DJANGO_SETTINGS_MODULE: reversiPython.settings
+      - run: python manage.py test reversi
       - run: scripts/smoke-app.sh
 
   hook-tests:
