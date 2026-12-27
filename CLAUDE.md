@@ -6,8 +6,8 @@ ReversiPython is a Django Reversi application. The browser sends commands to `/F
 
 ## Required tools
 
-- Python 3.8 or later for the model tests (CI runs 3.8 and 3.12). `runtime.txt` still declares Python 3.6.15, which nothing here tests.
-- The app runs with Python 3.8 and dependencies installed from `requirements.txt`. Django 2.2 has not been verified on Python 3.12; CI's App Check runs `manage.py check` and `scripts/smoke-app.sh` on Python 3.8, checking the home page, static assets, and a CSRF-protected game move in a temporary copy.
+- Python 3.12 or later for the application; model tests run on Python 3.12 and 3.14.
+- The app runs on Python 3.12 with dependencies installed from `requirements.txt`; CI App Check uses a CI-only `SECRET_KEY` and checks the app and smoke flow.
 - Ruff and coverage, pinned in `requirements-dev.txt`. The hooks also need jq and python3. Install Ruff with `uv tool install ruff==0.17.8`; without it, commits with staged Python files are blocked.
 
 ## Commands
@@ -26,7 +26,7 @@ The Makefile wraps these as `test`, `test-harness`, `lint`, `coverage`, and `hoo
 
 For development, set `DEBUG = True` in the git-ignored `reversiPython/local_settings.py` and start the server with `bash runserver.sh`.
 
-Run Django application tests with `python manage.py test reversi`; run the model tests with `./test.sh`. `reversi/model/` needs no Django dependency.
+Outside development, settings require `SECRET_KEY` in the environment. Run Django application tests with `SECRET_KEY=test python manage.py test reversi`; run the model tests with `./test.sh`. `reversi/model/` needs no Django dependency.
 
 ## Architecture
 

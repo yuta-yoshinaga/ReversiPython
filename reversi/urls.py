@@ -1,7 +1,7 @@
-from django.conf.urls import url
+from django.urls import re_path
 from . import views
- 
+
 urlpatterns = [
-    url(r'^FrontController', views.frontController, name='frontController'),
-    url('', views.index_template, name='index_template'),
+    re_path(r'^FrontController', views.frontController, name='frontController'),
+    re_path(r'', views.index_template, name='index_template'),
 ]

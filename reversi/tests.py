@@ -1,5 +1,8 @@
 import json
 import random
+import os
+import subprocess
+import sys
 
 from django.test import TestCase, override_settings
 from django.test.client import Client
@@ -94,6 +97,71 @@ class SessionStateTests(TestCase):
             self.assertEqual(response.status_code, 200)
             self.assertEqual(client.session['rvPlay']['version'], 1)
 
-    @override_settings(STATICFILES_STORAGE='django.contrib.staticfiles.storage.StaticFilesStorage')
+    @override_settings(STORAGES={'default': {'BACKEND': 'django.core.files.storage.FileSystemStorage'},
+                                  'staticfiles': {'BACKEND': 'django.contrib.staticfiles.storage.StaticFilesStorage'}})
     def test_index_renders(self):
         self.assertEqual(Client().get('/').status_code, 200)
+
+
+class DeploymentConfigurationTests(TestCase):
+    def run_settings(self, code, env=None):
+        script = (
+            "import sys, types\n"
+            "module = types.ModuleType('reversiPython.local_settings')\n"
+            "module.__package__ = 'reversiPython'\n"
+            "sys.modules['reversiPython.local_settings'] = module\n"
+            "import django; django.setup()\n"
+            + code + '\n'
+        )
+        child_env = os.environ.copy()
+        child_env.pop('SECRET_KEY', None)
+        child_env.pop('CSRF_TRUSTED_ORIGINS', None)
+        child_env.update(env or {})
+        child_env['DJANGO_SETTINGS_MODULE'] = 'reversiPython.settings'
+        return subprocess.run([sys.executable, '-c', script], env=child_env,
+                              text=True, capture_output=True)
+
+    def test_secret_key_required_without_debug(self):
+        result = self.run_settings("from django.conf import settings\nassert settings.SECRET_KEY")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('SECRET_KEY', result.stderr)
+
+    def test_environment_secret_key_allows_check(self):
+        result = self.run_settings(
+            "from django.core.management import call_command\ncall_command('check')",
+            {'SECRET_KEY': 'from-environment'},
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_csrf_trusted_origins_are_trimmed_and_empty_values_ignored(self):
+        result = self.run_settings(
+            "from django.conf import settings\nassert settings.CSRF_TRUSTED_ORIGINS == ['https://one.example', 'https://two.example']",
+            {'SECRET_KEY': 'test-key', 'CSRF_TRUSTED_ORIGINS': ' https://one.example, ,https://two.example '},
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+
+
+@override_settings(
+    CSRF_TRUSTED_ORIGINS=['https://trusted.example'],
+    STORAGES={'default': {'BACKEND': 'django.core.files.storage.FileSystemStorage'},
+              'staticfiles': {'BACKEND': 'django.contrib.staticfiles.storage.StaticFilesStorage'}},
+)
+class RoutingAndCsrfTests(TestCase):
+    def test_admin_and_unknown_paths_render_index(self):
+        for path in ('/admin/', '/unknown/path'):
+            with self.subTest(path=path):
+                response = Client().get(path)
+                self.assertEqual(response.status_code, 200)
+                self.assertContains(response, '<html', html=False)
+
+    def test_csrf_rejects_untrusted_origin_and_accepts_trusted_origin(self):
+        client = Client(enforce_csrf_checks=True)
+        client.get('/')
+        csrf = client.cookies['csrftoken'].value
+        payload = {'func': 'reset'}
+        rejected = client.post('/FrontController', payload,
+                               HTTP_ORIGIN='http://evil.example', HTTP_X_CSRFTOKEN=csrf)
+        accepted = client.post('/FrontController', payload,
+                               HTTP_ORIGIN='https://trusted.example', HTTP_X_CSRFTOKEN=csrf)
+        self.assertEqual(rejected.status_code, 403)
+        self.assertEqual(accepted.status_code, 200)

@@ -11,14 +11,26 @@
 ```sh
 git clone https://github.com/yuta-yoshinaga/ReversiPython.git
 cd ReversiPython
-python3.8 -m venv .venv
+python3.12 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
 echo "DEBUG = True" > reversiPython/local_settings.py  # git 管理外の開発用設定
 python manage.py migrate
 bash runserver.sh
 ```
-Python 3.8 が必要です。`migrate` により、追跡中の `db.sqlite3` が変更されることがあります。起動後、http://localhost:8000/ を開いてください。
+Python 3.12 が必要です。`migrate` により、追跡中の `db.sqlite3` が変更されることがあります。起動後、http://localhost:8000/ を開いてください。
+
+### Production
+`DEBUG` は既定で `False` です。次の環境変数を設定してから起動します。
+
+- `SECRET_KEY`: 必須です。未設定では起動しません。
+- `CSRF_TRUSTED_ORIGINS`: HTTPS を終端するプロキシの背後では必要です。公開 URL を `https://example.com` の形で、複数ならカンマ区切りで指定します。無いと着手が 403 になります。
+
+```sh
+python manage.py collectstatic --noinput
+python manage.py migrate
+gunicorn wsgi
+```
 
 ### Document
 [API Document](https://yuta-yoshinaga.github.io/ReversiPython/)

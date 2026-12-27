@@ -23,8 +23,6 @@ updates:
     commit-message:
       prefix: "chore"
     ignore:
-      # settings.py uses PickleSerializer and whitenoise.django; both need migration before a major upgrade.
+      # Keep Django on an LTS release.
       - dependency-name: Django
-        update-types: [version-update:semver-major]
-      - dependency-name: whitenoise
         update-types: [version-update:semver-major]

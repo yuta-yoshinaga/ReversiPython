@@ -3,6 +3,7 @@ set -euo pipefail
 
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 python_bin="${PYTHON:-python}"
+export SECRET_KEY="${SECRET_KEY:-smoke-only-secret-key}"
 port="${PORT:-18080}"
 tmp_dir="$(mktemp -d)"
 server_pid=""
@@ -32,6 +33,7 @@ while IFS= read -r -d '' tracked_file; do
 done < <(git -C "$repo_root" ls-files -z --cached --others --exclude-standard)
 
 cd "$tmp_dir"
+"$python_bin" manage.py makemigrations --check --dry-run || fail 'makemigrations check failed'
 "$python_bin" manage.py collectstatic --noinput >collectstatic.log 2>&1 || fail 'collectstatic failed'
 "$python_bin" manage.py migrate >migrate.log 2>&1 || fail 'migrate failed'
 DJANGO_SETTINGS_MODULE=reversiPython.settings "$python_bin" -m gunicorn.app.wsgiapp wsgi -b "127.0.0.1:$port" >server.log 2>&1 &
@@ -94,12 +96,27 @@ try:
     def post(fields):
         request = urllib.request.Request(base + '/FrontController',
                                          data=urllib.parse.urlencode(fields).encode(),
-                                         headers={'X-CSRFToken': csrf})
+                                         headers={'X-CSRFToken': csrf, 'Origin': base})
         with opener.open(request, timeout=5) as response:
             payload = json.loads(response.read().decode('utf-8'))
         if payload.get('auth') != '[SUCCESS]':
             raise RuntimeError('{} was not accepted: {!r}'.format(fields, payload))
         return list(payload['callbacks']['funcs'].values())
+
+    def origin_status(origin):
+        request = urllib.request.Request(base + '/FrontController',
+                                         data=urllib.parse.urlencode({'func': 'reset'}).encode(),
+                                         headers={'X-CSRFToken': csrf, 'Origin': origin})
+        try:
+            with opener.open(request, timeout=5) as response:
+                return response.status
+        except urllib.error.HTTPError as error:
+            return error.code
+
+    if origin_status(base) != 200:
+        raise RuntimeError('same-host Origin POST was not accepted')
+    if origin_status('http://different.example') != 403:
+        raise RuntimeError('different-host Origin POST was not rejected with 403')
 
     # A session has no started board until reset, which is what the page sends first.
     post({'func': 'reset'})
