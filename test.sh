@@ -1,2 +1,3 @@
-#!/bin/bash
-python manage.py test reversi
+#!/bin/sh
+ROOT=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+exec python3 "$ROOT/scripts/run_tests.py" "$@"
