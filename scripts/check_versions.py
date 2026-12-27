@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Report Python and Django lifecycle updates not covered by Dependabot."""
+"""Report Python and Django lifecycle updates not covered by Renovate."""
 
 import argparse
 import datetime as dt
