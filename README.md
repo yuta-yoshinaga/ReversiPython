@@ -18,7 +18,7 @@ echo "DEBUG = True" > reversiPython/local_settings.py  # git 管理外の開発�
 python manage.py migrate
 bash runserver.sh
 ```
-Python 3.12 が必要です。`migrate` により、追跡中の `db.sqlite3` が変更されることがあります。起動後、http://localhost:8000/ を開いてください。
+Python 3.12 が必要です。`migrate` が対局の保存に使う `db.sqlite3` を作ります (git 管理外)。起動後、http://localhost:8000/ を開いてください。
 
 ### Production
 `DEBUG` は既定で `False` です。次の環境変数を設定してから起動します。

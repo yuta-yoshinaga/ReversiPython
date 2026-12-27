@@ -2,7 +2,7 @@
 
 ## Overview
 
-ReversiPython is a Django Reversi application. The browser sends commands to `/FrontController`; game rules live in the standard-library-only `reversi/model/` package. Game state is stored as JSON-compatible data by `reversi/session_state.py`. Django's session app uses SQLite for session storage; `db.sqlite3` is tracked, so do not commit changes caused by starting the app or running migrations.
+ReversiPython is a Django Reversi application. The browser sends commands to `/FrontController`; game rules live in the standard-library-only `reversi/model/` package. Game state is stored as JSON-compatible data by `reversi/session_state.py`. Django's session app uses SQLite for session storage; `python manage.py migrate` creates the git-ignored `db.sqlite3`.
 
 ## Required tools
 
@@ -53,7 +53,6 @@ The six legacy print-based suites under `reversi/test/` are run by `./test.sh` t
 - `develop` is the default branch and the target for pull requests.
 - A push to `master` creates a tag and GitHub Release through `.github/workflows/release-tag.yml`.
 - Push and merge require an explicit instruction from the user in that session.
-- `db.sqlite3` is tracked. Do not commit changes made by startup or migration commands.
 
 ## Commit message format
 
