@@ -187,14 +187,31 @@ class ReversiTest:
             print("TEST CASE21 NG " + str(self.tgt.mMasuBetCntB))
 
     def test_case22(self):
+        self.tgt = Reversi.Reversi(8, 8)
+        for y in range(8):
+            for x in range(8):
+                self.tgt.setMasuStsForcibly(ReversiConst.ReversiConst.REVERSI_STS_NONE, y, x)
+        self.tgt.setmMasuBetCntB(7)
+        self.tgt.setmMasuBetCntW(7)
         self.tgt.makeMasuSts(ReversiConst.ReversiConst.REVERSI_STS_BLACK)
         self.tgt.makeMasuSts(ReversiConst.ReversiConst.REVERSI_STS_WHITE)
-        print("TEST CASE22 OK")
+        actual = (self.tgt.getBetCnt(ReversiConst.ReversiConst.REVERSI_STS_BLACK), self.tgt.getBetCnt(ReversiConst.ReversiConst.REVERSI_STS_WHITE), self.tgt.getPointCnt(ReversiConst.ReversiConst.REVERSI_STS_BLACK), self.tgt.getPointCnt(ReversiConst.ReversiConst.REVERSI_STS_WHITE))
+        if actual == (0, 0, 0, 0): print("TEST CASE22 OK")
+        else: print("TEST CASE22 NG " + str(actual))
 
     def test_case23(self):
+        self.tgt = Reversi.Reversi(8, 8)
+        for y in range(8):
+            for x in range(8):
+                self.tgt.setMasuStsForcibly(ReversiConst.ReversiConst.REVERSI_STS_NONE, y, x)
+        self.tgt.setMasuStsForcibly(ReversiConst.ReversiConst.REVERSI_STS_WHITE, 3, 2)
+        self.tgt.setMasuStsForcibly(ReversiConst.ReversiConst.REVERSI_STS_BLACK, 3, 3)
         self.tgt.revMasuSts(ReversiConst.ReversiConst.REVERSI_STS_BLACK, 0, 0)
-        self.tgt.revMasuSts(ReversiConst.ReversiConst.REVERSI_STS_WHITE, 0, 0)
-        print("TEST CASE23 OK")
+        self.tgt.revMasuSts(ReversiConst.ReversiConst.REVERSI_STS_BLACK, 3, 1)
+        actual = (self.tgt.getMasuSts(3, 2), self.tgt.getMasuSts(3, 3))
+        expected = (ReversiConst.ReversiConst.REVERSI_STS_BLACK, ReversiConst.ReversiConst.REVERSI_STS_BLACK)
+        if actual == expected: print("TEST CASE23 OK")
+        else: print("TEST CASE23 NG " + str(actual))
 
     def test_case24(self):
         ret = self.tgt.checkPara(0, 0, 1)
@@ -204,16 +221,31 @@ class ReversiTest:
             print("TEST CASE24 NG " + str(ret))
 
     def test_case25(self):
+        self.tgt = Reversi.Reversi(8, 8)
+        self.tgt.makeMasuSts(ReversiConst.ReversiConst.REVERSI_STS_BLACK)
+        self.tgt.makeMasuSts(ReversiConst.ReversiConst.REVERSI_STS_WHITE)
         self.tgt.AnalysisReversiBlack()
-        print("TEST CASE25 OK")
+        ret = self.tgt.getPointAnz(ReversiConst.ReversiConst.REVERSI_STS_BLACK, 2, 4)
+        actual = None if ret is None else ret.getOwnPointCnt()
+        if actual == 3: print("TEST CASE25 OK")
+        else: print("TEST CASE25 NG " + str(actual))
 
     def test_case26(self):
+        self.tgt = Reversi.Reversi(8, 8)
+        self.tgt.makeMasuSts(ReversiConst.ReversiConst.REVERSI_STS_BLACK)
+        self.tgt.makeMasuSts(ReversiConst.ReversiConst.REVERSI_STS_WHITE)
         self.tgt.AnalysisReversiWhite()
-        print("TEST CASE26 OK")
+        ret = self.tgt.getPointAnz(ReversiConst.ReversiConst.REVERSI_STS_WHITE, 2, 3)
+        actual = None if ret is None else ret.getOwnPointCnt()
+        if actual == 3: print("TEST CASE26 OK")
+        else: print("TEST CASE26 NG " + str(actual))
 
     def test_case27(self):
+        self.tgt = Reversi.Reversi(8, 8)
         self.tgt.AnalysisReversi(1, 1)
-        print("TEST CASE27 OK")
+        actual = (self.tgt.getBetCnt(ReversiConst.ReversiConst.REVERSI_STS_BLACK), self.tgt.getBetCnt(ReversiConst.ReversiConst.REVERSI_STS_WHITE), self.tgt.getPointCnt(ReversiConst.ReversiConst.REVERSI_STS_BLACK), self.tgt.getPointCnt(ReversiConst.ReversiConst.REVERSI_STS_WHITE), self.tgt.getPointAnz(ReversiConst.ReversiConst.REVERSI_STS_BLACK, 2, 4).getOwnPointCnt(), self.tgt.getPointAnz(ReversiConst.ReversiConst.REVERSI_STS_WHITE, 2, 3).getOwnPointCnt())
+        if actual == (2, 2, 4, 4, 3, 3): print("TEST CASE27 OK")
+        else: print("TEST CASE27 NG " + str(actual))
 
     def test_case28(self):
         ret = self.tgt.getMasuSts(3, 3)

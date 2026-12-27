@@ -39,7 +39,7 @@ For development, set `DEBUG = True` in the git-ignored `reversiPython/local_sett
 
 ## Testing
 
-The six legacy print-based suites under `reversi/test/` are run by `./test.sh` through `scripts/run_tests.py`. Each case prints `OK` or `NG`; the runner checks failures, expected case counts, and unexpected test files. Update its expected-count table when adding cases. Run the harness tests after changing the runner. Statement coverage for `reversi/model` is about 78%, with a gate floor of 75% and a goal of 80%; `ReversiPlay.py` is the main low-coverage file. Cases that print `OK` without checking a condition still exist (`ReversiPlayTest` 11-22, `ReversiTest` 22, 23, 25-27); do not add more. CPU move selection is random, so arrange board states directly in tests rather than relying on a chosen CPU move.
+The six legacy print-based suites under `reversi/test/` are run by `./test.sh` through `scripts/run_tests.py`. Each case prints `OK` or `NG`; the runner checks failures, expected case counts, and unexpected test files. Update its expected-count table when adding cases. Run the harness tests after changing the runner. Statement coverage for `reversi/model` is about 78%, with a gate floor of 75% and a goal of 80%; `ReversiPlay.py` is the main low-coverage file. Print `OK` only after checking a condition. CPU move selection is random, so arrange board states directly in tests rather than relying on a chosen CPU move.
 
 ## Self-review checklist
 

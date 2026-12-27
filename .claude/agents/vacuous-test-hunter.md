@@ -20,7 +20,7 @@ git diff --name-only | grep -E '^reversi/test/Reversi.*Test\.py$'
 git diff -- 'reversi/test/Reversi*Test.py'
 ```
 
-If the caller names files or a package, use that instead. Read the implementation beside each test and follow the actual execution path. The six tests do not use `assert`; they print `TEST CASE<n> OK/NG`, and `scripts/run_tests.py` counts those markers to determine the result. A case that prints `TEST CASE<n> OK` without checking a condition is the most common vacuous shape here; for example, `ReversiPlayTest.py` cases 11 onward and `ReversiTest.py` cases 22, 23, and 25–27 call a method and print OK unconditionally.
+If the caller names files or a package, use that instead. Read the implementation beside each test and follow the actual execution path. The six tests do not use `assert`; they print `TEST CASE<n> OK/NG`, and `scripts/run_tests.py` counts those markers to determine the result. A case that prints `TEST CASE<n> OK` without checking a condition is a common vacuous shape in legacy tests; some cases historically called a method and printed OK unconditionally.
 
 ## Shapes to hunt
 
