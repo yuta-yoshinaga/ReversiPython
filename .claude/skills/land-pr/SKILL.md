@@ -13,7 +13,7 @@ Run the read-only gate and review its output:
 bash .claude/skills/land-pr/scripts/merge-gate.sh <pr-number> [expected-head-sha]
 ```
 
-The gate checks that the PR head matches the expected commit, no checks are pending or failing, and at least seven checks were reported. The floor is seven: Hook Tests, Harness Tests, Lint, Tests (3.8), Tests (3.12), CodeQL python, and CodeQL javascript-typescript.
+The gate checks that the PR head matches the expected commit, no checks are pending or failing, and at least nine checks were reported. The floor is nine: App Check, Hook Tests, Harness Tests, Lint, Tests (3.8), Tests (3.12), Analyze (python), Analyze (javascript-typescript), and the CodeQL summary.
 
 Read all review comments, including inline comments, and confirm whether outdated comments were addressed:
 

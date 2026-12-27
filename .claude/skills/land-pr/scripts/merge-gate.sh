@@ -21,10 +21,10 @@ failing=$(printf '%s\n' "$parsed" | sed -n '2p')
 total=$(printf '%s\n' "$parsed" | sed -n '3p')
 if [ "$pending" = 0 ]; then say ok "no pending checks ($total total)"; else say FAIL "$pending check(s) pending -- wait for them to finish"; fail=1; fi
 if [ -z "$failing" ]; then say ok 'no failing, cancelled, or unknown checks'; else say FAIL "failing/cancelled/unknown: $failing"; fail=1; fi
-# Seven checks: Hook Tests, Harness Tests, Lint, Tests (3.8), Tests (3.12), and
-# the CodeQL analyses Analyze (python) and Analyze (javascript-typescript);
+# Nine checks: App Check, Hook Tests, Harness Tests, Lint, Tests (3.8), Tests (3.12), and
+# from CodeQL Analyze (python), Analyze (javascript-typescript) and the CodeQL summary;
 # fewer means the expected CI set is incomplete.
-if [ "$total" -ge 7 ] 2>/dev/null; then say ok "check count meets floor ($total >= 7)"; else say FAIL "only $total checks reported (need at least 7) -- an empty or incomplete list is not proof of green"; fail=1; fi
+if [ "$total" -ge 9 ] 2>/dev/null; then say ok "check count meets floor ($total >= 9)"; else say FAIL "only $total checks reported (need at least 9) -- an empty or incomplete list is not proof of green"; fail=1; fi
 # An empty array satisfies the all-green check above; review text still needs a human read.
 if ! comments=$(gh pr view "$pr" --json comments --jq '[.comments[]]|length' 2>/dev/null); then say FAIL 'cannot retrieve review comments'; fail=1; else say note "$comments review comment(s) -- read them all"; fi
 # Review bodies can contain findings even when the review state is not blocking.

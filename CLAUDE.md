@@ -7,7 +7,7 @@ ReversiPython is a Django Reversi application. The browser sends commands to `/F
 ## Required tools
 
 - Python 3.8 or later for the model tests (CI runs 3.8 and 3.12). `runtime.txt` still declares Python 3.6.15, which nothing here tests.
-- Django 2.2.28, whitenoise 3.3.1, and setuptools are sufficient to start/check the app. `requirements.txt` cannot be installed as written because `django-toolbelt==0.0.1` is unavailable on PyPI.
+- The app runs with Python 3.8 and dependencies installed from `requirements.txt`. Django 2.2 has not been verified on Python 3.12; CI's App Check runs `manage.py check` and `scripts/smoke-app.sh` on Python 3.8, checking the home page, static assets, and a CSRF-protected game move in a temporary copy.
 - Ruff and coverage, pinned in `requirements-dev.txt`. The hooks also need jq and python3. Install Ruff with `uv tool install ruff==0.17.8`; without it, commits with staged Python files are blocked.
 
 ## Commands
@@ -16,12 +16,15 @@ ReversiPython is a Django Reversi application. The browser sends commands to `/F
 ./test.sh                                  # All model tests
 ./test.sh ReversiPointTest                 # One suite
 python3 -m unittest scripts/test_run_tests.py  # Tests for scripts/run_tests.py
+PYTHON=<app venv>/bin/python scripts/smoke-app.sh  # Temporary-copy application smoke check
 ruff check .
 bash .claude/skills/coverage-gate/scripts/coverage-gate.sh  # Needs coverage; set PYTHON to use a venv
 for t in .claude/hooks/*.test.sh; do bash "$t" || echo "FAIL $t"; done  # Run after editing .claude/
 ```
 
 The Makefile wraps these as `test`, `test-harness`, `lint`, `coverage`, and `hooks-test` for machines that have `make`.
+
+For development, set `DEBUG = True` in the git-ignored `reversiPython/local_settings.py` and start the server with `bash runserver.sh`.
 
 `python manage.py test reversi` discovers zero tests (Python 3.12 reports `NO TESTS RAN`); use `./test.sh` instead. `reversi/model/` needs no Django dependency.
 

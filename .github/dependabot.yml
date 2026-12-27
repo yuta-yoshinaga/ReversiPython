@@ -2,7 +2,6 @@ version: 2
 updates:
   - package-ecosystem: github-actions
     directory: /
-    # requirements.txt references unavailable django-toolbelt==0.0.1, so pip updates cannot resolve it.
     target-branch: develop
     schedule:
       interval: weekly
@@ -14,3 +13,18 @@ updates:
       github-actions:
         patterns:
           - "*"
+  - package-ecosystem: pip
+    directory: /
+    target-branch: develop
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: "chore"
+    ignore:
+      # settings.py uses PickleSerializer and whitenoise.django; both need migration before a major upgrade.
+      - dependency-name: Django
+        update-types: [version-update:semver-major]
+      - dependency-name: whitenoise
+        update-types: [version-update:semver-major]
