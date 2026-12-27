@@ -77,7 +77,7 @@ gunicorn wsgi --bind 0.0.0.0:8000
 | `reversiPython/` | Django の設定 |
 | `scripts/` | テストの実行と保守用のスクリプト |
 
-クラスの一覧は [API ドキュメント](https://yuta-yoshinaga.github.io/ReversiPython/) にあります。2018 年に生成したもので、その後の変更は含みません。
+クラスの一覧は [API ドキュメント](https://yuta-yoshinaga.github.io/ReversiPython/) にあります。
 
 ## 開発
 
@@ -98,6 +98,16 @@ ruff check .                                  # 静的解析
 4. `develop` に向けて Pull Request を作ります。
 
 `master` に反映すると、タグと GitHub Release が自動で作られます。
+
+### API ドキュメントの更新
+
+`develop` にマージすると、GitHub Actions が Doxygen で生成し、GitHub Pages に公開します。手元で確かめるときは、Doxygen と Graphviz を入れて次のコマンドを実行します。
+
+```sh
+(cd Doxygen && doxygen Doxyfile.doxy)
+```
+
+`Doxygen/html/index.html` を開いてください。生成物は git の管理外です。
 
 ### 依存関係の更新
 
