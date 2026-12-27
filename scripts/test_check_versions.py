@@ -14,7 +14,7 @@ class CheckVersionsTests(unittest.TestCase):
         self.root = Path(self.temp.name)
         self.data = self.root / "data"
         self.data.mkdir()
-        (self.root / "runtime.txt").write_text("python-3.12.15\n")
+        (self.root / ".python-version").write_text("3.12.15\n")
         (self.root / "requirements.txt").write_text("Django==5.2.20\n")
         self.python = [{"cycle": "3.12", "eol": "2028-10-31", "latest": "3.12.16", "lts": False}]
         self.django = [{"cycle": "5.2", "eol": "2028-04-01", "latest": "5.2.21", "lts": True}]
@@ -91,8 +91,12 @@ class CheckVersionsTests(unittest.TestCase):
         self.python = [{"cycle": "3.12", "latest": "bad", "lts": False}]
         self.save()
         self.assertEqual(self.invoke().returncode, 1)
-        (self.root / "runtime.txt").write_text("bad\n")
-        self.assertEqual(self.invoke().returncode, 1)
+        for broken_version in ("bad\n", "3.12\n", "python-3.12.15\n"):
+            with self.subTest(version=broken_version):
+                (self.root / ".python-version").write_text(broken_version)
+                result = self.invoke()
+                self.assertEqual(result.returncode, 1)
+                self.assertIn(".python-version", result.stderr)
 
 
 if __name__ == "__main__":
