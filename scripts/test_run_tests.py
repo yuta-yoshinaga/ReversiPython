@@ -40,6 +40,8 @@ class RunnerTests(unittest.TestCase):
              "exit status 3", "expected"),
             ("NG output", "print('TEST CASE1 OK'); print('TEST CASE2 OK'); print('TEST CASE3 NG mismatch')",
              "NG output", "expected"),
+            ("bare NG output", "print('TEST CASE1 OK'); print('TEST CASE2 OK'); print('TEST CASE21 NG')",
+             "NG output", "expected"),
             ("count low", "print('TEST CASE1 OK')", "expected 2 OK cases, got 1", None),
             ("count high", "print('TEST CASE1 OK'); print('TEST CASE2 OK'); print('TEST CASE3 OK')",
              "expected 2 OK cases, got 3", None),
@@ -54,6 +56,8 @@ class RunnerTests(unittest.TestCase):
                     self.assertNotIn(forbidden, result.stdout)
                 if label == "NG output":
                     self.assertIn("TEST CASE3 NG mismatch", result.stdout)
+                if label == "bare NG output":
+                    self.assertIn("TEST CASE21 NG", result.stdout)
 
     def test_timeout_reason_and_deadline(self):
         (self.project / "reversi" / "test" / "ReversiPointTest.py").write_text(

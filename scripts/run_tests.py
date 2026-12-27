@@ -4,6 +4,7 @@ import argparse
 import concurrent.futures
 import os
 from pathlib import Path
+import re
 import subprocess
 import sys
 import tempfile
@@ -56,8 +57,9 @@ def run_module(module, cache_dir, timeout=TIMEOUT, coverage=False):
         return ModuleResult(module, 124, out, err, "timed out after {} seconds".format(timeout), [], 0)
     output = result.stdout
     lines = output.splitlines()
-    ng_lines = [line for line in lines if line.startswith("TEST CASE") and " NG " in line]
-    ok_count = sum(1 for line in lines if line.startswith("TEST CASE") and " OK" in line)
+    case_pattern = re.compile(r"^TEST CASE\d+ (OK|NG)\b")
+    ng_lines = [line for line in lines if (match := case_pattern.match(line)) and match.group(1) == "NG"]
+    ok_count = sum(1 for line in lines if (match := case_pattern.match(line)) and match.group(1) == "OK")
     reasons = []
     if result.returncode:
         reasons.append("exit status {}".format(result.returncode))

@@ -58,7 +58,7 @@ A test that computes its expected value using the same arithmetic as production 
 
 ### 9. Randomized Reversi behavior
 
-Inspect CPU move selection that uses `rand` and the first move after `Reset`. Tests should assert valid game behavior without relying on one random CPU hand or one selected initial move. A test that passes only for the current random choice is flaky, and one that checks only that some move exists may miss incorrect move selection.
+Inspect CPU move selection that uses `random` and the first move after `reset`. Tests should assert valid game behavior without relying on one random CPU hand or one selected initial move. A test that passes only for the current random choice is flaky, and one that checks only that some move exists may miss incorrect move selection.
 
 ## Verifying a suspicion
 

@@ -10,7 +10,7 @@ argument-hint: "<file> <old-literal> <new-literal> -- <test command...>"
 Use this after adding a test that claims to cover a branch:
 
 ```bash
-bash .claude/skills/mutation-proof/scripts/mutate.sh reversi/model/ReversiPoint.py 'self.__x = 0' 'self.__x = 1' -- python3 scripts/run_tests.py ReversiPointTest
+bash .claude/skills/mutation-proof/scripts/mutate.sh reversi/model/ReversiPoint.py 'self.__x = x' 'self.__x = x + 1' -- python3 scripts/run_tests.py ReversiPointTest
 ```
 
 Choose a mutation that breaks the behavior asserted by the test. The literal must match exactly once; zero or multiple matches abort. The script restores the original file before the second run and on interruption.

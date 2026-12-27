@@ -57,14 +57,21 @@ check 'missing base exits 2' 2 env PATH="$TMP/bin:$PATH" bash "$coverage" missin
 cat > "$TMP/bin/gh" <<'GHCODE'
 #!/usr/bin/env bash
 case "$1 $2" in
- 'pr view') if [[ "$*" == *headRefOid* ]]; then echo "$GH_SHA"; else echo 0; fi;;
+ 'pr view')
+   if [[ "$*" == *headRefOid* ]]; then echo "$GH_SHA"
+   elif [[ "$*" == *reviews* ]]; then jq -r "${*: -1}" <<< '{"reviews":[{"body":"review text"}]}'
+   elif [[ "$*" == *comments* ]]; then jq -r "${*: -1}" <<< '{"comments":[]}'
+   else echo 0; fi;;
  'pr checks') case "$GH_MODE" in failgh) exit 7;; pending) echo '[{"bucket":"pending"}]';; failing) echo '[{"bucket":"fail"}]';; cancel) echo '[{"bucket":"cancel"}]';; six) echo '[{"bucket":"pass"},{"bucket":"pass"},{"bucket":"pass"},{"bucket":"pass"},{"bucket":"pass"},{"bucket":"pass"}]';; *) echo '[{"bucket":"pass"},{"bucket":"pass"},{"bucket":"pass"},{"bucket":"pass"},{"bucket":"pass"},{"bucket":"pass"},{"bucket":"pass"}]';; esac;;
- api) echo '[]';;
+ api\ *) jq -r "${*: -1}" <<< '[{"path":"internal/domain/Reversi.go","line":42,"user":{"login":"reviewer"}}]';;
 esac
 GHCODE
 chmod +x "$TMP/bin/gh"
 merge="$repo/.claude/skills/land-pr/scripts/merge-gate.sh"
 check 'merge gate seven green passes' 0 env PATH="$TMP/bin:$PATH" GH_SHA=abc GH_MODE=green bash "$merge" 1 abc
+env PATH="$TMP/bin:$PATH" GH_SHA=abc GH_MODE=green bash "$merge" 1 abc >"$TMP/gate.out" 2>&1 || true
+grep -Fq '1 PR review(s)' "$TMP/gate.out" && { echo 'ok - PR review count shown'; PASS=$((PASS+1)); } || { echo 'FAIL - PR review count missing'; FAIL=$((FAIL+1)); }
+grep -Fq 'inline: internal/domain/Reversi.go:42 reviewer' "$TMP/gate.out" && { echo 'ok - inline path and line shown'; PASS=$((PASS+1)); } || { echo 'FAIL - inline path and line missing'; FAIL=$((FAIL+1)); }
 check 'merge gate pending blocks' 1 env PATH="$TMP/bin:$PATH" GH_SHA=abc GH_MODE=pending bash "$merge" 1 abc
 check 'merge gate failing blocks' 1 env PATH="$TMP/bin:$PATH" GH_SHA=abc GH_MODE=failing bash "$merge" 1 abc
 check 'merge gate cancel blocks' 1 env PATH="$TMP/bin:$PATH" GH_SHA=abc GH_MODE=cancel bash "$merge" 1 abc
@@ -75,6 +82,7 @@ mutate="$repo/.claude/skills/mutation-proof/scripts/mutate.sh"; printf 'state = 
 check 'mutation PROVEN' 0 bash "$mutate" "$TMP/sample.py" ORIGINAL MUTATED -- bash -c 'grep -q ORIGINAL "$1"' _ "$TMP/sample.py"
 grep -q ORIGINAL "$TMP/sample.py" && { echo 'ok - mutation restores after PROVEN'; PASS=$((PASS+1)); } || { echo 'FAIL - mutation restoration'; FAIL=$((FAIL+1)); }
 check 'mutation NOT PROVEN' 1 bash "$mutate" "$TMP/sample.py" ORIGINAL MUTATED -- true
+if grep -q ORIGINAL "$TMP/sample.py" && ! grep -q MUTATED "$TMP/sample.py"; then echo 'ok - mutation restores file after NOT PROVEN'; PASS=$((PASS+1)); else echo 'FAIL - mutation restores file after NOT PROVEN'; FAIL=$((FAIL+1)); fi
 check 'mutation BROKEN BASELINE' 1 bash "$mutate" "$TMP/sample.py" ORIGINAL MUTATED -- bash -c 'grep -q ORIGINAL "$1" || exit 1'
 printf 'ORIGINAL ORIGINAL\n' > "$TMP/twice.py"
 check 'mutation duplicate literal aborts' 3 bash "$mutate" "$TMP/twice.py" ORIGINAL MUTATED -- true
