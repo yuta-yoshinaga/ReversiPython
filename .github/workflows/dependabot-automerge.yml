@@ -18,6 +18,7 @@ jobs:
       - name: Read Dependabot metadata
         id: metadata
         uses: dependabot/fetch-metadata@25dd0e34f4fe68f24cc83900b1fe3fe149efef98 # v3.1.0
+      # Renovate handles scheduled updates; Dependabot opens only security fixes.
       # GitHub Actions updates are excluded: GITHUB_TOKEN cannot merge workflow-changing PRs,
       # and release-tag.yml cannot be exercised in CI. Safety depends on required develop checks.
       - name: Enable auto-merge for pip patch and minor updates

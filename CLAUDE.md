@@ -58,7 +58,7 @@ The six legacy print-based suites under `reversi/test/` are run by `./test.sh` t
 
 ## Updates
 
-Dependabot groups pip patch/minor updates and GitHub Actions patch/minor updates; major and Python/Django lifecycle updates are reviewed manually. `version-watch` checks Python patch releases and Python/Django support dates and the next Django LTS. If a CI check name changes, update the required checks on `develop` too. In public repositories, scheduled workflows stop after 60 days without activity; re-enable them from the Actions page.
+Renovate (`renovate.json`) opens update PRs against `develop` on Monday mornings (Asia/Tokyo), at least seven days after a release. Pip patch/minor updates arrive as one PR that Renovate merges once every check passes; this is the standing exception to the merge rule above. GitHub Actions updates and major updates wait for a person. Renovate never proposes a Django major or a Python version; those are reviewed manually. Dependabot only opens security fixes, which is a repository setting, and `dependabot-automerge.yml` merges the pip patch/minor ones. `version-watch` checks Python patch releases and Python/Django support dates and the next Django LTS. If a CI check name changes, update the required checks on `develop` too. In public repositories, scheduled workflows stop after 60 days without activity; re-enable them from the Actions page.
 
 ## Commit message format
 

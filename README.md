@@ -126,9 +126,10 @@ ruff check .                                  # 静的解析
 
 | 対象 | 知らせ方 | マージ |
 |---|---|---|
-| ライブラリのパッチ・マイナー更新 | Dependabot の PR | CI が通れば `develop` へ自動 |
-| ライブラリのメジャー更新、GitHub Actions | Dependabot の PR | 手動 |
+| ライブラリのパッチ・マイナー更新 | Renovate の PR | CI が通れば `develop` へ自動 |
+| ライブラリのメジャー更新、GitHub Actions | Renovate の PR | 手動 |
 | Python 本体、Django の次期 LTS | 月 1 回の Version Watch が作る issue | 手動 |
+| 脆弱性の修正 | Dependabot の PR | ライブラリのパッチ・マイナーは自動、ほかは手動 |
 
 Version Watch は、リポジトリに 60 日間活動がないと止まります。そのときは Actions の画面で再度有効にしてください。
 
