@@ -73,17 +73,17 @@ def support_ending_soon(entry: dict, today: dt.date, label: str) -> bool:
 
 def run(root: Path, today: dt.date, data_dir: Path | None) -> str:
     try:
-        py_text = (root / "runtime.txt").read_text().strip()
+        py_text = (root / ".python-version").read_text().strip()
         django_text = (root / "requirements.txt").read_text()
     except OSError as exc:
         raise CheckError(f"版のファイルを読めません: {exc}") from exc
-    py_match = re.fullmatch(r"python-(\d+\.\d+\.\d+)", py_text)
+    py_match = re.fullmatch(r"\d+\.\d+\.\d+", py_text)
     django_match = re.search(r"^Django==([^\s]+)\s*$", django_text, re.MULTILINE | re.IGNORECASE)
     if not py_match:
-        raise CheckError("runtime.txt の Python 版を読めません")
+        raise CheckError(".python-version の Python 版を読めません")
     if not django_match:
         raise CheckError("requirements.txt の Django 版を読めません")
-    py_ver = version(py_match.group(1), "runtime.txt")
+    py_ver = version(py_text, ".python-version")
     django_ver = version(django_match.group(1), "requirements.txt")
     py_data = fetch("python", data_dir)
     django_data = fetch("django", data_dir)
@@ -102,10 +102,10 @@ def run(root: Path, today: dt.date, data_dir: Path | None) -> str:
         raise CheckError("Python latest の版を読めません")
     latest_ver = version(latest, "Python latest")
     if latest_ver[:2] == py_cycle and latest_ver > py_ver:
-        lines.append(f"- Python: `{'.'.join(map(str, py_ver))}` から `{latest}` へ更新（`runtime.txt`）。")
+        lines.append(f"- Python: `{'.'.join(map(str, py_ver))}` から `{latest}` へ更新（`.python-version`）。")
 
     for label, current, entry, file_name in (
-        ("Python", py_ver, py_entry, "runtime.txt"),
+        ("Python", py_ver, py_entry, ".python-version"),
         ("Django", django_ver, django_entry, "requirements.txt"),
     ):
         if support_ending_soon(entry, today, label):

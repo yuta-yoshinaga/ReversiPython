@@ -53,6 +53,7 @@ The six legacy print-based suites under `reversi/test/` are run by `./test.sh` t
 - `develop` is the default branch and the target for pull requests.
 - A push to `master` creates a tag and GitHub Release through `.github/workflows/release-tag.yml`.
 - A push to `develop` builds the Doxygen API docs and publishes them to GitHub Pages through `.github/workflows/api-docs.yml`; the generated HTML is not tracked.
+- Render deploys `develop` to `reversipython-dev` and `master` to `reversipython` on every push, as defined in `render.yaml`. Render reads the Python version from `.python-version`.
 - Push and merge require an explicit instruction from the user in that session.
 
 ## Updates

@@ -6,6 +6,8 @@
 
 ブラウザで遊べるリバーシです。ルールの判定と CPU の思考を Python で実装し、Django で動かしています。
 
+**[遊んでみる](https://reversipython.onrender.com/)**（しばらくアクセスがないとサーバーが止まるため、最初の表示に 1 分ほどかかることがあります）
+
 <img src=".github/images/screenshot.png" alt="8×8 の盤で対局中の画面。置けるマスに、取れるコマの数が表示されている" width="420">
 
 ## 特徴
@@ -61,6 +63,17 @@ python manage.py collectstatic --noinput
 python manage.py migrate
 gunicorn wsgi --bind 0.0.0.0:8000
 ```
+
+### Render へのデプロイ
+
+[render.yaml](render.yaml) の設定で、ブランチへの反映ごとに自動でデプロイされます。
+
+| ブランチ | 反映先 |
+|---|---|
+| `develop` | [開発環境](https://reversipython-dev.onrender.com/) |
+| `master` | [本番環境](https://reversipython.onrender.com/)。[Release](https://github.com/yuta-yoshinaga/ReversiPython/releases) も作られます |
+
+無料プランではファイルが保存されないため、サーバーが止まるか再デプロイされると、途中の対局は消えます。Python の版は `.python-version` で指定します。
 
 ## しくみ
 

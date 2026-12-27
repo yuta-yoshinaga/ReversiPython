@@ -1,0 +1,39 @@
+# reversipython follows master; reversipython-dev follows develop.
+services:
+  - type: web
+    name: reversipython
+    runtime: python
+    plan: free
+    region: oregon
+    branch: master
+    autoDeployTrigger: commit
+    healthCheckPath: /
+    buildCommand: pip install -r requirements.txt && python manage.py collectstatic --noinput
+    # The free plan has no persistent disk, so the session database is created at start.
+    startCommand: python manage.py migrate --noinput && gunicorn wsgi --bind 0.0.0.0:$PORT
+    envVars:
+      - key: SECRET_KEY
+        generateValue: true
+      - key: CSRF_TRUSTED_ORIGINS
+        fromService:
+          name: reversipython
+          type: web
+          envVarKey: RENDER_EXTERNAL_URL
+  - type: web
+    name: reversipython-dev
+    runtime: python
+    plan: free
+    region: oregon
+    branch: develop
+    autoDeployTrigger: commit
+    healthCheckPath: /
+    buildCommand: pip install -r requirements.txt && python manage.py collectstatic --noinput
+    startCommand: python manage.py migrate --noinput && gunicorn wsgi --bind 0.0.0.0:$PORT
+    envVars:
+      - key: SECRET_KEY
+        generateValue: true
+      - key: CSRF_TRUSTED_ORIGINS
+        fromService:
+          name: reversipython-dev
+          type: web
+          envVarKey: RENDER_EXTERNAL_URL
