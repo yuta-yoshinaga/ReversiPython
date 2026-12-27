@@ -1,0 +1,59 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "hook=\"${CLAUDE_PROJECT_DIR:-$(git rev-parse --show-toplevel)}/.claude/hooks/commit-sanity.sh\"; if [ -f \"$hook\" ]; then bash \"$hook\"; else echo \"{}\"; fi",
+            "timeout": 15,
+            "statusMessage": "Checking staged content for conflict markers..."
+          },
+          {
+            "type": "command",
+            "command": "hook=\"${CLAUDE_PROJECT_DIR:-$(git rev-parse --show-toplevel)}/.claude/hooks/git-restore-guard.sh\"; if [ -f \"$hook\" ]; then bash \"$hook\"; else echo \"{}\"; fi",
+            "timeout": 15,
+            "statusMessage": "Checking for uncommitted changes a restore would discard..."
+          },
+          {
+            "type": "command",
+            "command": "hook=\"${CLAUDE_PROJECT_DIR:-$(git rev-parse --show-toplevel)}/.claude/hooks/proc-kill-guard.sh\"; if [ -f \"$hook\" ]; then bash \"$hook\"; else echo \"{}\"; fi",
+            "timeout": 15,
+            "statusMessage": "Checking for process-pattern commands that could kill their shell..."
+          },
+          {
+            "type": "command",
+            "command": "hook=\"${CLAUDE_PROJECT_DIR:-$(git rev-parse --show-toplevel)}/.claude/hooks/unquoted-heredoc-backtick-guard.sh\"; if [ -f \"$hook\" ]; then bash \"$hook\"; else echo \"{}\"; fi",
+            "timeout": 15,
+            "statusMessage": "Checking unquoted heredoc bodies for shell command substitution..."
+          },
+          {
+            "type": "command",
+            "command": "hook=\"${CLAUDE_PROJECT_DIR:-$(git rev-parse --show-toplevel)}/.claude/hooks/worktree-branch-guard.sh\"; if [ -f \"$hook\" ]; then bash \"$hook\"; else echo \"{}\"; fi",
+            "timeout": 15,
+            "statusMessage": "Checking for branch updates affecting another worktree..."
+          },
+          {
+            "type": "command",
+            "command": "cmd=$(jq -r '.tool_input.command // \"\"'); if printf '%s' \"$cmd\" | grep -qE '(^|[^[:alnum:]_-])git[[:space:]]+add[[:space:]]+(-A|--all|\\.)([[:space:]/]|$)'; then jq -nc '{hookSpecificOutput:{hookEventName:\"PreToolUse\",permissionDecision:\"deny\",permissionDecisionReason:\"Blocked: 無関係なファイルやビルド生成物を巻き込むため。パス指定で add すること\"}}'; else echo '{}'; fi",
+            "timeout": 5,
+            "statusMessage": "Guarding against bulk git add..."
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Write|Edit|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "file=$(jq -r '.tool_response.filePath // .tool_input.file_path // \"\"'); case \"$file\" in *.py) ruff_bin=$(command -v ruff 2>/dev/null || true); if [ -z \"$ruff_bin\" ] && [ -x \"$HOME/.local/bin/ruff\" ]; then ruff_bin=\"$HOME/.local/bin/ruff\"; fi; if [ -z \"$ruff_bin\" ]; then echo '{}'; else output=$(\"$ruff_bin\" check --no-cache \"$file\" 2>&1); status=$?; if [ \"$status\" -eq 0 ]; then echo '{}'; else jq -nc --arg output \"$output\" '{hookSpecificOutput:{hookEventName:\"PostToolUse\",additionalContext:(\"Ruff found issues in the edited Python file:\\n\" + $output)}}'; fi; fi ;; *) echo '{}' ;; esac",
+            "statusMessage": "Checking edited Python file with Ruff..."
+          }
+        ]
+      }
+    ]
+  }
+}

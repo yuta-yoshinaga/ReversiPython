@@ -15,10 +15,10 @@ Including another URLconf
 """
 from django.contrib import admin
 #from django.urls import path
-from django.conf.urls import include, url
+from django.urls import include, re_path
 
 urlpatterns = [
 #    url(r'^reversi/', include(('reversi.urls','reversi'),)),
-    url('', include(('reversi.urls','reversi'),)),
-    url('admin/', admin.site.urls),
+    re_path(r'', include(('reversi.urls','reversi'),)),
+    re_path(r'admin/', admin.site.urls),
 ]
