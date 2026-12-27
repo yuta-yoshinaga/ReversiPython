@@ -8,18 +8,20 @@ ReversiPython is a Django Reversi application. The browser sends commands to `/F
 
 - Python 3.8 or later for the model tests (CI runs 3.8 and 3.12). `runtime.txt` still declares Python 3.6.15, which nothing here tests.
 - Django 2.2.28, whitenoise 3.3.1, and setuptools are sufficient to start/check the app. `requirements.txt` cannot be installed as written because `django-toolbelt==0.0.1` is unavailable on PyPI.
-- Development tools are listed in `requirements-dev.txt` (created alongside this guide).
+- Ruff and coverage, pinned in `requirements-dev.txt`. The hooks also need jq and python3. Install Ruff with `uv tool install ruff==0.17.8`; without it, commits with staged Python files are blocked.
 
 ## Commands
 
 ```sh
-./test.sh                 # Legacy model tests; optionally pass module names
-make test-harness         # Tests for scripts/run_tests.py
-make test                 # Legacy model tests
-make lint                 # ruff check .
-make coverage             # Coverage gate
-make hooks-test           # Claude hook tests
+./test.sh                                  # All model tests
+./test.sh ReversiPointTest                 # One suite
+python3 -m unittest scripts/test_run_tests.py  # Tests for scripts/run_tests.py
+ruff check .
+bash .claude/skills/coverage-gate/scripts/coverage-gate.sh  # Needs coverage; set PYTHON to use a venv
+for t in .claude/hooks/*.test.sh; do bash "$t" || echo "FAIL $t"; done  # Run after editing .claude/
 ```
+
+The Makefile wraps these as `test`, `test-harness`, `lint`, `coverage`, and `hooks-test` for machines that have `make`.
 
 `python manage.py test reversi` discovers zero tests (Python 3.12 reports `NO TESTS RAN`); use `./test.sh` instead. `reversi/model/` needs no Django dependency.
 
@@ -34,12 +36,12 @@ make hooks-test           # Claude hook tests
 
 ## Testing
 
-The six legacy print-based suites under `reversi/test/` are run by `./test.sh` through `scripts/run_tests.py`. Each case prints `OK` or `NG`; the runner checks failures, expected case counts, and unexpected test files. Update its expected-count table when adding cases. Run the harness tests after changing the runner. Coverage for `reversi/model` is about 78%; `ReversiPlay.py` is the main low-coverage file. CPU move selection is random, so arrange board states directly in tests rather than relying on a chosen CPU move.
+The six legacy print-based suites under `reversi/test/` are run by `./test.sh` through `scripts/run_tests.py`. Each case prints `OK` or `NG`; the runner checks failures, expected case counts, and unexpected test files. Update its expected-count table when adding cases. Run the harness tests after changing the runner. Statement coverage for `reversi/model` is about 78%, with a gate floor of 75% and a goal of 80%; `ReversiPlay.py` is the main low-coverage file. Cases that print `OK` without checking a condition still exist (`ReversiPlayTest` 11-22, `ReversiTest` 22, 23, 25-27); do not add more. CPU move selection is random, so arrange board states directly in tests rather than relying on a chosen CPU move.
 
 ## Self-review checklist
 
-1. Run tests for the changed scope with `./test.sh [Module...]` and/or `make test-harness`.
-2. Run `make lint` and `make coverage` when relevant.
+1. Run tests for the changed scope with `./test.sh [Module...]` and, after changing the runner, its unit tests.
+2. Run `ruff check .` and the coverage gate.
 3. Check that legacy test cases assert outcomes before printing `OK`.
 4. Review the diff and confirm documented paths and method names exist.
 
