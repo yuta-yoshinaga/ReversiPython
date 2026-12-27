@@ -1,0 +1,16 @@
+target-version = "py38"
+exclude = ["docs"]
+
+[lint]
+select = ["E9", "F"]
+
+[lint.per-file-ignores]
+"reversi/FrontController.py" = ["F401"]
+"reversi/admin.py" = ["F401"]
+"reversi/models.py" = ["F401"]
+"reversi/tests.py" = ["F401"]
+"reversi/views.py" = ["F401"]
+"reversiPython/settings.py" = ["F403"]
+
+# No formatter configuration: reversi/model uses tabs and formatting it would
+# create a large unrelated diff across the model files.
