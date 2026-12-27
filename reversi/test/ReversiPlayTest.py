@@ -29,6 +29,21 @@ from model import ReversiSetting
 
 class ReversiPlayTest:
 
+    class Recorder:
+        def __init__(self):
+            self.calls = []
+
+        def ViewMsgDlg(self, *args): self.calls.append(('ViewMsgDlg', args))
+        def DrawSingle(self, *args): self.calls.append(('DrawSingle', args))
+        def CurColMsg(self, *args): self.calls.append(('CurColMsg', args))
+        def CurStsMsg(self, *args): self.calls.append(('CurStsMsg', args))
+        def Wait(self, *args): self.calls.append(('Wait', args))
+
+    def fresh(self):
+        self.tgt = ReversiPlay.ReversiPlay()
+        self.recorder = self.Recorder()
+        self.tgt.setmDelegate(self.recorder)
+
     ############################################################################
     #	@brief			コンストラクタ
     #	@fn				__init__(self)
@@ -191,54 +206,104 @@ class ReversiPlayTest:
             print("TEST CASE10 NG " + str(self.tgt.mDelegate))
 
     def test_case11(self):
-        self.tgt = ReversiPlay.ReversiPlay()
-        self.tgt.mDelegate = None
+        self.fresh()
+        self.tgt.getmSetting().setmMode(ReversiConst.ReversiConst.DEF_MODE_TWO)
+        self.tgt.getmReversi().setMasuCnt(8)
+        self.tgt.setmCurColor(ReversiConst.ReversiConst.REVERSI_STS_BLACK)
+        before = self.tgt.getmReversi().getBetCnt(ReversiConst.ReversiConst.REVERSI_STS_BLACK)
         self.tgt.reversiPlay(2,4)
-        print("TEST CASE11 OK")
+        actual = (self.tgt.getmReversi().getMasuSts(2, 4), self.tgt.getmReversi().getBetCnt(ReversiConst.ReversiConst.REVERSI_STS_BLACK), self.tgt.getmCurColor())
+        expected = (ReversiConst.ReversiConst.REVERSI_STS_BLACK, before + 2, ReversiConst.ReversiConst.REVERSI_STS_WHITE)
+        if actual == expected: print("TEST CASE11 OK")
+        else: print("TEST CASE11 NG " + str(actual))
 
     def test_case12(self):
+        self.fresh()
+        calls = []
+        self.tgt.reversiPlayCpu = lambda color, enabled: calls.append((color, enabled)) or 0
         self.tgt.reversiPlaySub(1,ReversiConst.ReversiConst.REVERSI_STS_WHITE)
-        print("TEST CASE12 OK")
+        if calls == [(ReversiConst.ReversiConst.REVERSI_STS_WHITE, 1)]: print("TEST CASE12 OK")
+        else: print("TEST CASE12 NG " + str(calls))
 
     def test_case13(self):
+        self.fresh()
+        self.tgt.getmSetting().setmEndAnim(ReversiConst.ReversiConst.DEF_END_ANIM_OFF)
         self.tgt.reversiPlayEnd()
-        print("TEST CASE13 OK")
+        actual = (self.tgt.getmGameEndSts(), self.tgt.getmPlayLock(), self.recorder.calls[-2:])
+        expected = (1, 1, [('Wait', (0,)), ('ViewMsgDlg', ('ゲーム終了', 'プレイヤー1 = 2 プレイヤー2 = 2引き分けです。'))])
+        if actual == expected: print("TEST CASE13 OK")
+        else: print("TEST CASE13 NG " + str(actual))
 
     def test_case14(self):
+        self.fresh()
+        self.tgt.getmSetting().setmMode(ReversiConst.ReversiConst.DEF_MODE_TWO)
         self.tgt.reversiPlayPass(ReversiConst.ReversiConst.REVERSI_STS_BLACK)
-        print("TEST CASE14 OK")
+        expected = [('ViewMsgDlg', ('', 'プレイヤー1はパスです。'))]
+        if self.recorder.calls == expected: print("TEST CASE14 OK")
+        else: print("TEST CASE14 NG " + str(self.recorder.calls))
 
     def test_case15(self):
+        self.fresh()
+        board = self.tgt.getmReversi()
+        before = board.getBetCnt(ReversiConst.ReversiConst.REVERSI_STS_WHITE)
         self.tgt.reversiPlayCpu(ReversiConst.ReversiConst.REVERSI_STS_WHITE,1)
-        print("TEST CASE15 OK")
+        actual = (board.getBetCnt(ReversiConst.ReversiConst.REVERSI_STS_WHITE), sum(1 for row in board.getmMasuSts() for cell in row if cell != ReversiConst.ReversiConst.REVERSI_STS_NONE))
+        if actual == (before + 2, 5): print("TEST CASE15 OK")
+        else: print("TEST CASE15 NG " + str(actual))
 
     def test_case16(self):
+        self.fresh()
         self.tgt.drawUpdate(ReversiConst.ReversiConst.DEF_ASSIST_ON)
-        print("TEST CASE16 OK")
+        names = [call[0] for call in self.recorder.calls]
+        actual = (names.count('DrawSingle'), names[-2:])
+        if actual == (64, ['CurColMsg', 'CurStsMsg']): print("TEST CASE16 OK")
+        else: print("TEST CASE16 NG " + str(actual))
 
     def test_case17(self):
+        self.fresh()
         self.tgt.drawUpdateForcibly(ReversiConst.ReversiConst.DEF_ASSIST_ON)
-        print("TEST CASE17 OK")
+        names = [call[0] for call in self.recorder.calls]
+        actual = (names.count('DrawSingle'), names[-2:])
+        if actual == (128, ['CurColMsg', 'CurStsMsg']): print("TEST CASE17 OK")
+        else: print("TEST CASE17 NG " + str(actual))
 
     def test_case18(self):
+        self.fresh()
+        self.tgt.setmCurColor(ReversiConst.ReversiConst.REVERSI_STS_WHITE)
         self.tgt.reset()
-        print("TEST CASE18 OK")
+        actual = (self.tgt.getmCurColor(), self.tgt.getmGameEndSts(), self.tgt.getmReversi().getBetCnt(ReversiConst.ReversiConst.REVERSI_STS_BLACK), self.tgt.getmReversi().getBetCnt(ReversiConst.ReversiConst.REVERSI_STS_WHITE), self.tgt.getmPlayLock())
+        expected = (ReversiConst.ReversiConst.REVERSI_STS_BLACK, 0, 2, 2, 0)
+        if actual == expected: print("TEST CASE18 OK")
+        else: print("TEST CASE18 NG " + str(actual))
 
     def test_case19(self):
-        self.tgt.gameEndAnimExec()
-        print("TEST CASE19 OK")
+        self.fresh()
+        self.tgt.getmSetting().setmEndAnim(ReversiConst.ReversiConst.DEF_END_ANIM_ON)
+        ret = self.tgt.gameEndAnimExec()
+        actual = (ret, self.recorder.calls[:3], self.tgt.getmReversi().getBetCnt(ReversiConst.ReversiConst.REVERSI_STS_BLACK), self.tgt.getmReversi().getBetCnt(ReversiConst.ReversiConst.REVERSI_STS_WHITE))
+        expected = (0, [('CurColMsg', ('',)), ('CurStsMsg', ('',)), ('Wait', (self.tgt.getmSetting().getmEndInterVal(),))], 2, 2)
+        if actual == expected: print("TEST CASE19 OK")
+        else: print("TEST CASE19 NG " + str(actual))
 
     def test_case20(self):
+        self.fresh()
         self.tgt.sendDrawMsg(2,4)
-        print("TEST CASE20 OK")
+        if self.recorder.calls == [('DrawSingle', (2, 4, 0, 0, '0'))]: print("TEST CASE20 OK")
+        else: print("TEST CASE20 NG " + str(self.recorder.calls))
 
     def test_case21(self):
+        self.fresh()
         self.tgt.sendDrawInfoMsg(2,4)
-        print("TEST CASE21 OK")
+        if self.recorder.calls == [('DrawSingle', (2, 4, 0, 0, '0'))]: print("TEST CASE21 OK")
+        else: print("TEST CASE21 NG " + str(self.recorder.calls))
 
     def test_case22(self):
+        self.fresh()
         self.tgt.execMessage(ReversiConst.ReversiConst.LC_MSG_ERASE_ALL, None)
-        print("TEST CASE22 OK")
+        actual = (len(self.recorder.calls), self.recorder.calls[0], self.recorder.calls[-1])
+        expected = (64, ('DrawSingle', (0, 0, 0, 0, '0')), ('DrawSingle', (7, 7, 0, 0, '0')))
+        if actual == expected: print("TEST CASE22 OK")
+        else: print("TEST CASE22 NG " + str(actual))
 
 
 obj = ReversiPlayTest()
