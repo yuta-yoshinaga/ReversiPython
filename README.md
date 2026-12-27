@@ -101,14 +101,13 @@ ruff check .                                  # 静的解析
 
 ### API ドキュメントの更新
 
-Doxygen と Graphviz を入れて、次のコマンドで作り直します。`docs/` は `master` に反映すると GitHub Pages で公開されます。
+`develop` にマージすると、GitHub Actions が Doxygen で生成し、GitHub Pages に公開します。手元で確かめるときは、Doxygen と Graphviz を入れて次のコマンドを実行します。
 
 ```sh
 (cd Doxygen && doxygen Doxyfile.doxy)
-rsync -a --delete --exclude .nojekyll Doxygen/html/ docs/
 ```
 
-`local_settings.py` など git 管理外のファイルも取り込まれるため、クローンしたばかりのコピーで実行してください。
+`Doxygen/html/index.html` を開いてください。生成物は git の管理外です。
 
 ### 依存関係の更新
 
