@@ -109,10 +109,6 @@ ruff check .                                  # 静的解析
 
 Version Watch は、リポジトリに 60 日間活動がないと止まります。そのときは Actions の画面で再度有効にしてください。
 
-## 今後の予定
-
-TensorFlow を使って、CPU の思考を改良したいと考えています。
-
 ## ライセンス
 
 [MIT](LICENSE)
