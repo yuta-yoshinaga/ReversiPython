@@ -17,6 +17,7 @@ ReversiPython is a Django Reversi application. The browser sends commands to `/F
 ./test.sh ReversiPointTest                 # One suite
 python3 -m unittest scripts/test_run_tests.py  # Tests for scripts/run_tests.py
 PYTHON=<app venv>/bin/python scripts/smoke-app.sh  # Temporary-copy application smoke check
+scripts/shared-page.sh check               # Verify the shared reversigo page assets
 ruff check .
 bash .claude/skills/coverage-gate/scripts/coverage-gate.sh  # Needs coverage; set PYTHON to use a venv
 for t in .claude/hooks/*.test.sh; do bash "$t" || echo "FAIL $t"; done  # Run after editing .claude/
@@ -30,6 +31,7 @@ Outside development, settings require `SECRET_KEY` in the environment. Run Djang
 
 ## Architecture
 
+- The page is shared with reversigo. Do not edit `static/reversi/{js,css,images,fonts}` directly; fix it in reversigo, then run `scripts/shared-page.sh sync <tag>`. CI job Shared Page runs `scripts/shared-page.sh check`. The site-specific page is `templates/reversi/index.html`.
 - `templates/reversi/index.html` loads the browser code in `static/reversi/js/`. The JavaScript posts commands to `/FrontController`.
 - `reversi/urls.py` routes `/FrontController` to `reversi/views.py:frontController`.
 - `frontController` loads or creates `ReversiPlay` in the session, attaches `reversi/FrontController.py:FrontController` as its delegate, and dispatches the posted command.

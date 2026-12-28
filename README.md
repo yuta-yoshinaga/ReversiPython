@@ -86,7 +86,8 @@ gunicorn wsgi --bind 0.0.0.0:8000
 | `reversi/model/` | ルール、CPU の思考、着手の履歴。標準ライブラリだけで動き、Django に依存しません |
 | `reversi/views.py` | `/FrontController` の処理 |
 | `reversi/session_state.py` | 対局と JSON の相互変換 |
-| `templates/`、`static/` | 画面と JavaScript |
+| `templates/reversi/index.html` | このサイト固有の画面テンプレート |
+| `static/reversi/{js,css,images,fonts}/` | reversigo と共通の画面素材。直接編集せず `scripts/shared-page.sh sync <tag>` で同期 |
 | `reversiPython/` | Django の設定 |
 | `scripts/` | テストの実行と保守用のスクリプト |
 
@@ -106,7 +107,7 @@ ruff check .                                  # 静的解析
 ### 変更を送る
 
 1. リポジトリを Fork し、`develop` からブランチを作ります。
-2. 変更とテストを加え、上のコマンドがすべて通ることを確認します。
+2. 変更とテストを加え、上のコマンドがすべて通ることを確認します。画面素材は reversigo で直して同期し、CI の Shared Page が差分を検査します。
 3. [Conventional Commits](https://www.conventionalcommits.org/ja/) の形式でコミットします。
 4. `develop` に向けて Pull Request を作ります。
 

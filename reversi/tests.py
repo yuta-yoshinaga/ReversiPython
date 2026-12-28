@@ -1,6 +1,7 @@
 import json
 import random
 import os
+import re
 import subprocess
 import sys
 
@@ -96,6 +97,51 @@ class SessionStateTests(TestCase):
             response = client.post('/FrontController', {'func': 'reset'})
             self.assertEqual(response.status_code, 200)
             self.assertEqual(client.session['rvPlay']['version'], 1)
+
+    @override_settings(STORAGES={'default': {'BACKEND': 'django.core.files.storage.FileSystemStorage'},
+                                  'staticfiles': {'BACKEND': 'django.contrib.staticfiles.storage.StaticFilesStorage'}})
+    def test_shared_page_renders_legacy_options_and_csrf_protected_post(self):
+        client = Client(enforce_csrf_checks=True)
+        response = client.get('/')
+        self.assertEqual(response.status_code, 200)
+        html = response.content.decode()
+        self.assertIn('<div id="reversi"></div>', html)
+        self.assertIn("dialect: 'legacy'", html)
+        self.assertIn('features: []', html)
+        self.assertIn("storage: 'python'", html)
+        self.assertIn("assets: '/static/reversi/'", html)
+        token_match = re.search(r"'X-CSRFToken': '([^']+)'", html)
+        self.assertIsNotNone(token_match)
+        self.assertIn('csrftoken', client.cookies)
+        payload = {
+            'mMode': 1, 'mType': 2, 'mPlayer': 1, 'mAssist': 1,
+            'mGameSpd': 1, 'mEndAnim': 1, 'mMasuCntMenu': 1, 'mMasuCnt': 8,
+            'mPlayCpuInterVal': 0, 'mPlayDrawInterVal': 0,
+            'mEndDrawInterVal': 0, 'mEndInterVal': 0,
+            'mPlayerColor1': '#000000', 'mPlayerColor2': '#FFFFFF',
+            'mBackGroundColor': '#00FF00', 'mBorderColor': '#000000',
+        }
+        posted = client.post('/FrontController', {'func': 'setSetting', 'para': json.dumps(payload)},
+                             HTTP_X_CSRFTOKEN=token_match.group(1))
+        self.assertEqual(posted.status_code, 200)
+
+    def test_set_setting_alone_draws_all_64_initial_squares_and_four_stones(self):
+        payload = {
+            'mMode': 1, 'mType': 2, 'mPlayer': 1, 'mAssist': 1,
+            'mGameSpd': 1, 'mEndAnim': 1, 'mMasuCntMenu': 1, 'mMasuCnt': 8,
+            'mPlayCpuInterVal': 0, 'mPlayDrawInterVal': 0,
+            'mEndDrawInterVal': 0, 'mEndInterVal': 0,
+            'mPlayerColor1': '#000000', 'mPlayerColor2': '#FFFFFF',
+            'mBackGroundColor': '#00FF00', 'mBorderColor': '#000000',
+        }
+        response = Client().post('/FrontController', {'func': 'setSetting', 'para': json.dumps(payload)})
+        self.assertEqual(response.status_code, 200)
+        calls = list(response.json()['callbacks']['funcs'].values())
+        draws = [call for call in calls if call.get('func') == 'DrawSingle']
+        squares = {(call['param1'], call['param2']) for call in draws}
+        self.assertEqual(len(squares), 64)
+        stones = {(call['param1'], call['param2']): call['param3'] for call in draws if call['param3']}
+        self.assertEqual(stones, {(3, 3): 1, (3, 4): 2, (4, 3): 2, (4, 4): 1})
 
     @override_settings(STORAGES={'default': {'BACKEND': 'django.core.files.storage.FileSystemStorage'},
                                   'staticfiles': {'BACKEND': 'django.contrib.staticfiles.storage.StaticFilesStorage'}})
