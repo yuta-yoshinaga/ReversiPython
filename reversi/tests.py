@@ -12,6 +12,15 @@ from . import FrontController
 from .model import ReversiPlay, ReversiSetting
 from .session_state import dump_play, load_play
 
+SETTING = {
+    'mMode': 1, 'mType': 2, 'mPlayer': 1, 'mAssist': 1,
+    'mGameSpd': 1, 'mEndAnim': 1, 'mMasuCntMenu': 1, 'mMasuCnt': 8,
+    'mPlayCpuInterVal': 0, 'mPlayDrawInterVal': 0,
+    'mEndDrawInterVal': 0, 'mEndInterVal': 0,
+    'mPlayerColor1': '#000000', 'mPlayerColor2': '#FFFFFF',
+    'mBackGroundColor': '#00FF00', 'mBorderColor': '#000000',
+}
+
 
 class SessionStateTests(TestCase):
     def test_cpu_games_match_with_json_round_trips(self):
@@ -70,15 +79,7 @@ class SessionStateTests(TestCase):
 
     def test_view_restores_board_and_discards_invalid_or_legacy_state(self):
         client = Client()
-        setting = {
-            'mMode': 1, 'mType': 2, 'mPlayer': 1, 'mAssist': 1,
-            'mGameSpd': 1, 'mEndAnim': 1, 'mMasuCntMenu': 1, 'mMasuCnt': 8,
-            'mPlayCpuInterVal': 0, 'mPlayDrawInterVal': 0,
-            'mEndDrawInterVal': 0, 'mEndInterVal': 0,
-            'mPlayerColor1': '#000000', 'mPlayerColor2': '#FFFFFF',
-            'mBackGroundColor': '#00FF00', 'mBorderColor': '#000000',
-        }
-        client.post('/FrontController', {'func': 'setSetting', 'para': json.dumps(setting)})
+        client.post('/FrontController', {'func': 'setSetting', 'para': json.dumps(SETTING)})
         client.post('/FrontController', {'func': 'reset'})
         client.post('/FrontController', {'func': 'reversiPlay', 'y': 2, 'x': 4})
         response = client.post('/FrontController', {'func': 'reversiPlay', 'y': 2, 'x': 3})
@@ -94,9 +95,29 @@ class SessionStateTests(TestCase):
             session = client.session
             session['rvPlay'] = broken
             session.save()
-            response = client.post('/FrontController', {'func': 'reset'})
+            self.assertEqual(client.post('/FrontController', {'func': 'reset'}).status_code, 409)
+            response = client.post('/FrontController', {'func': 'setSetting', 'para': json.dumps(SETTING)})
             self.assertEqual(response.status_code, 200)
             self.assertEqual(client.session['rvPlay']['version'], 1)
+
+    def test_every_move_without_a_saved_game_is_a_conflict(self):
+        # Another client for each square: none of them has a game.
+        statuses = {(y, x): Client().post('/FrontController', {'func': 'reversiPlay', 'y': y, 'x': x}).status_code
+                    for y in range(20) for x in range(20)}
+        self.assertEqual({square for square, status in statuses.items() if status != 409}, set())
+
+    def test_refused_command_starts_no_game(self):
+        client = Client()
+        for command in ({'func': 'reset'}, {'func': 'reversiPlay', 'y': 8, 'x': 9}, {'func': 'reset'}):
+            with self.subTest(command=command):
+                response = client.post('/FrontController', command)
+                self.assertEqual(response.status_code, 409)
+                self.assertEqual(response.json(), {'auth': '', 'callbacks': {}})
+                self.assertNotIn('rvPlay', client.session)
+        for command in ({'func': 'setSetting', 'para': json.dumps(SETTING)}, {'func': 'reset'},
+                        {'func': 'reversiPlay', 'y': 2, 'x': 4}):
+            with self.subTest(command=command):
+                self.assertEqual(client.post('/FrontController', command).status_code, 200)
 
     @override_settings(STORAGES={'default': {'BACKEND': 'django.core.files.storage.FileSystemStorage'},
                                   'staticfiles': {'BACKEND': 'django.contrib.staticfiles.storage.StaticFilesStorage'}})
@@ -113,28 +134,12 @@ class SessionStateTests(TestCase):
         token_match = re.search(r"'X-CSRFToken': '([^']+)'", html)
         self.assertIsNotNone(token_match)
         self.assertIn('csrftoken', client.cookies)
-        payload = {
-            'mMode': 1, 'mType': 2, 'mPlayer': 1, 'mAssist': 1,
-            'mGameSpd': 1, 'mEndAnim': 1, 'mMasuCntMenu': 1, 'mMasuCnt': 8,
-            'mPlayCpuInterVal': 0, 'mPlayDrawInterVal': 0,
-            'mEndDrawInterVal': 0, 'mEndInterVal': 0,
-            'mPlayerColor1': '#000000', 'mPlayerColor2': '#FFFFFF',
-            'mBackGroundColor': '#00FF00', 'mBorderColor': '#000000',
-        }
-        posted = client.post('/FrontController', {'func': 'setSetting', 'para': json.dumps(payload)},
+        posted = client.post('/FrontController', {'func': 'setSetting', 'para': json.dumps(SETTING)},
                              HTTP_X_CSRFTOKEN=token_match.group(1))
         self.assertEqual(posted.status_code, 200)
 
     def test_set_setting_alone_draws_all_64_initial_squares_and_four_stones(self):
-        payload = {
-            'mMode': 1, 'mType': 2, 'mPlayer': 1, 'mAssist': 1,
-            'mGameSpd': 1, 'mEndAnim': 1, 'mMasuCntMenu': 1, 'mMasuCnt': 8,
-            'mPlayCpuInterVal': 0, 'mPlayDrawInterVal': 0,
-            'mEndDrawInterVal': 0, 'mEndInterVal': 0,
-            'mPlayerColor1': '#000000', 'mPlayerColor2': '#FFFFFF',
-            'mBackGroundColor': '#00FF00', 'mBorderColor': '#000000',
-        }
-        response = Client().post('/FrontController', {'func': 'setSetting', 'para': json.dumps(payload)})
+        response = Client().post('/FrontController', {'func': 'setSetting', 'para': json.dumps(SETTING)})
         self.assertEqual(response.status_code, 200)
         calls = list(response.json()['callbacks']['funcs'].values())
         draws = [call for call in calls if call.get('func') == 'DrawSingle']
@@ -204,7 +209,7 @@ class RoutingAndCsrfTests(TestCase):
         client = Client(enforce_csrf_checks=True)
         client.get('/')
         csrf = client.cookies['csrftoken'].value
-        payload = {'func': 'reset'}
+        payload = {'func': 'setSetting', 'para': json.dumps(SETTING)}
         rejected = client.post('/FrontController', payload,
                                HTTP_ORIGIN='http://evil.example', HTTP_X_CSRFTOKEN=csrf)
         accepted = client.post('/FrontController', payload,
