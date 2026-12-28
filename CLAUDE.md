@@ -17,6 +17,7 @@ ReversiPython is a Django Reversi application. The browser sends commands to `/F
 ./test.sh ReversiPointTest                 # One suite
 python3 -m unittest scripts/test_run_tests.py  # Tests for scripts/run_tests.py
 PYTHON=<app venv>/bin/python scripts/smoke-app.sh  # Temporary-copy application smoke check
+scripts/shared-page.sh check               # Verify the shared reversigo page assets
 ruff check .
 bash .claude/skills/coverage-gate/scripts/coverage-gate.sh  # Needs coverage; set PYTHON to use a venv
 for t in .claude/hooks/*.test.sh; do bash "$t" || echo "FAIL $t"; done  # Run after editing .claude/
@@ -30,6 +31,7 @@ Outside development, settings require `SECRET_KEY` in the environment. Run Djang
 
 ## Architecture
 
+- The page is shared with reversigo. Do not edit `static/reversi/{js,css,images,fonts}` directly; fix it in reversigo, then run `scripts/shared-page.sh sync <tag>`. CI job Shared Page runs `scripts/shared-page.sh check`. The site-specific page is `templates/reversi/index.html`.
 - `templates/reversi/index.html` loads the browser code in `static/reversi/js/`. The JavaScript posts commands to `/FrontController`.
 - `reversi/urls.py` routes `/FrontController` to `reversi/views.py:frontController`.
 - `frontController` loads or creates `ReversiPlay` in the session, attaches `reversi/FrontController.py:FrontController` as its delegate, and dispatches the posted command.
@@ -58,7 +60,7 @@ The six legacy print-based suites under `reversi/test/` are run by `./test.sh` t
 
 ## Updates
 
-Dependabot groups pip patch/minor updates and GitHub Actions patch/minor updates; major and Python/Django lifecycle updates are reviewed manually. `version-watch` checks Python patch releases and Python/Django support dates and the next Django LTS. If a CI check name changes, update the required checks on `develop` too. In public repositories, scheduled workflows stop after 60 days without activity; re-enable them from the Actions page.
+Renovate (`renovate.json`) opens update PRs against `develop` on Monday mornings (Asia/Tokyo), at least seven days after a release. Pip patch/minor updates arrive as one PR that Renovate merges once every check passes; this is the standing exception to the merge rule above. GitHub Actions updates and major updates wait for a person. Renovate never proposes a Django major or a Python version; those are reviewed manually. Dependabot only opens security fixes, which is a repository setting, and `dependabot-automerge.yml` merges the pip patch/minor ones. `version-watch` checks Python patch releases and Python/Django support dates and the next Django LTS. If a CI check name changes, update the required checks on `develop` too. In public repositories, scheduled workflows stop after 60 days without activity; re-enable them from the Actions page.
 
 ## Commit message format
 

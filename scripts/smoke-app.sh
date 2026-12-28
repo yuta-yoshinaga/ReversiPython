@@ -28,6 +28,7 @@ fail() {
 
 while IFS= read -r -d '' tracked_file; do
     [[ "$tracked_file" == docs/* ]] && continue
+    [[ -f "$repo_root/$tracked_file" ]] || continue
     mkdir -p "$tmp_dir/$(dirname "$tracked_file")"
     cp "$repo_root/$tracked_file" "$tmp_dir/$tracked_file"
 done < <(git -C "$repo_root" ls-files -z --cached --others --exclude-standard)
@@ -89,6 +90,18 @@ try:
         with opener.open(url, timeout=5) as response:
             if response.status != 200:
                 raise RuntimeError('{} returned {}'.format(url, response.status))
+            content_type = response.headers.get('Content-Type', '').lower()
+            if content_type.startswith('text/html'):
+                raise RuntimeError('{} returned HTML instead of a static asset'.format(url))
+    for path in ('/static/reversi/css/theme/Cerulean/bootstrap.min.css',
+                 '/static/reversi/css/theme/fonts/glyphicons-halflings-regular.woff2'):
+        url = base + path
+        with opener.open(url, timeout=5) as response:
+            if response.status != 200:
+                raise RuntimeError('{} returned {}'.format(url, response.status))
+            content_type = response.headers.get('Content-Type', '').lower()
+            if content_type.startswith('text/html'):
+                raise RuntimeError('{} returned HTML instead of a static asset'.format(url))
     csrf = next((cookie.value for cookie in jar if cookie.name == 'csrftoken'), None)
     if not csrf:
         raise RuntimeError('GET / did not set a csrftoken cookie')
@@ -118,8 +131,15 @@ try:
     if origin_status('http://different.example') != 403:
         raise RuntimeError('different-host Origin POST was not rejected with 403')
 
-    # A session has no started board until reset, which is what the page sends first.
-    post({'func': 'reset'})
+    setting = {
+        'mMode': 1, 'mType': 2, 'mPlayer': 1, 'mAssist': 1,
+        'mGameSpd': 1, 'mEndAnim': 1, 'mMasuCntMenu': 1, 'mMasuCnt': 8,
+        'mPlayCpuInterVal': 0, 'mPlayDrawInterVal': 0,
+        'mEndDrawInterVal': 0, 'mEndInterVal': 0,
+        'mPlayerColor1': '#000000', 'mPlayerColor2': '#FFFFFF',
+        'mBackGroundColor': '#00FF00', 'mBorderColor': '#000000',
+    }
+    post({'func': 'setSetting', 'para': json.dumps(setting)})
     funcs = post({'func': 'reversiPlay', 'y': '2', 'x': '4'})
     # Black (1) must be drawn on the square that was played.
     if not any(item.get('func') == 'DrawSingle'
@@ -128,6 +148,6 @@ try:
 except Exception as exc:
     print(str(exc), file=sys.stderr)
     sys.exit(1)
-print('App smoke check passed: home, {} static assets, and reversiPlay'.format(len(parser.urls)))
+print('App smoke check passed: home, {} static assets, theme assets, and reversiPlay'.format(len(parser.urls) + 2))
 PY
 "$python_bin" scripts/app_replay.py "http://127.0.0.1:$port" scripts/fixtures/two-player-game.json || fail 'recorded two-player game responses differ'
