@@ -21,14 +21,17 @@ def frontController(request):
     frc = FrontController.FrontController()
     resJson = {}
     rvPlay = None
+    func = request.POST['func']
     try:
         rvPlay = load_play(request.session['rvPlay'])
     except (KeyError, ValueError):
+        # A new game here would answer for the lost one, so let the page start it with setSetting.
+        if func in ('reversiPlay', 'reset'):
+            return JsonResponse({'auth': '', 'callbacks': {}}, status=409)
         rvPlay = ReversiPlay.ReversiPlay()
     # コールバック登録
     rvPlay.mDelegate = frc
 
-    func = request.POST['func']
     if (func == 'setSetting'):
         para = request.POST['para']
         datas = json.loads(para)

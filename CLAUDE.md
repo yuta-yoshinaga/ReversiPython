@@ -34,7 +34,7 @@ Outside development, settings require `SECRET_KEY` in the environment. Run Djang
 - The page is shared with reversigo. Do not edit `static/reversi/{js,css,images,fonts}` directly; fix it in reversigo, then run `scripts/shared-page.sh sync <tag>`. CI job Shared Page runs `scripts/shared-page.sh check`. The site-specific page is `templates/reversi/index.html`.
 - `templates/reversi/index.html` loads the browser code in `static/reversi/js/`. The JavaScript posts commands to `/FrontController`.
 - `reversi/urls.py` routes `/FrontController` to `reversi/views.py:frontController`.
-- `frontController` loads or creates `ReversiPlay` in the session, attaches `reversi/FrontController.py:FrontController` as its delegate, and dispatches the posted command.
+- `frontController` loads `ReversiPlay` from the session or creates one when no readable game exists, then attaches `reversi/FrontController.py:FrontController` and dispatches the command. Without a readable game, `reversiPlay` and `reset` return 409 without saving a game; other commands can create one.
 - `reversi/model/ReversiPlay.py` runs game actions. Its delegate calls collect drawing and UI callbacks in `FrontController`.
 - `views.py` returns those callbacks as JSON; the browser JavaScript executes them.
 - `reversi/model/` contains board, play, setting, history, and analysis logic. CPU moves use randomness.

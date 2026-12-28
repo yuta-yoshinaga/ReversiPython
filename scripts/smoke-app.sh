@@ -116,21 +116,6 @@ try:
             raise RuntimeError('{} was not accepted: {!r}'.format(fields, payload))
         return list(payload['callbacks']['funcs'].values())
 
-    def origin_status(origin):
-        request = urllib.request.Request(base + '/FrontController',
-                                         data=urllib.parse.urlencode({'func': 'reset'}).encode(),
-                                         headers={'X-CSRFToken': csrf, 'Origin': origin})
-        try:
-            with opener.open(request, timeout=5) as response:
-                return response.status
-        except urllib.error.HTTPError as error:
-            return error.code
-
-    if origin_status(base) != 200:
-        raise RuntimeError('same-host Origin POST was not accepted')
-    if origin_status('http://different.example') != 403:
-        raise RuntimeError('different-host Origin POST was not rejected with 403')
-
     setting = {
         'mMode': 1, 'mType': 2, 'mPlayer': 1, 'mAssist': 1,
         'mGameSpd': 1, 'mEndAnim': 1, 'mMasuCntMenu': 1, 'mMasuCnt': 8,
@@ -140,6 +125,22 @@ try:
         'mBackGroundColor': '#00FF00', 'mBorderColor': '#000000',
     }
     post({'func': 'setSetting', 'para': json.dumps(setting)})
+
+    def reset_status(origin):
+        request = urllib.request.Request(base + '/FrontController',
+                                         data=urllib.parse.urlencode({'func': 'reset'}).encode(),
+                                         headers={'X-CSRFToken': csrf, 'Origin': origin})
+        try:
+            with opener.open(request, timeout=5) as response:
+                return response.status
+        except urllib.error.HTTPError as error:
+            return error.code
+
+    if reset_status(base) != 200:
+        raise RuntimeError('same-host Origin POST was not accepted')
+    if reset_status('http://different.example') != 403:
+        raise RuntimeError('different-host Origin POST was not rejected with 403')
+
     funcs = post({'func': 'reversiPlay', 'y': '2', 'x': '4'})
     # Black (1) must be drawn on the square that was played.
     if not any(item.get('func') == 'DrawSingle'
