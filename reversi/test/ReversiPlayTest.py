@@ -302,6 +302,36 @@ class ReversiPlayTest:
         if actual == expected: print("TEST CASE22 OK")
         else: print("TEST CASE22 NG " + str(actual))
 
+    # Player 1 has no move after these, so player 2 plays twice.
+    def marks_after_pass(self, assist):
+        self.fresh()
+        setting = ReversiSetting.ReversiSetting()
+        setting.setmMode(ReversiConst.ReversiConst.DEF_MODE_TWO)
+        setting.setmAssist(assist)
+        setting.setmMasuCnt(6)
+        self.tgt.setmSetting(setting)
+        self.tgt.reset()
+        for y, x in ((3, 1), (4, 3), (5, 4), (5, 3), (4, 4), (4, 5), (2, 4), (5, 5)):
+            self.recorder.calls.clear()
+            self.tgt.reversiPlay(y, x)
+        messages = [args[1] for name, args in self.recorder.calls if name == 'ViewMsgDlg']
+        marks = {}
+        for name, args in self.recorder.calls:
+            if name == 'DrawSingle': marks[args[:2]] = args[3]
+        return (messages, self.tgt.getmCurColor(), sorted(square for square, back in marks.items() if back != 0))
+
+    def test_case23(self):
+        actual = self.marks_after_pass(ReversiConst.ReversiConst.DEF_ASSIST_ON)
+        expected = (['プレイヤー1はパスです。'], ReversiConst.ReversiConst.REVERSI_STS_WHITE, [(1, 1), (1, 3), (2, 1)])
+        if actual == expected: print("TEST CASE23 OK")
+        else: print("TEST CASE23 NG " + str(actual))
+
+    def test_case24(self):
+        actual = self.marks_after_pass(ReversiConst.ReversiConst.DEF_ASSIST_OFF)
+        expected = (['プレイヤー1はパスです。'], ReversiConst.ReversiConst.REVERSI_STS_WHITE, [])
+        if actual == expected: print("TEST CASE24 OK")
+        else: print("TEST CASE24 NG " + str(actual))
+
 
 obj = ReversiPlayTest()
 obj.test_case1()
@@ -326,3 +356,5 @@ obj.test_case19()
 obj.test_case20()
 obj.test_case21()
 obj.test_case22()
+obj.test_case23()
+obj.test_case24()
