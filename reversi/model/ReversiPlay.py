@@ -372,11 +372,9 @@ class ReversiPlay:
 				# *** ゲーム終了メッセージ ***
 				self.reversiPlayEnd()
 
-		if (passFlag == 1):
-			if (self.__mSetting.getmMode() == ReversiConst.ReversiConst.DEF_MODE_ONE):				# CPU対戦
-				if (self.__mSetting.getmAssist() == ReversiConst.ReversiConst.DEF_ASSIST_ON):
-					# *** メッセージ送信 ***
-					self.execMessage(ReversiConst.ReversiConst.LC_MSG_DRAW_INFO_ALL, None)
+		if (passFlag == 1 and self.__mSetting.getmAssist() == ReversiConst.ReversiConst.DEF_ASSIST_ON):
+			# *** 同じプレイヤーが続けて打つので、置ける場所を描き直す ***
+			self.execMessage(ReversiConst.ReversiConst.LC_MSG_DRAW_INFO_ALL, None)
 
 		if (update == 1):
 			waitTime = 0
