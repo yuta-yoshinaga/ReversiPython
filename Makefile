@@ -5,7 +5,7 @@ test:
 	$(PYTHON) scripts/run_tests.py
 
 test-harness:
-	$(PYTHON) -m unittest scripts/test_run_tests.py scripts/test_check_versions.py scripts/test_version_issue.py scripts/test_shared_page.py
+	$(PYTHON) -m unittest scripts/test_run_tests.py scripts/test_check_versions.py scripts/test_version_issue.py scripts/test_shared_page.py scripts/test_shared_page_update.py
 
 lint:
 	ruff check .
