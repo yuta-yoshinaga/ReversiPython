@@ -13,13 +13,13 @@ if [ -n "$head" ] && [ "$head" = "$expected" ]; then say ok "head matches ($head
 if ! checks=$(gh pr checks "$pr" --json bucket,name 2>/dev/null); then
   say FAIL 'cannot read checks (gh command failed)'; echo 'VERDICT: BLOCKED'; exit 1
 fi
-if ! parsed=$(printf '%s' "$checks" | python3 -c 'import json,sys; c=json.load(sys.stdin); print(sum(x.get("bucket")=="pending" for x in c)); print(", ".join(x.get("name","") for x in c if x.get("bucket") not in ("pass","skipping","pending"))); print(len(c))' 2>/dev/null); then
+if ! parsed=$(printf '%s' "$checks" | python3 -I -c 'import json,sys; c=json.load(sys.stdin); print(sum(x.get("bucket")=="pending" for x in c)); print(", ".join(x.get("name","") for x in c if x.get("bucket") not in ("pass","skipping","pending"))); print(len(c))' 2>/dev/null); then
   say FAIL 'cannot parse checks returned by gh'; echo 'VERDICT: BLOCKED'; exit 1
 fi
 pending=$(printf '%s\n' "$parsed" | sed -n '1p')
 failing=$(printf '%s\n' "$parsed" | sed -n '2p')
 total=$(printf '%s\n' "$parsed" | sed -n '3p')
-counted=$(printf '%s' "$checks" | python3 -c 'import json,sys; print(sum(x.get("bucket") != "skipping" for x in json.load(sys.stdin)))' 2>/dev/null) || { say FAIL 'cannot count checks returned by gh'; echo 'VERDICT: BLOCKED'; exit 1; }
+counted=$(printf '%s' "$checks" | python3 -I -c 'import json,sys; print(sum(x.get("bucket") != "skipping" for x in json.load(sys.stdin)))' 2>/dev/null) || { say FAIL 'cannot count checks returned by gh'; echo 'VERDICT: BLOCKED'; exit 1; }
 if [ "$pending" = 0 ]; then say ok "no pending checks ($total total)"; else say FAIL "$pending check(s) pending -- wait for them to finish"; fail=1; fi
 if [ -z "$failing" ]; then say ok 'no failing, cancelled, or unknown checks'; else say FAIL "failing/cancelled/unknown: $failing"; fail=1; fi
 # Ten checks: Shared Page, App Check, Hook Tests, Harness Tests, Lint, Tests (3.12), Tests (3.14),
