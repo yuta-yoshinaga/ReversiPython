@@ -58,7 +58,7 @@ if [[ -e "$public/css/theme/fonts" || -L "$public/css/theme/fonts" ]]; then
   exit 1
 fi
 
-python3 - "$public/index.html" <<'PY'
+python3 -I - "$public/index.html" <<'PY'
 import pathlib
 import re
 import sys
@@ -93,7 +93,7 @@ else
   [[ $tag =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "invalid tag in $version_file" >&2; exit 1; }
 fi
 
-if ! python3 - "$public/index.html" "$root/templates/reversi/index.html" <<'PY'
+if ! python3 -I - "$public/index.html" "$root/templates/reversi/index.html" <<'PY'
 import pathlib, re, sys
 s = pathlib.Path(sys.argv[1]).read_text(encoding="utf-8")
 t = pathlib.Path(sys.argv[2]).read_text(encoding="utf-8")
