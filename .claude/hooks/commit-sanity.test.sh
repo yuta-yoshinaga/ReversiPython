@@ -57,7 +57,7 @@ run pass 'tracked path used as option value is allowed' 'git commit --author REA
 run pass 'amend remains allowed' 'git commit --amend --no-edit'
 run pass 'chained push after commit is allowed' 'git commit -m x && git push'
 run block 'commit in bash -c is denied' "bash -c 'git commit -am x'"
-run block 'commit with attached redirection is denied' 'git commit -am x>/dev/null'
+run block 'commit with attached redirection is denied' 'git commit>/dev/null -am x'
 run block 'commit after timeout is denied' 'timeout 60 git commit -am x'
 run block 'commit after sudo user switch is denied' 'sudo -u nobody git commit -am x'
 run block 'commit in command substitution is denied' 'out="$(git commit -am x 2>&1)"'
