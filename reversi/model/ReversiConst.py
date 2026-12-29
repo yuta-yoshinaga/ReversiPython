@@ -47,6 +47,10 @@ class ReversiConst:
     DEF_GAME_SPD_MID_VAL2 = 500						# !< ゲームスピード 普通
     DEF_GAME_SPD_SLOW_VAL2 = 1000					# !< ゲームスピード 遅い
 
+    DEF_GAME_SPD_FAST_END = 1000						# !< 終了アニメーション上限 (早い)
+    DEF_GAME_SPD_MID_END = 3000						# !< 終了アニメーション上限 (普通)
+    DEF_GAME_SPD_SLOW_END = 6000						# !< 終了アニメーション上限 (遅い)
+
     DEF_END_ANIM_OFF = 0							# !< 終了アニメーション OFF
     DEF_END_ANIM_ON = 1								# !< 終了アニメーション ON
 

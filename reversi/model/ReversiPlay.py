@@ -587,8 +587,8 @@ class ReversiPlay:
 	#
 	############################################################################
 	def drawUpdateForcibly(self, assist):
-		self.execMessage(ReversiConst.ReversiConst.LC_MSG_DRAW_ALL, None)
 		if assist == ReversiConst.ReversiConst.DEF_ASSIST_ON:
+			self.execMessage(ReversiConst.ReversiConst.LC_MSG_DRAW_ALL, None)
 			self.execMessage(ReversiConst.ReversiConst.LC_MSG_DRAW_INFO_ALL, None)
 		else:
 			self.execMessage(ReversiConst.ReversiConst.LC_MSG_ERASE_INFO_ALL, None)
@@ -608,6 +608,12 @@ class ReversiPlay:
 		else:
 			self.__mSetting.setmPlayDrawInterVal(ReversiConst.ReversiConst.DEF_GAME_SPD_SLOW_VAL)
 			self.__mSetting.setmPlayCpuInterVal(ReversiConst.ReversiConst.DEF_GAME_SPD_SLOW_VAL2)
+		end_interval = ReversiConst.ReversiConst.DEF_GAME_SPD_SLOW_END
+		if speed == ReversiConst.ReversiConst.DEF_GAME_SPD_FAST:
+			end_interval = ReversiConst.ReversiConst.DEF_GAME_SPD_FAST_END
+		elif speed == ReversiConst.ReversiConst.DEF_GAME_SPD_MID:
+			end_interval = ReversiConst.ReversiConst.DEF_GAME_SPD_MID_END
+		self.__mSetting.setmEndDrawInterVal(end_interval // (self.__mSetting.getmMasuCnt() ** 2))
 
 	############################################################################
 	#	@brief			リセット処理
@@ -946,7 +952,7 @@ class ReversiPlay:
 		return self.__mGameEndSts != 0
 
 	def canContinue(self, setting):
-		fields = ('Mode', 'Type', 'Player', 'Assist', 'GameSpd', 'EndAnim', 'MasuCnt')
+		fields = ('Mode', 'Type', 'Player', 'MasuCnt')
 		return not self.ended() and all(
 			getattr(self.__mSetting, 'm' + field) == getattr(setting, 'm' + field)
 			for field in fields

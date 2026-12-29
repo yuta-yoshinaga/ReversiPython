@@ -27,7 +27,7 @@
     <script src="{% static "reversi/js/func.js" %}"></script>
     <script>
         Reversi.start('#reversi', {
-            assets: '{% static "reversi/" %}', storage: 'python', dialect: 'legacy', features: ['resume', 'redraw', 'undo', 'Moves', 'GameResult', 'Type3'],
+            assets: '{% static "reversi/" %}', storage: 'python', dialect: 'legacy', features: ['resume', 'redraw', 'undo', 'changeSettings', 'Moves', 'GameResult', 'Type3'],
             headers: { 'X-CSRFToken': '{{ csrf_token }}' }
         });
     </script>
