@@ -62,29 +62,17 @@ spec = importlib.util.spec_from_file_location("shell_segments", parser_path)
 parser = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(parser)
 
-def unsafe_python(source):
+def unsafe_python(source, cwd):
     findings = []
-    for segment in parser.segments(source):
-        index = 0
-        while index < len(segment) and segment[index] in {
-            "if", "then", "else", "elif", "!", "exec",
-        }:
-            index += 1
-        while index < len(segment) and "=" in segment[index] and not segment[index].startswith("-"):
-            index += 1
-        if index < len(segment) and segment[index] == "command":
-            if segment[index + 1:index + 2] == ["-v"]:
-                continue
-            index += 1
-        if index < len(segment) and segment[index] == "python3":
-            if segment[index + 1:index + 2] != ["-I"]:
-                findings.append(segment)
+    for name, args, directory in parser.commands(source, cwd):
+        if name == "python3" and args[:1] != ["-I"]:
+            findings.append((name, args, directory))
     return findings
 
 mentions = "# python3 -c in a comment\necho 'python3 -c in a string'\n"
-if unsafe_python(mentions):
+if unsafe_python(mentions, str(root)):
     raise SystemExit("FAIL - comments or strings were treated as Python execution")
-if not unsafe_python("python3 -c 'pass'\n"):
+if not unsafe_python("python3 -c 'pass'\n", str(root)):
     raise SystemExit("FAIL - scanner did not detect an unisolated Python command")
 
 files = []
@@ -92,7 +80,7 @@ for directory in (".claude/skills", ".claude/hooks", ".agents/hooks", "scripts")
     files.extend(path for path in (root / directory).rglob("*.sh") if not path.name.endswith(".test.sh"))
 for path in sorted(files):
     try:
-        findings = unsafe_python(path.read_text(encoding="utf-8"))
+        findings = unsafe_python(path.read_text(encoding="utf-8"), str(path.parent))
     except Exception as exc:
         raise SystemExit(f"FAIL - could not inspect {path}: {exc}")
     if findings:
