@@ -25,13 +25,14 @@ class ReversiPoint:
     #	@brief			コンストラクタ
     #	@fn				__init__(self)
     #	@param[in]		self
-    #	@return			ありません
     #	@author			Yuta Yoshinaga
     #	@date			2018.11.06
     #
     ############################################################################
     def __init__(self):
+        ## X座標。
         self.__x = 0
+        ## Y座標。
         self.__y = 0
 
     ############################################################################
@@ -84,5 +85,5 @@ class ReversiPoint:
     def setY(self, y):
         self.__y = y
 
-    x = property(getX, setX) # !< X座標
-    y = property(getY, setY) # !< Y座標
+    x = property(getX, setX) ##< X座標
+    y = property(getY, setY) ##< Y座標

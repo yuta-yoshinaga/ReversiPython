@@ -30,24 +30,32 @@ class ReversiPlay:
 	#	@brief			コンストラクタ
 	#	@fn				__init__(self)
 	#	@param[in]		self
-	#	@return			ありません
 	#	@author			Yuta Yoshinaga
 	#	@date			2018.11.13
 	#
 	############################################################################
 	def __init__(self):
+		## 盤面。
 		self.__mReversi	= Reversi.Reversi(ReversiConst.ReversiConst.DEF_MASU_CNT_MAX_VAL, ReversiConst.ReversiConst.DEF_MASU_CNT_MAX_VAL)
+		## 対局の設定。
 		self.__mSetting	= ReversiSetting.ReversiSetting()
+		## CPU が手を選ぶときの候補の座標（角の隣ではないマス）。
 		self.__mCpu		= [0 for i in range(ReversiConst.ReversiConst.DEF_MASU_CNT_MAX_VAL * ReversiConst.ReversiConst.DEF_MASU_CNT_MAX_VAL)]
+		## CPU が手を選ぶときの候補の座標（角の隣のマス）。
 		self.__mEdge	= [0 for i in range(ReversiConst.ReversiConst.DEF_MASU_CNT_MAX_VAL * ReversiConst.ReversiConst.DEF_MASU_CNT_MAX_VAL)]
 		for i in range(ReversiConst.ReversiConst.DEF_MASU_CNT_MAX_VAL * ReversiConst.ReversiConst.DEF_MASU_CNT_MAX_VAL):
 			self.__mCpu[i]	= ReversiPoint.ReversiPoint()
 			self.__mEdge[i]	= ReversiPoint.ReversiPoint()
 
+		## いま打つ色（0: 対局前、1: 黒、2: 白）。
 		self.__mCurColor	= 0
+		## 対局が終わっていれば 1、続いていれば 0。
 		self.__mGameEndSts	= 0
+		## 着手の処理中は 1。その間の着手は受け付けない。
 		self.__mPlayLock	= 0
+		## 描画命令を受け取る相手。None なら何も送らない。
 		self.__mDelegate	= None
+		## 待ったを使ったか。使った対局は戦績に数えない。
 		self.undone = False
 
 	############################################################################
@@ -414,11 +422,12 @@ class ReversiPlay:
 
 	############################################################################
 	#	@brief			リバーシプレイコンピューター
-	#	@fn				reversiPlayCpu(self, color, cpuEna)
+	#	@fn				reversiPlayCpu(self, color, cpuEna, move_index=0)
 	#	@param[in]		self
 	#	@param[in]		color		CPU色
 	#	@param[in]		cpuEna		CPU有効フラグ
-	#	@return			ありません
+	# 	@param[in]		move_index	続けて打つ CPU の何手目か（0 から）。手が続くほど探索の予算を減らす
+	#	@return			CPU が着手したら 1、しなければ 0
 	#	@author			Yuta Yoshinaga
 	#	@date			2018.11.13
 	#
@@ -597,6 +606,13 @@ class ReversiPlay:
 		self.execMessage(ReversiConst.ReversiConst.LC_MSG_CUR_COL, None)
 		self.execMessage(ReversiConst.ReversiConst.LC_MSG_CUR_STS, None)
 
+	############################################################################
+	#	@brief			ゲームの速さと盤の大きさから、描画・CPU・終了アニメーションの待ち時間を決める
+	#	@fn			setSpeedIntervals(self)
+	#	@param[in]		self
+	#	@return			ありません
+	#
+	############################################################################
 	def setSpeedIntervals(self):
 		speed = self.__mSetting.getmGameSpd()
 		if speed == ReversiConst.ReversiConst.DEF_GAME_SPD_FAST:
@@ -913,6 +929,13 @@ class ReversiPlay:
 		if(self.__mDelegate != None):
 			self.__mDelegate.Wait(time)
 
+	############################################################################
+	#	@brief			これまでの着手を返す
+	#	@fn			moves(self)
+	#	@param[in]		self
+	#	@return			(Y座標, X座標) の一覧
+	#
+	############################################################################
 	def moves(self):
 		moves = []
 		for i in range(self.__mReversi.getHistoryCnt()):
@@ -948,9 +971,24 @@ class ReversiPlay:
 		play.undone = state['undone']
 		return play
 
+	############################################################################
+	#	@brief			対局が終わっているかを返す
+	#	@fn			ended(self)
+	#	@param[in]		self
+	#	@return			終わっていれば True
+	#
+	############################################################################
 	def ended(self):
 		return self.__mGameEndSts != 0
 
+	############################################################################
+	#	@brief			設定を変えても、いまの対局を続けられるかを返す。相手・強さ・手番・盤の大きさが同じなら続けられる
+	#	@fn			canContinue(self, setting)
+	#	@param[in]		self
+	#	@param[in]		setting	新しい設定
+	#	@return			続けられるなら True。終わった対局は False
+	#
+	############################################################################
 	def canContinue(self, setting):
 		fields = ('Mode', 'Type', 'Player', 'MasuCnt')
 		return not self.ended() and all(
@@ -958,6 +996,13 @@ class ReversiPlay:
 			for field in fields
 		)
 
+	############################################################################
+	#	@brief			最後に置いたマスを送る。着手がないときと、終了アニメーションで石を並べ直したあとは (-1, -1) を送る
+	#	@fn			sendLastMove(self)
+	#	@param[in]		self
+	#	@return			ありません
+	#
+	############################################################################
 	def sendLastMove(self):
 		y, x = -1, -1
 		sorted_board = self.ended() and self.__mSetting.getmEndAnim() == ReversiConst.ReversiConst.DEF_END_ANIM_ON
@@ -967,6 +1012,13 @@ class ReversiPlay:
 		if self.__mDelegate is not None:
 			self.__mDelegate.LastMove(y, x)
 
+	############################################################################
+	#	@brief			棋譜と、待ったができるかを送る
+	#	@fn			sendMoves(self)
+	#	@param[in]		self
+	#	@return			ありません
+	#
+	############################################################################
 	def sendMoves(self):
 		moves = []
 		for i in range(self.__mReversi.getHistoryCnt()):
@@ -977,12 +1029,26 @@ class ReversiPlay:
 		if self.__mDelegate is not None:
 			self.__mDelegate.Moves(' '.join(moves), can_undo)
 
+	############################################################################
+	#	@brief			いまの盤面を全部描き直す。終わった対局なら結果も送る
+	#	@fn			redraw(self)
+	#	@param[in]		self
+	#	@return			ありません
+	#
+	############################################################################
 	def redraw(self):
 		assist = ReversiConst.ReversiConst.DEF_ASSIST_OFF if self.ended() else self.__mSetting.getmAssist()
 		self.drawUpdateForcibly(assist)
 		if self.ended():
 			self.sendResult()
 
+	############################################################################
+	#	@brief			待ったをしたときに残す着手を返す。二人対戦は 1 手、CPU 戦は自分の直前の手まで戻る
+	#	@fn			movesToKeep(self)
+	#	@param[in]		self
+	#	@return			残す着手の履歴の一覧。戻せる手がなければ None
+	#
+	############################################################################
 	def movesToKeep(self):
 		history = [self.__mReversi.getHistory(i) for i in range(self.__mReversi.getHistoryCnt())]
 		for index in range(len(history) - 1, -1, -1):
@@ -991,6 +1057,13 @@ class ReversiPlay:
 				return history[:index]
 		return None
 
+	############################################################################
+	#	@brief			待ったをして盤面を描き直す。戻せる手がないときや、対局が終わっているときは描き直すだけ
+	#	@fn			undo(self)
+	#	@param[in]		self
+	#	@return			ありません
+	#
+	############################################################################
 	def undo(self):
 		if not self.ended():
 			history = self.movesToKeep()
@@ -999,6 +1072,14 @@ class ReversiPlay:
 				self.replayReversiPlay(self.__mSetting, moves, True, self)
 		self.redraw()
 
+	############################################################################
+	#	@brief			最初の盤面から着手をやり直す。打てない手があれば ValueError
+	#	@fn			replay(self, moves)
+	#	@param[in]		self
+	#	@param[in]		moves	(Y座標, X座標) の一覧
+	#	@return			次に打つ色
+	#
+	############################################################################
 	def replay(self, moves):
 		self.__mReversi.reset()
 		turn = ReversiConst.ReversiConst.REVERSI_STS_BLACK
@@ -1019,6 +1100,17 @@ class ReversiPlay:
 		return turn
 
 	@classmethod
+	############################################################################
+	#	@brief			設定と着手から、進行中の対局を作る。不正な値や、プレイヤーの番でない局面なら ValueError
+	#	@fn			replayReversiPlay(cls, setting, moves, undone=False, game=None)
+	#	@param[in]		cls
+	#	@param[in]		setting	対局の設定
+	#	@param[in]		moves	(Y座標, X座標) の一覧
+	#	@param[in]		undone	待ったを使った対局なら True
+	#	@param[in]		game	書き換える対局。None なら新しく作る
+	#	@return			その着手まで進めた対局
+	#
+	############################################################################
 	def replayReversiPlay(cls, setting, moves, undone=False, game=None):
 		if type(setting) is not ReversiSetting.ReversiSetting:
 			raise ValueError('invalid setting')
@@ -1046,10 +1138,26 @@ class ReversiPlay:
 		play.undone = bool(undone)
 		return play
 
+	############################################################################
+	#	@brief			1 手打ち、棋譜を送る
+	#	@fn			play(self, y, x)
+	#	@param[in]		self
+	#	@param[in]		y	Y座標
+	#	@param[in]		x	X座標
+	#	@return			ありません
+	#
+	############################################################################
 	def play(self, y, x):
 		self.reversiPlay(y, x)
 		self.sendMoves()
 
+	############################################################################
+	#	@brief			勝敗と石の数を送る。待ったを使った CPU 戦は戦績に数えない
+	#	@fn			sendResult(self)
+	#	@param[in]		self
+	#	@return			ありません
+	#
+	############################################################################
 	def sendResult(self):
 		black = self.__mReversi.getBetCnt(ReversiConst.ReversiConst.REVERSI_STS_BLACK)
 		white = self.__mReversi.getBetCnt(ReversiConst.ReversiConst.REVERSI_STS_WHITE)
@@ -1079,11 +1187,11 @@ class ReversiPlay:
 				'プレイヤー1 = ' + str(black) + ' プレイヤー2 = ' + str(white) + '\n' + text,
 			)
 
-	mReversi = property(getmReversi, setmReversi)					# !< リバーシクラス
-	mSetting = property(getmSetting, setmSetting)					# !< リバーシ設定クラス
-	mCurColor = property(getmCurColor, setmCurColor)				# !< 現在の色
-	mCpu = property(getmCpu, setmCpu)								# !< CPU用ワーク
-	mEdge = property(getmEdge, setmEdge)							# !< CPU用角マスワーク
-	mGameEndSts = property(getmGameEndSts, setmGameEndSts)			# !< ゲーム終了ステータス
-	mPlayLock = property(getmPlayLock, setmPlayLock)				# !< プレイロック
-	mDelegate = property(getmDelegate, setmDelegate)				# !< デリゲート
+	mReversi = property(getmReversi, setmReversi)					##< リバーシクラス
+	mSetting = property(getmSetting, setmSetting)					##< リバーシ設定クラス
+	mCurColor = property(getmCurColor, setmCurColor)				##< 現在の色
+	mCpu = property(getmCpu, setmCpu)								##< CPU用ワーク
+	mEdge = property(getmEdge, setmEdge)							##< CPU用角マスワーク
+	mGameEndSts = property(getmGameEndSts, setmGameEndSts)			##< ゲーム終了ステータス
+	mPlayLock = property(getmPlayLock, setmPlayLock)				##< プレイロック
+	mDelegate = property(getmDelegate, setmDelegate)				##< デリゲート

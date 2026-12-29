@@ -26,13 +26,14 @@ class ReversiHistory:
     ############################################################################
     #	@brief			コンストラクタ
     #	@fn				__init__(self)
-    #	@return			ありません
     #	@author			Yuta Yoshinaga
     #	@date			2014.07.23
     #
     ############################################################################
     def __init__(self):
+        ## 着手した座標。
         self.__point = ReversiPoint.ReversiPoint()
+        ## 置いた石の色。
         self.__color = 0
         self.reset()
 
@@ -100,5 +101,5 @@ class ReversiHistory:
         self.__point.y = -1
         self.__color = -1
 
-    point = property(getPoint, setPoint) # !< リバーシポイント
-    color = property(getColor, setColor) # !< カラー
+    point = property(getPoint, setPoint) ##< リバーシポイント
+    color = property(getColor, setColor) ##< カラー

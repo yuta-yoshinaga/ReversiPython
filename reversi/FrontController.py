@@ -27,14 +27,15 @@ class FrontController:
     #	@brief			コンストラクタ
     #	@fn				__init__(self)
     #	@param[in]		self
-    #	@return			ありません
     #	@author			Yuta Yoshinaga
     #	@date			2018.11.19
     #
     ############################################################################
     def __init__(self):
+        ## 画面へ返す描画命令。'funcs' に、番号をキーにした命令が順に入る。
         self.__callbacks = {}
         self.__callbacks['funcs'] = {}
+        ## 次に追加する命令の番号。
         self.__callbacksIdx = 0
 
     ############################################################################
@@ -117,15 +118,43 @@ class FrontController:
         self.__callbacks['funcs'].update({self.__callbacksIdx:{'func':'Wait','param1':time}})
         self.__callbacksIdx += 1
 
+    ############################################################################
+    #	@brief			最後に置いたマスを伝える命令を追加する
+    #	@fn			LastMove(self, y, x)
+    #	@param[in]		self
+    #	@param[in]		y	Y座標（まだ着手がなければ -1）
+    #	@param[in]		x	X座標（まだ着手がなければ -1）
+    #	@return			ありません
+    #
+    ############################################################################
     def LastMove(self, y, x):
         self.__callbacks['funcs'].update({self.__callbacksIdx: {'func': 'LastMove', 'param1': y, 'param2': x}})
         self.__callbacksIdx += 1
 
+    ############################################################################
+    #	@brief			棋譜と、待ったができるかを伝える命令を追加する
+    #	@fn			Moves(self, text, canUndo)
+    #	@param[in]		self
+    #	@param[in]		text	棋譜（例: 1d3 2c3。先頭の数字は石の色）
+    #	@param[in]		canUndo	待ったができるなら True
+    #	@return			ありません
+    #
+    ############################################################################
     def Moves(self, text, canUndo):
         self.__callbacks['funcs'].update({self.__callbacksIdx: {
             'func': 'Moves', 'param1': text, 'param2': '1' if canUndo else ''}})
         self.__callbacksIdx += 1
 
+    ############################################################################
+    #	@brief			対局の結果を伝える命令を追加する
+    #	@fn			GameResult(self, winner, player, level)
+    #	@param[in]		self
+    #	@param[in]		winner	勝った色（0 は引き分け）
+    #	@param[in]		player	プレイヤーの色（戦績に数えない対局は 0）
+    #	@param[in]		level	CPU の強さ（戦績に数えない対局は 0）
+    #	@return			ありません
+    #
+    ############################################################################
     def GameResult(self, winner, player, level):
         self.__callbacks['funcs'].update({self.__callbacksIdx: {
             'func': 'GameResult', 'param1': winner, 'param2': player, 'param3': level}})
@@ -158,7 +187,7 @@ class FrontController:
 
     ############################################################################
     # 	@brief			ゲッター
-    # 	@fn				getCallbacks(self)
+    # 	@fn				getCallbacksIdx(self)
     # 	@param[in]		self
     # 	@return			callbacksIdx
     # 	@author			Yuta Yoshinaga
@@ -181,5 +210,5 @@ class FrontController:
     def setCallbacksIdx(self, callbacksIdx):
         self.__callbacksIdx = callbacksIdx
 
-    callbacks = property(getCallbacks, setCallbacks)  # !< コールバック
-    callbacksIdx = property(getCallbacksIdx, setCallbacksIdx)  # !< コールバックインデックス
+    callbacks = property(getCallbacks, setCallbacks)  ##< コールバック
+    callbacksIdx = property(getCallbacksIdx, setCallbacksIdx)  ##< コールバックインデックス
