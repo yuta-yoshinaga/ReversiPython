@@ -217,6 +217,54 @@ class ReversiTest:
         else:
             print("TEST CASE24 NG " + str(ret))
 
+    def test_case45(self):
+        size = 8
+        board = [[0 for _ in range(size)] for _ in range(size)]
+        board[0][0] = ReversiConst.ReversiConst.REVERSI_STS_WHITE
+        board[0][1] = ReversiConst.ReversiConst.REVERSI_STS_BLACK
+        neighbors = [(0, 1), (1, 0), (1, 1), (0, 6), (1, 7), (1, 6),
+                     (6, 0), (7, 1), (6, 1), (6, 7), (7, 6), (6, 6)]
+        transforms = (
+            lambda y, x: (y, x),
+            lambda y, x: (y, size - 1 - x),
+            lambda y, x: (size - 1 - y, x),
+            lambda y, x: (x, y),
+        )
+        results = []
+        for y, x in neighbors:
+            values = []
+            for transform in transforms:
+                mirrored = [[0 for _ in range(size)] for _ in range(size)]
+                for by in range(size):
+                    for bx in range(size):
+                        my, mx = transform(by, bx)
+                        mirrored[my][mx] = board[by][bx]
+                my, mx = transform(y, x)
+                game = Reversi.Reversi(size, size)
+                for by in range(size):
+                    for bx in range(size):
+                        game.setMasuStsForcibly(ReversiConst.ReversiConst.REVERSI_STS_NONE, by, bx)
+                for by in range(size):
+                    for bx in range(size):
+                        if mirrored[by][bx] != ReversiConst.ReversiConst.REVERSI_STS_NONE:
+                            game.setMasuStsForcibly(mirrored[by][bx], by, bx)
+                values.append(game.checkEdge(ReversiConst.ReversiConst.REVERSI_STS_BLACK, my, mx))
+            results.append(values)
+        safe = True
+        for board_size in (6, 8):
+            game = Reversi.Reversi(board_size, 20)
+            for y, x in ((0, 1), (1, 0), (1, 1), (0, board_size - 2),
+                         (1, board_size - 1), (1, board_size - 2),
+                         (board_size - 2, 0), (board_size - 1, 1),
+                         (board_size - 2, 1), (board_size - 2, board_size - 1),
+                         (board_size - 1, board_size - 2),
+                         (board_size - 2, board_size - 2)):
+                safe = safe and game.checkEdge(ReversiConst.ReversiConst.REVERSI_STS_BLACK, y, x) in (0, 1)
+        if safe and all(len(set(values)) == 1 for values in results):
+            print("TEST CASE45 OK")
+        else:
+            print("TEST CASE45 NG " + str(results))
+
     def test_case25(self):
         self.tgt = Reversi.Reversi(8, 8)
         self.tgt.makeMasuSts(ReversiConst.ReversiConst.REVERSI_STS_BLACK)
@@ -411,3 +459,4 @@ obj.test_case41()
 obj.test_case42()
 obj.test_case43()
 obj.test_case44()
+obj.test_case45()

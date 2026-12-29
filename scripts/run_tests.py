@@ -16,7 +16,7 @@ EXPECTED = {
     "ReversiSettingTest": 17,
     "ReversiAnzTest": 21,
     "ReversiPlayTest": 24,
-    "ReversiTest": 44,
+    "ReversiTest": 45,
 }
 TIMEOUT = 60
 ROOT = Path(__file__).resolve().parent.parent

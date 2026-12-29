@@ -1729,7 +1729,7 @@ class Reversi:
 			loop = x
 			flg1 = 0
 			flg2 = 0
-			while (loop > 0):
+			while (loop >= 0):
 				if (self.getMasuSts(y,loop) == color):
 					flg1 = 1
 				if (flg1 == 1 and self.getMasuSts(y,loop) == ReversiConst.ReversiConst.REVERSI_STS_NONE):
@@ -1779,7 +1779,7 @@ class Reversi:
 			loop = y
 			flg1 = 0
 			flg2 = 0
-			while (loop > 0):
+			while (loop >= 0):
 				if (self.getMasuSts(loop,x) == color):
 					flg1 = 1
 				if (flg1 == 1 and self.getMasuSts(loop,x) == ReversiConst.ReversiConst.REVERSI_STS_NONE):
@@ -1812,7 +1812,7 @@ class Reversi:
 			loop2 = x
 			flg1 = 0
 			flg2 = 0
-			while (loop > 0):
+			while (loop >= 0):
 				if (self.getMasuSts(loop,loop2) == color):
 					flg1 = 1
 				if (flg1 == 1 and self.getMasuSts(loop,loop2) == ReversiConst.ReversiConst.REVERSI_STS_NONE):
@@ -1829,7 +1829,7 @@ class Reversi:
 			loop = y
 			flg1 = 0
 			flg2 = 0
-			while (loop > 0):
+			while (loop >= 0):
 				if (self.getMasuSts(loop,x) == color):
 					flg1 = 1
 				if (flg1 == 1 and self.getMasuSts(loop,x) == ReversiConst.ReversiConst.REVERSI_STS_NONE):
@@ -1845,7 +1845,7 @@ class Reversi:
 			loop = x
 			flg1 = 0
 			flg2 = 0
-			while (loop > 0):
+			while (loop >= 0):
 				if (self.getMasuSts(y,loop) == color):
 					flg1 = 1
 				if (flg1 == 1 and self.getMasuSts(y,loop) == ReversiConst.ReversiConst.REVERSI_STS_NONE):
@@ -1862,7 +1862,7 @@ class Reversi:
 			loop2 = x
 			flg1 = 0
 			flg2 = 0
-			while (loop > 0):
+			while (loop >= 0):
 				if (self.getMasuSts(loop,loop2) == color):
 					flg1 = 1
 				if (flg1 == 1 and self.getMasuSts(loop,loop2) == ReversiConst.ReversiConst.REVERSI_STS_NONE):
