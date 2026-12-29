@@ -529,6 +529,16 @@ class SessionStateTests(TestCase):
         self.assertEqual(Client().post('/FrontController', {'func': 'undo'}).status_code, 409)
         self.assertEqual(Client().post('/FrontController', {'func': 'redraw'}).status_code, 409)
 
+    def test_first_visit_with_the_default_setting_starts_a_game(self):
+        client = Client()
+        response = client.post('/FrontController', {'func': 'resume', 'para': '{}'})
+        self.assertEqual(response.status_code, 200)
+        stones = [(call['param1'], call['param2']) for call in response.json()['callbacks']['funcs'].values()
+                  if call['func'] == 'DrawSingle' and call['param3']]
+        self.assertEqual(sorted(set(stones)), [(3, 3), (3, 4), (4, 3), (4, 4)])
+        self.assertEqual(load_play(client.session['rvPlay']).mCurColor, 1)
+        self.assertEqual(client.post('/FrontController', {'func': 'reversiPlay', 'y': 2, 'x': 4}).status_code, 200)
+
     def test_resume_restarts_with_changed_setting_and_after_end(self):
         client = Client()
         client.post('/FrontController', {'func': 'setSetting', 'para': json.dumps(SETTING)})

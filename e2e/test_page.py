@@ -287,6 +287,14 @@ class BrowserGameTests(unittest.TestCase):
         self.idle()
         self.assertEqual(self.page.locator(".square-wrapper").count(), 100)
 
+    def test_first_visit_without_saved_settings_can_play(self):
+        # Every other test saves settings first. A new player has none.
+        self.page.goto(self.server.url, wait_until="domcontentloaded")
+        self.idle()
+        self.assertEqual(self.page.locator(".stone_black, .stone_white").count(), 4)
+        self.play_hint()
+        self.assertGreater(self.page.locator(".stone_black, .stone_white").count(), 4)
+
     def test_reload_resumes_board_and_move_list(self):
         self.open_game(Mode=1, MasuCntMenu=0, MasuCnt=6)
         self.play(1, 3)

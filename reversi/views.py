@@ -33,6 +33,7 @@ def frontController(request):
             move = parse_int(request.POST.get('y')), parse_int(request.POST.get('x'))
     except ValueError:
         return JsonResponse({'auth': '', 'callbacks': {}}, status=400)
+    found = True
     try:
         rvPlay = load_play(request.session.get('rvPlay'))
     except ValueError:
@@ -43,10 +44,11 @@ def frontController(request):
             if func in ('reversiPlay', 'reset', 'redraw', 'undo'):
                 return JsonResponse({'auth': '', 'callbacks': {}}, status=409)
             rvPlay = ReversiPlay.ReversiPlay()
+            found = False
     # コールバック登録
     rvPlay.mDelegate = frc
 
-    if func == 'setSetting' or (func == 'resume' and not rvPlay.canContinue(setting)):
+    if func == 'setSetting' or (func == 'resume' and not (found and rvPlay.canContinue(setting))):
         rvPlay.mSetting = setting
         rvPlay.reset()
         resJson['auth'] = '[SUCCESS]'
