@@ -26,8 +26,6 @@ class ReversiSetting:
     ############################################################################
     #	@brief			コンストラクタ
     #	@fn				__init__(self)
-    #	@param[in]		min
-    #	@return			ありません
     #	@author			Yuta Yoshinaga
     #	@date			2018.11.07
     #
@@ -445,36 +443,52 @@ class ReversiSetting:
     #
     ############################################################################
     def reset(self):
+        ## 対戦の種類（0: CPU 戦、1: 二人対戦）。
         self.__mMode = ReversiConst.ReversiConst.DEF_MODE_ONE
+        ## CPU の強さ（0: 弱い、1: 普通、2: 強い、3: やや強い）。
         self.__mType = ReversiConst.ReversiConst.DEF_TYPE_HARD
+        ## プレイヤーの色（1: 黒、2: 白）。
         self.__mPlayer = ReversiConst.ReversiConst.REVERSI_STS_BLACK
+        ## 置ける場所を表示するか（0: しない、1: する）。
         self.__mAssist = ReversiConst.ReversiConst.DEF_ASSIST_ON
+        ## ゲームの速さ（0: 早い、1: 普通、2: 遅い）。
         self.__mGameSpd = ReversiConst.ReversiConst.DEF_GAME_SPD_MID
+        ## 終了アニメーション（0: なし、1: あり）。
         self.__mEndAnim = ReversiConst.ReversiConst.DEF_END_ANIM_ON
+        ## 盤の大きさのメニューで選んだ番号。
         self.__mMasuCntMenu = ReversiConst.ReversiConst.DEF_MASU_CNT_8
+        ## 縦横のマス数。
         self.__mMasuCnt = ReversiConst.ReversiConst.DEF_MASU_CNT_8_VAL
+        ## CPU が打つ前に待つ時間（ミリ秒）。
         self.__mPlayCpuInterVal = ReversiConst.ReversiConst.DEF_GAME_SPD_MID_VAL2
+        ## 石を 1 つ描くごとに待つ時間（ミリ秒）。
         self.__mPlayDrawInterVal = ReversiConst.ReversiConst.DEF_GAME_SPD_MID_VAL
+        ## 終了アニメーションで石を 1 つ描くごとに待つ時間（ミリ秒）。
         self.__mEndDrawInterVal = 100
+        ## 終了アニメーションで、盤面を消し始める前に待つ時間（ミリ秒）。
         self.__mEndInterVal = 500
+        ## プレイヤー1の石の色。
         self.__mPlayerColor1 = '#000000'
+        ## プレイヤー2の石の色。
         self.__mPlayerColor2 = '#FFFFFF'
+        ## マスの色。
         self.__mBackGroundColor = '#00FF00'
+        ## 枠線の色。
         self.__mBorderColor = '#000000'
 
-    mMode = property(getmMode, setmMode)  # !< 現在のモード
-    mType = property(getmType, setmType)  # !< 現在のタイプ
-    mPlayer = property(getmPlayer, setmPlayer)  # !< プレイヤーの色
-    mAssist = property(getmAssist, setmAssist)  # !< アシスト
-    mGameSpd = property(getmGameSpd, setmGameSpd)  # !< ゲームスピード
-    mEndAnim = property(getmEndAnim, setmEndAnim)  # !< ゲーム終了アニメーション
-    mMasuCntMenu = property(getmMasuCntMenu, setmMasuCntMenu)  # !< マスの数
-    mMasuCnt = property(getmMasuCnt, setmMasuCnt)  # !< マスの数
-    mPlayCpuInterVal = property(getmPlayCpuInterVal, setmPlayCpuInterVal)  # !< CPU対戦時のインターバル(msec)
-    mPlayDrawInterVal = property(getmPlayDrawInterVal, setmPlayDrawInterVal)  # !< 描画のインターバル(msec)
-    mEndDrawInterVal = property(getmEndDrawInterVal, setmEndDrawInterVal) # !< 終了アニメーション描画のインターバル(msec)
-    mEndInterVal = property(getmEndInterVal, setmEndInterVal) # !< 終了アニメーションのインターバル(msec)
-    mPlayerColor1 = property(getmPlayerColor1, setmPlayerColor1)  # !< プレイヤー1の色
-    mPlayerColor2 = property(getmPlayerColor2, setmPlayerColor2)  # !< プレイヤー2の色
-    mBackGroundColor = property(getmBackGroundColor, setmBackGroundColor)  # !< 背景の色
-    mBorderColor = property(getmBorderColor, setmBorderColor)  # !< 枠線の色
+    mMode = property(getmMode, setmMode)  ##< 現在のモード
+    mType = property(getmType, setmType)  ##< 現在のタイプ
+    mPlayer = property(getmPlayer, setmPlayer)  ##< プレイヤーの色
+    mAssist = property(getmAssist, setmAssist)  ##< アシスト
+    mGameSpd = property(getmGameSpd, setmGameSpd)  ##< ゲームスピード
+    mEndAnim = property(getmEndAnim, setmEndAnim)  ##< ゲーム終了アニメーション
+    mMasuCntMenu = property(getmMasuCntMenu, setmMasuCntMenu)  ##< マスの数
+    mMasuCnt = property(getmMasuCnt, setmMasuCnt)  ##< マスの数
+    mPlayCpuInterVal = property(getmPlayCpuInterVal, setmPlayCpuInterVal)  ##< CPU対戦時のインターバル(msec)
+    mPlayDrawInterVal = property(getmPlayDrawInterVal, setmPlayDrawInterVal)  ##< 描画のインターバル(msec)
+    mEndDrawInterVal = property(getmEndDrawInterVal, setmEndDrawInterVal) ##< 終了アニメーション描画のインターバル(msec)
+    mEndInterVal = property(getmEndInterVal, setmEndInterVal) ##< 終了アニメーションのインターバル(msec)
+    mPlayerColor1 = property(getmPlayerColor1, setmPlayerColor1)  ##< プレイヤー1の色
+    mPlayerColor2 = property(getmPlayerColor2, setmPlayerColor2)  ##< プレイヤー2の色
+    mBackGroundColor = property(getmBackGroundColor, setmBackGroundColor)  ##< 背景の色
+    mBorderColor = property(getmBorderColor, setmBorderColor)  ##< 枠線の色
