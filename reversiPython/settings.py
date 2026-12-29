@@ -101,22 +101,19 @@ STORAGES = {
     },
 }
 
-import logging
-
-# Keep application diagnostics on the console at DEBUG level.
-logging.basicConfig(
-    level=logging.DEBUG,
-    format='%(asctime)s %(levelname)s %(message)s',
-)
-
-DEBUG_PROPAGATE_EXCEPTIONS = True
-
 try:
     from .local_settings import *
 except ImportError:
     pass
 
+import logging
+
 from django.core.exceptions import ImproperlyConfigured
+
+logging.basicConfig(
+    level=logging.DEBUG if DEBUG else logging.INFO,
+    format='%(asctime)s %(levelname)s %(message)s',
+)
 
 SECRET_KEY = globals().get('SECRET_KEY') or os.environ.get('SECRET_KEY')
 if not SECRET_KEY:
@@ -134,5 +131,10 @@ CSRF_TRUSTED_ORIGINS = [
     for origin in os.environ.get('CSRF_TRUSTED_ORIGINS', '').split(',')
     if origin.strip()
 ]
+
+# An https origin above means that players use HTTPS. Browsers do not send secure cookies over HTTP.
+SESSION_COOKIE_SECURE = CSRF_COOKIE_SECURE = any(
+    origin.startswith('https://') for origin in CSRF_TRUSTED_ORIGINS
+)
 
 DEFAULT_AUTO_FIELD = 'django.db.models.AutoField'

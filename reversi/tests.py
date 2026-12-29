@@ -1,9 +1,12 @@
+import http.client
 import json
 import random
 import os
 import re
+import socket
 import subprocess
 import sys
+import time
 
 from django.test import TestCase, override_settings
 from django.test.client import Client
@@ -155,12 +158,13 @@ class SessionStateTests(TestCase):
 
 
 class DeploymentConfigurationTests(TestCase):
-    def run_settings(self, code, env=None):
+    def run_settings(self, code, env=None, local_settings=''):
         script = (
             "import sys, types\n"
             "module = types.ModuleType('reversiPython.local_settings')\n"
             "module.__package__ = 'reversiPython'\n"
             "sys.modules['reversiPython.local_settings'] = module\n"
+            + local_settings +
             "import django; django.setup()\n"
             + code + '\n'
         )
@@ -190,6 +194,58 @@ class DeploymentConfigurationTests(TestCase):
             {'SECRET_KEY': 'test-key', 'CSRF_TRUSTED_ORIGINS': ' https://one.example, ,https://two.example '},
         )
         self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_cookies_need_https_only_on_an_https_site(self):
+        for origins, secure in (('', False), ('http://one.example', False), ('https://one.example', True)):
+            with self.subTest(origins=origins):
+                result = self.run_settings(
+                    "from django.conf import settings\n"
+                    "print(settings.SESSION_COOKIE_SECURE, settings.CSRF_COOKIE_SECURE)",
+                    {'SECRET_KEY': 'test-key', 'CSRF_TRUSTED_ORIGINS': origins},
+                )
+                self.assertEqual(result.stdout.split(), [str(secure)] * 2, result.stderr)
+
+    def test_log_level_follows_debug(self):
+        for debug, level in ((False, 'INFO'), (True, 'DEBUG')):
+            with self.subTest(debug=debug):
+                result = self.run_settings(
+                    "import logging\nprint(logging.getLevelName(logging.getLogger().level))",
+                    {'SECRET_KEY': 'test-key'}, f"module.DEBUG = {debug}\n",
+                )
+                self.assertEqual(result.stdout.split(), [level], result.stderr)
+
+    def test_an_error_is_logged_and_answered_with_500(self):
+        result = self.run_settings(
+            "from unittest import mock\n"
+            "from django.test import Client\n"
+            "with mock.patch('reversi.views.render', side_effect=RuntimeError('broken page')):\n"
+            "    print(Client(raise_request_exception=False).get('/').status_code)",
+            {'SECRET_KEY': 'test-key'},
+        )
+        self.assertEqual(result.stdout.split(), ['500'], result.stderr)
+        self.assertIn('RuntimeError: broken page', result.stderr)
+
+    def test_an_idle_connection_does_not_block_other_players(self):
+        with socket.socket() as probe:
+            probe.bind(('127.0.0.1', 0))
+            address = probe.getsockname()
+        server = subprocess.Popen(
+            [sys.executable, '-m', 'gunicorn.app.wsgiapp', 'wsgi', '--bind', '%s:%d' % address],
+            env={**os.environ, 'SECRET_KEY': 'test-key'}, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        self.addCleanup(server.wait, 10)
+        self.addCleanup(server.terminate)
+        for _ in range(100):
+            try:
+                idle = socket.create_connection(address, timeout=1)
+                break
+            except OSError:
+                time.sleep(0.1)
+        self.addCleanup(idle.close)
+        time.sleep(0.5)  # until the worker has accepted the idle connection
+        page = http.client.HTTPConnection(*address, timeout=10)
+        self.addCleanup(page.close)
+        page.request('GET', '/not-a-page')
+        self.assertEqual(page.getresponse().status, 404)
 
 
 @override_settings(
