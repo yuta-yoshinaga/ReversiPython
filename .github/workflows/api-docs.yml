@@ -22,14 +22,25 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Install Graphviz
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends graphviz fonts-dejavu-core
       - name: Install Doxygen
-        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends doxygen graphviz
+        env:
+          DOXYGEN_VERSION: 1.18.0
+          DOXYGEN_SHA256: 14fa81bdc34171edb5f1f02b1d60e74802f0439b77fa44e592565d517d72df90
+        run: |
+          archive="$RUNNER_TEMP/doxygen.tar.gz"
+          curl -fsSL --retry 3 "https://github.com/doxygen/doxygen/releases/download/Release_${DOXYGEN_VERSION//./_}/doxygen-${DOXYGEN_VERSION}.linux.bin.tar.gz" -o "$archive"
+          echo "$DOXYGEN_SHA256  $archive" | sha256sum -c -
+          tar -xzf "$archive" -C "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/doxygen-${DOXYGEN_VERSION}/bin" >> "$GITHUB_PATH"
       - name: Generate
         working-directory: Doxygen
         run: |
           doxygen Doxyfile.doxy
           test -s html/index.html
           test -s html/classreversi_1_1model_1_1_reversi_1_1_reversi.html
+          if compgen -G 'html/*reversi_1_1test*' >/dev/null; then echo 'Test code is in the API docs.'; exit 1; fi
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
           path: Doxygen/html
