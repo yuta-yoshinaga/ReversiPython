@@ -915,6 +915,33 @@ class ReversiPlay:
 			moves.append((point.getY(), point.getX()))
 		return moves
 
+	def sessionState(self):
+		"""Return what a session needs besides the setting to resume without replaying the moves."""
+		return {
+			'board': self.__mReversi.sessionState(),
+			'turn': self.__mCurColor,
+			'end': self.__mGameEndSts,
+			'lock': self.__mPlayLock,
+			'undone': self.undone,
+		}
+
+	@classmethod
+	def fromSessionState(cls, state):
+		"""Build a game from validated session fields."""
+		play = cls()
+		setting = ReversiSetting.ReversiSetting()
+		for name, value in state['setting'].items():
+			setattr(setting, name, value)
+		play.__mSetting = setting
+		play.__mReversi.setMasuCnt(setting.getmMasuCnt())
+		board_state = state['board']
+		play.__mReversi.restoreSessionState(board_state['board'], board_state['old'], board_state['moves'])
+		play.__mCurColor = state['turn']
+		play.__mGameEndSts = state['end']
+		play.__mPlayLock = state['lock']
+		play.undone = state['undone']
+		return play
+
 	def ended(self):
 		return self.__mGameEndSts != 0
 

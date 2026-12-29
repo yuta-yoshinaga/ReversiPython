@@ -1,99 +1,68 @@
-"""JSON encoding for the small, explicit set of session game classes."""
+"""Compact JSON encoding for a resumable game session."""
 
-from .model import Reversi, ReversiHistory, ReversiPlay, ReversiPoint, ReversiSetting
+from .model import ReversiPlay
 
 
-_CLASSES = {
-    cls.__name__: cls for cls in (
-        ReversiPlay.ReversiPlay, Reversi.Reversi,
-        ReversiSetting.ReversiSetting, ReversiPoint.ReversiPoint,
-        ReversiHistory.ReversiHistory,
-    )
+_RANGES = {
+    'mMode': (0, 1), 'mType': (0, 3), 'mPlayer': (1, 2), 'mAssist': (0, 1),
+    'mGameSpd': (0, 2), 'mEndAnim': (0, 1), 'mMasuCntMenu': None, 'mMasuCnt': (6, 20),
+    'mPlayCpuInterVal': (0, 60000), 'mPlayDrawInterVal': (0, 60000),
+    'mEndDrawInterVal': (0, 60000), 'mEndInterVal': (0, 60000),
 }
-_DELEGATE = '_ReversiPlay__mDelegate'
-
-
-def _sample(cls):
-    if cls is Reversi.Reversi:
-        return cls(20, 20)
-    return cls()
-
-
-_FIELDS = {
-    name: tuple(field for field in vars(_sample(cls))
-                if name != 'ReversiPlay' or field != _DELEGATE)
-    for name, cls in _CLASSES.items()
-}
-_PROTOTYPES = {name: vars(_sample(cls)) for name, cls in _CLASSES.items()}
-
-
-def _encode(value):
-    if type(value) in (str, int, float, bool):
-        return value
-    if isinstance(value, list):
-        return [_encode(item) for item in value]
-    cls_name = type(value).__name__
-    if cls_name not in _CLASSES or type(value) is not _CLASSES[cls_name]:
-        raise ValueError('unsupported session value type')
-    values = vars(value)
-    fields = _FIELDS[cls_name]
-    extras = set(values) - set(fields)
-    if cls_name == 'ReversiPlay':
-        extras.discard(_DELEGATE)
-    if extras or any(field not in values for field in fields):
-        raise ValueError('unexpected session object fields')
-    if any(not _matches(values[field], _PROTOTYPES[cls_name][field]) for field in fields):
-        raise ValueError('invalid session field type or shape')
-    return {cls_name: [_encode(values[field]) for field in fields]}
+_COLORS = ('mPlayerColor1', 'mPlayerColor2', 'mBackGroundColor', 'mBorderColor')
 
 
 def dump_play(play):
-    if type(play) is not _CLASSES['ReversiPlay']:
+    if type(play) is not ReversiPlay.ReversiPlay:
         raise ValueError('expected ReversiPlay')
-    return {'version': 1, 'play': _encode(play)}
-
-
-def _matches(value, prototype, encoded=False):
-    if type(prototype) in (str, int, float, bool):
-        return type(value) is type(prototype)
-    if isinstance(prototype, list):
-        return isinstance(value, list) and len(value) == len(prototype) and all(
-            _matches(item, expected, encoded) for item, expected in zip(value, prototype))
-    if type(prototype).__name__ in _CLASSES:
-        if encoded:
-            return isinstance(value, dict) and list(value) == [type(prototype).__name__]
-        return type(value) is type(prototype)
-    return False
-
-
-def _decode(value):
-    if type(value) in (str, int, float, bool):
-        return value
-    if isinstance(value, list):
-        return [_decode(item) for item in value]
-    if not isinstance(value, dict) or len(value) != 1:
-        raise ValueError('invalid session object')
-    name, items = next(iter(value.items()))
-    if name not in _CLASSES or not isinstance(items, list):
-        raise ValueError('unknown session object')
-    fields = _FIELDS[name]
-    if len(items) != len(fields):
-        raise ValueError('invalid session object field count')
-    instance = _CLASSES[name].__new__(_CLASSES[name])
-    for field, item in zip(fields, items):
-        if not _matches(item, _PROTOTYPES[name][field], encoded=True):
-            raise ValueError('invalid session field type or shape')
-        setattr(instance, field, _decode(item))
-    if name == 'ReversiPlay':
-        setattr(instance, _DELEGATE, None)
-    return instance
+    state = play.sessionState()
+    state['setting'] = {name: getattr(play.mSetting, name) for name in (*_RANGES, *_COLORS)}
+    if state['board']['old'] == state['board']['board']:
+        state['board']['old'] = None
+    _check(state)
+    return {'version': 2, 'play': state}
 
 
 def load_play(data):
-    if (not isinstance(data, dict) or set(data) != {'version', 'play'}
-            or type(data['version']) is not int or data['version'] != 1):
+    if (not _has_keys(data, 'version', 'play') or
+            type(data['version']) is not int or data['version'] != 2):
         raise ValueError('unsupported session state')
-    play = _decode(data['play'])
-    if type(play) is not _CLASSES['ReversiPlay']:
-        raise ValueError('session state is not ReversiPlay')
-    return play
+    _check(data['play'])
+    return ReversiPlay.ReversiPlay.fromSessionState(data['play'])
+
+
+def _check(state):
+    """Raise ValueError unless state is one that fromSessionState can restore."""
+    if not _has_keys(state, 'setting', 'board', 'turn', 'end', 'lock', 'undone'):
+        raise ValueError('invalid session state fields')
+    setting = state['setting']
+    if (not _has_keys(setting, *_RANGES, *_COLORS) or
+            not all(_is_int(setting[name], limits) for name, limits in _RANGES.items()) or
+            not all(type(setting[name]) is str for name in _COLORS)):
+        raise ValueError('invalid session setting')
+    if (not _is_int(state['turn'], (0, 2)) or not _is_int(state['end'], (0, 1)) or
+            not _is_int(state['lock'], (0, 1)) or type(state['undone']) is not bool):
+        raise ValueError('invalid session flags')
+
+    size = setting['mMasuCnt']
+    board = state['board']
+    if (not _has_keys(board, 'board', 'old', 'moves') or not _is_board(board['board'], size) or
+            board['old'] is not None and not _is_board(board['old'], size)):
+        raise ValueError('invalid session board')
+    moves = board['moves']
+    if type(moves) is not list or len(moves) > size * size or not all(
+            type(move) is list and len(move) == 3 and _is_int(move[0], (1, 2)) and
+            _is_int(move[1], (0, size - 1)) and _is_int(move[2], (0, size - 1)) for move in moves):
+        raise ValueError('invalid session moves')
+
+
+def _has_keys(value, *keys):
+    return type(value) is dict and set(value) == set(keys)
+
+
+def _is_int(value, limits):
+    return type(value) is int and (limits is None or limits[0] <= value <= limits[1])
+
+
+def _is_board(value, size):
+    return type(value) is str and len(value) == size * size and set(value) <= set('012')
