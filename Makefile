@@ -1,4 +1,4 @@
-.PHONY: test test-harness lint coverage hooks-test
+.PHONY: test test-harness test-e2e lint coverage hooks-test
 PYTHON ?= python3
 
 test:
@@ -6,6 +6,9 @@ test:
 
 test-harness:
 	$(PYTHON) -m unittest scripts/test_run_tests.py scripts/test_check_versions.py scripts/test_version_issue.py scripts/test_shared_page.py scripts/test_shared_page_update.py
+
+test-e2e:
+	$(PYTHON) -m unittest discover -s e2e -v
 
 lint:
 	ruff check .
