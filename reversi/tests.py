@@ -13,6 +13,7 @@ from django.test.client import Client
 
 from . import FrontController
 from .model import ReversiPlay, ReversiSetting
+from .game_cookie import decode_game
 from .session_state import dump_play, load_play
 
 SETTING = {
@@ -539,23 +540,92 @@ class SessionStateTests(TestCase):
         self.assertEqual(load_play(client.session['rvPlay']).mCurColor, 1)
         self.assertEqual(client.post('/FrontController', {'func': 'reversiPlay', 'y': 2, 'x': 4}).status_code, 200)
 
-    def test_resume_restarts_with_changed_setting_and_after_end(self):
+    def test_resume_changes_in_game_settings_without_restarting(self):
         client = Client()
         client.post('/FrontController', {'func': 'setSetting', 'para': json.dumps(SETTING)})
         client.post('/FrontController', {'func': 'reversiPlay', 'y': 2, 'x': 4})
-        changed = dict(SETTING, mAssist=0)
-        response = client.post('/FrontController', {'func': 'resume', 'para': json.dumps(changed)})
-        self.assertEqual(response.status_code, 200)
-        self.assertEqual(load_play(client.session['rvPlay']).moves(), [])
+        before = load_play(client.session['rvPlay'])
+        before_board = [row[:] for row in before.mReversi.getmMasuSts()]
+        before_turn = before.mCurColor
+        before_undone = before.undone
+        for changed in (dict(SETTING, mAssist=0), dict(SETTING, mGameSpd=2), dict(SETTING, mEndAnim=0)):
+            with self.subTest(changed=changed):
+                response = client.post('/FrontController', {'func': 'resume', 'para': json.dumps(changed)})
+                self.assertEqual(response.status_code, 200)
+                resumed = load_play(client.session['rvPlay'])
+                self.assertEqual(resumed.moves(), [(2, 4)])
+                self.assertEqual(resumed.mReversi.getmMasuSts(), before_board)
+                self.assertEqual(resumed.mCurColor, before_turn)
+                self.assertEqual(resumed.undone, before_undone)
+                self.assertEqual(resumed.mSetting.mAssist, changed['mAssist'])
+                self.assertEqual(resumed.mSetting.mGameSpd, changed['mGameSpd'])
+                self.assertEqual(resumed.mSetting.mEndAnim, changed['mEndAnim'])
+                self.assertEqual(resumed.mSetting.mPlayDrawInterVal, {0: 0, 1: 50, 2: 100}[changed['mGameSpd']])
+                self.assertEqual(resumed.mSetting.mPlayCpuInterVal, {0: 0, 1: 500, 2: 1000}[changed['mGameSpd']])
+                expected_interval = {0: 1000, 1: 3000, 2: 6000}[changed['mGameSpd']] // 64
+                self.assertEqual(resumed.mSetting.mEndDrawInterVal, expected_interval)
+                draws = [call for call in response.json()['callbacks']['funcs'].values()
+                         if call['func'] == 'DrawSingle']
+                self.assertEqual(any(call['param4'] for call in draws), changed['mAssist'] == 1)
+                cookie_play = decode_game(client.cookies['reversi-game'].value)
+                self.assertEqual(cookie_play.mSetting.mAssist, changed['mAssist'])
+                self.assertEqual(cookie_play.mSetting.mGameSpd, changed['mGameSpd'])
+                self.assertEqual(cookie_play.mSetting.mEndAnim, changed['mEndAnim'])
+                self.assertEqual(cookie_play.mSetting.mEndDrawInterVal, expected_interval)
 
+    def test_resume_restarts_after_game_identity_changes_or_game_ends(self):
+        for field, value in (('mMode', 0), ('mType', 1), ('mPlayer', 2), ('mMasuCnt', 6)):
+            with self.subTest(field=field):
+                client = Client()
+                client.post('/FrontController', {'func': 'setSetting', 'para': json.dumps(SETTING)})
+                client.post('/FrontController', {'func': 'reversiPlay', 'y': 2, 'x': 4})
+                response = client.post('/FrontController', {'func': 'resume', 'para': json.dumps(dict(SETTING, **{field: value}))})
+                self.assertEqual(response.status_code, 200)
+                self.assertEqual(load_play(client.session['rvPlay']).moves(), [])
+
+        client = Client()
+        client.post('/FrontController', {'func': 'setSetting', 'para': json.dumps(SETTING)})
         ended = load_play(client.session['rvPlay'])
         ended.mGameEndSts = 1
         session = client.session
         session['rvPlay'] = dump_play(ended)
         session.save()
-        response = client.post('/FrontController', {'func': 'resume', 'para': json.dumps(changed)})
+        response = client.post('/FrontController', {'func': 'resume', 'para': json.dumps(dict(SETTING, mAssist=0))})
         self.assertEqual(response.status_code, 200)
         self.assertFalse(load_play(client.session['rvPlay']).ended())
+
+    def test_resume_from_cookie_keeps_game_when_settings_change(self):
+        client = Client()
+        client.post('/FrontController', {'func': 'setSetting', 'para': json.dumps(SETTING)})
+        client.post('/FrontController', {'func': 'reversiPlay', 'y': 2, 'x': 4})
+        cookie = client.cookies['reversi-game'].value
+        client.cookies.pop('sessionid', None)
+        response = client.post('/FrontController', {'func': 'resume', 'para': json.dumps(dict(SETTING, mAssist=0, mGameSpd=2))},
+                               HTTP_COOKIE=f'reversi-game={cookie}')
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(load_play(client.session['rvPlay']).moves(), [(2, 4)])
+
+    def test_end_animation_interval_is_bounded_by_speed_and_board_size(self):
+        for speed, limit in ((0, 1000), (1, 3000), (2, 6000)):
+            for size in (6, 8, 16, 20):
+                with self.subTest(speed=speed, size=size):
+                    play = ReversiPlay.ReversiPlay()
+                    setting = ReversiSetting.ReversiSetting()
+                    setting.mMode, setting.mMasuCnt, setting.mGameSpd = 1, size, speed
+                    setting.mEndDrawInterVal = 100
+                    play.mSetting = setting
+                    recorder = FrontController.FrontController()
+                    play.mDelegate = recorder
+                    play.reset()
+                    for i in range(size * size):
+                        play.mReversi.setMasuStsForcibly(1, i // size, i % size)
+                    recorder = FrontController.FrontController()
+                    play.mDelegate = recorder
+                    play.reversiPlayEnd()
+                    total = sum(event['param1'] for event in recorder.callbacks['funcs'].values()
+                                 if event['func'] == 'Wait')
+                    self.assertGreater(total, setting.mEndInterVal)
+                    self.assertLessEqual(total, limit + setting.mEndInterVal)
 
     def test_refused_command_starts_no_game(self):
         client = Client()
@@ -579,7 +649,7 @@ class SessionStateTests(TestCase):
         html = response.content.decode()
         self.assertIn('<div id="reversi"></div>', html)
         self.assertIn("dialect: 'legacy'", html)
-        self.assertIn("features: ['resume', 'redraw', 'undo', 'Moves', 'GameResult', 'Type3']", html)
+        self.assertIn("features: ['resume', 'redraw', 'undo', 'changeSettings', 'Moves', 'GameResult', 'Type3']", html)
         self.assertIn("storage: 'python'", html)
         self.assertIn("assets: '/static/reversi/'", html)
         token_match = re.search(r"'X-CSRFToken': '([^']+)'", html)

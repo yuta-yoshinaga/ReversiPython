@@ -229,6 +229,31 @@ class BrowserGameTests(unittest.TestCase):
         self.assertTrue(self.page.get_by_text("プレイヤー1はパスです。", exact=True).count())
         self.assertEqual(self.mark_count(), 0)
 
+    def test_assist_can_be_changed_during_a_game_and_survives_reload(self):
+        self.open_game(Mode=1, Assist=1, MasuCntMenu=0, MasuCnt=6)
+        self.play(3, 1)
+        self.play(4, 3)
+        before = self.page.locator(".square-wrapper").evaluate_all(
+            "els => els.map(e => [e.dataset.y, e.dataset.x, e.querySelector('.stone_black') ? 'black' : e.querySelector('.stone_white') ? 'white' : ''])")
+        moves = self.page.locator(".moves li").all_inner_texts()
+        self.assertGreater(self.mark_count(), 0)
+        self.page.locator(".setting").click()
+        self.page.locator('#mAssist label:has(input[value="0"])').click()
+        with self.page.expect_response(lambda r: r.request.method == "POST" and r.url.endswith("/FrontController"), timeout=20000):
+            self.page.locator("#appMenuModal .apply").click()
+        self.idle()
+        self.assertFalse(self.page.locator("#appMenuModal .start").is_visible())
+        self.assertEqual(self.mark_count(), 0)
+        self.assertEqual(self.page.locator(".square-wrapper").evaluate_all(
+            "els => els.map(e => [e.dataset.y, e.dataset.x, e.querySelector('.stone_black') ? 'black' : e.querySelector('.stone_white') ? 'white' : ''])"), before)
+        self.assertEqual(self.page.locator(".moves li").all_inner_texts(), moves)
+        self.page.reload()
+        self.idle()
+        self.assertEqual(self.mark_count(), 0)
+        self.assertEqual(self.page.locator(".moves li").all_inner_texts(), moves)
+        self.assertEqual(self.page.locator(".square-wrapper").evaluate_all(
+            "els => els.map(e => [e.dataset.y, e.dataset.x, e.querySelector('.stone_black') ? 'black' : e.querySelector('.stone_white') ? 'white' : ''])"), before)
+
     def test_strong_cpu_second_player_can_play(self):
         self.open_game(Type=2, Player=2, MasuCntMenu=0, MasuCnt=6)
         self.assertEqual(self.page.locator(".stone_black, .stone_white").count(), 5)
