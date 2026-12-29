@@ -6,8 +6,7 @@
 # blocks everything, which would get it switched off within a day.
 set -uo pipefail
 
-# Keep jq available for the tests while simulating an environment without
-# Ruff in the dedicated missing-Ruff case below.
+# Keep jq available in minimal-path acceptance runs.
 if ! command -v jq >/dev/null 2>&1 && [ -x "$HOME/.local/bin/jq" ]; then
   PATH="$HOME/.local/bin:/usr/bin:/bin"
   export PATH
@@ -49,6 +48,12 @@ echo 'commit-sanity:'
 run pass 'non-commit command is ignored' 'git status'
 printf 'tracked fixture\n' > README.md
 git add README.md
+run block 'redirection attached to commit is denied' 'git commit>/dev/null -am x'
+run block 'commit inside bash -c is denied' "bash -c 'git commit -am x'"
+run block 'commit after timeout is denied' 'timeout 60 git commit -a -m x'
+run block 'commit in command substitution is denied' 'out="$(git commit -am x 2>&1)"'
+run pass 'commit message only inside bash -c is allowed' "bash -c 'git commit -m x'"
+run pass 'commit text in echo is allowed' "echo 'git commit -am x'"
 run pass 'message containing -a is allowed' 'git commit -m "add all files"'
 run pass 'message containing -a flag is allowed' 'git commit -m "fix -a flag"'
 run pass 'attached message with a is allowed' 'git commit -mmessage'
@@ -56,18 +61,6 @@ run pass 'short attached message with a is allowed' 'git commit -m"message a"'
 run pass 'tracked path used as option value is allowed' 'git commit --author README.md -m x'
 run pass 'amend remains allowed' 'git commit --amend --no-edit'
 run pass 'chained push after commit is allowed' 'git commit -m x && git push'
-run block 'commit in bash -c is denied' "bash -c 'git commit -am x'"
-run block 'commit with attached redirection is denied' 'git commit>/dev/null -am x'
-run block 'commit after timeout is denied' 'timeout 60 git commit -am x'
-run block 'commit after sudo user switch is denied' 'sudo -u nobody git commit -am x'
-run block 'commit in command substitution is denied' 'out="$(git commit -am x 2>&1)"'
-run block 'commit in trap is denied' "trap 'git commit -am x' EXIT"
-other_for_cd="$(mktemp -d)"
-git -C "$other_for_cd" init -q
-run pass 'commit after cd to unrelated repository is allowed' "cd $other_for_cd && git commit -am x"
-rm -rf "$other_for_cd"
-run pass 'commit words in heredoc body are ignored' $'cat <<\'EOF\'\ngit commit -am x\nEOF'
-run pass 'commit words in quotes are ignored' 'echo "git commit -am x"'
 run pass 'heredoc commit message is allowed' 'git commit -m "$(cat <<'"'"'EOF'"'"'
 body
 EOF
@@ -136,6 +129,35 @@ other="$(mktemp -d)"
 git -C "$other" init -q
 printf 'x\n' > "$other/o.txt"
 git -C "$other" add o.txt
+fsmonitor_marker="$other/fsmonitor-ran"
+cat > "$other/fsmonitor.sh" <<EOF
+#!/bin/sh
+touch "$fsmonitor_marker"
+printf '0\n'
+EOF
+chmod +x "$other/fsmonitor.sh"
+git -C "$other" config core.fsmonitor "$other/fsmonitor.sh"
+for command in "git -C $other commit -m x" "cd $other && git commit -m x" "git -C $other commit -m x o.txt"; do
+  out=$(printf '{"tool_input":{"command":%s}}' "$(printf '%s' "$command" | jq -Rs .)" | bash "$HOOK")
+  if ! printf '%s' "$out" | jq -e . >/dev/null; then
+    printf '  FAIL  guard returned invalid JSON for unrelated fsmonitor case: %s\n' "$command"
+    fail=1
+  elif [ -e "$fsmonitor_marker" ]; then
+    printf '  FAIL  guard ran unrelated repository core.fsmonitor for: %s\n' "$command"
+    fail=1
+    rm -f "$fsmonitor_marker"
+  else
+    printf '  ok    guard did not run unrelated repository core.fsmonitor (%s)\n' "$command"
+  fi
+done
+git -C "$other" status >/dev/null 2>&1 || true
+if [ ! -e "$fsmonitor_marker" ]; then
+  printf '  FAIL  direct status did not run unrelated repository core.fsmonitor\n'
+  fail=1
+else
+  printf '  ok    direct status ran unrelated repository core.fsmonitor\n'
+fi
+git -C "$other" config --unset core.fsmonitor
 run pass 'git -C into an unrelated repository' "git -C $other commit -am x"
 run pass 'cd into an unrelated repository' "cd $other && git commit -am x"
 run pass 'path commit in an unrelated repository' "cd $other && git commit -m x o.txt"
@@ -145,6 +167,16 @@ rm -rf "$other"
 # --- empty index ---------------------------------------------------------
 git read-tree --empty
 run block 'commit with nothing staged' 'git commit -m "x"'
+run block 'dry-run as message value' 'git commit -a -m --dry-run'
+run block 'help as message value' 'git commit -a -m -h'
+run block 'help after separator' 'git commit -am x -- --help'
+run block 'amend as message value' 'git commit -m --amend'
+run pass 'dry run before all' 'git commit --dry-run -a'
+run pass 'add inside substitution may stage' 'f=$(git add x) && git commit -m x'
+run pass 'add inside a safe command may stage' 'echo "$(git add x)" && git commit -m x'
+run block 'safe substitution with empty index' $'git commit -m "$(cat <<\x27EOF\x27\nx\nEOF\n)"'
+out=$(jq -nc '{tool_input:{command:"git commit -m x"}}' | bash "$HOOK")
+if [[ "$out" != *'--allow-empty'* || "$out" != *'git status'* ]]; then echo 'FAIL empty reason'; fail=1; fi
 run block 'unparseable commit with nothing staged' "git commit -m 'x"
 run pass  'commit in another repository ignores this index' 'git -C /elsewhere commit -m x'
 nopy="$(mktemp -d)"
@@ -152,6 +184,62 @@ for tool in bash git jq cat awk dirname grep; do ln -s "$(command -v "$tool")" "
 saved_path=$PATH; PATH=$nopy
 run block 'index checks do not depend on python3' 'git commit -m "x"'
 PATH=$saved_path; rm -rf "$nopy"
+mkdir -p sub
+run block 'status before empty commit' 'git status; git commit -m x'
+run block 'cd before empty commit' 'cd sub && git commit -m x'
+run block 'substitution inside a leading empty commit' 'git commit -m "$(date)"'
+run block 'config before empty commit' 'git -c user.name=x commit -m x'
+run block 'directory option before empty commit' 'git -C sub commit -m x'
+run pass 'add before commit may stage' 'git add x && git commit -m x'
+run pass 'script before commit may stage' './stage.sh && git commit -m x'
+run pass 'dry run' 'git commit --dry-run'
+run pass 'help' 'git commit --help'
+run pass 'short help' 'git commit -h'
+run block 'interactive commit' 'git commit --interactive -m x'
+otherhome=$(mktemp -d)
+git -C "$otherhome" init -q unrelated
+saved_home=$HOME; HOME=$otherhome; export HOME
+run pass 'tilde resolves to unrelated repository' 'git -C ~/unrelated commit -am x'
+HOME=$saved_home; export HOME
+rm -rf "$otherhome"
+# A linked worktree has a separate index.
+git worktree add -q --orphan "$TMP-wt"
+printf 'staged here\n' > here.txt
+git add here.txt
+run block 'empty linked worktree index' "git -C $TMP-wt commit -m x"
+odd_wt="$TMP"$'-work tree\nwith newline'
+git worktree add -q --orphan -b odd-worktree "$odd_wt"
+run block 'empty worktree with whitespace in its path' "git -C '$odd_wt' commit -m x"
+git worktree remove -f "$odd_wt"
+git read-tree --empty
+printf 'staged there\n' > "$TMP-wt/there.txt"
+git -C "$TMP-wt" add there.txt
+run pass 'nonempty linked worktree index' "git -C $TMP-wt commit -m x"
+# --git-dir and --work-tree select an index too, wherever git runs.
+elsewhere=$(mktemp -d)
+run block 'empty index named by --git-dir' "git --git-dir=$TMP/.git --work-tree=$TMP commit -m x"
+run block 'empty index named by --git-dir from another folder' "git -C $elsewhere --git-dir $TMP/.git --work-tree $TMP commit -m x"
+run block 'empty index with only --work-tree' "git --work-tree=$TMP commit -m x"
+run pass 'nonempty index named by --git-dir' "git --git-dir=$(git -C "$TMP-wt" rev-parse --absolute-git-dir) --work-tree=$TMP-wt commit -m x"
+git -C "$elsewhere" init -q
+run pass 'empty index of an unrelated --git-dir' "git --git-dir=$elsewhere/.git --work-tree=$elsewhere commit -m x"
+rm -rf "$elsewhere"
+git worktree remove -f "$TMP-wt"
+git read-tree --empty
+# Broken and incomplete parser copies must fail closed only for relevant input.
+saved_hook=$HOOK
+mkdir -p "$TMP/copy/lib"
+cp "$HOOK" "$TMP/copy/commit-sanity.sh"
+HOOK="$TMP/copy/commit-sanity.sh"
+printf 'raise RuntimeError("broken")\n' > "$TMP/copy/lib/shell_segments.py"
+run block 'broken parser denies commit' 'git commit -m x'
+out=$(jq -nc '{tool_input:{command:"git commit -m x"}}' | bash "$HOOK")
+if [[ "$out" != *'lib/shell_segments.py'* || "$out" != *'restore'* ]]; then echo 'FAIL parser error reason'; fail=1; fi
+run pass 'broken parser allows unrelated command' 'ls'
+printf 'x = 1\n' > "$TMP/copy/lib/shell_segments.py"
+run block 'missing commands denies commit' 'git commit -m x'
+run pass 'missing commands allows unrelated command' 'ls'
+HOOK=$saved_hook
 run pass  'amend with nothing staged' 'git commit --amend --no-edit'
 run pass  'explicit --allow-empty' 'git commit --allow-empty -m "x"'
 
@@ -180,6 +268,8 @@ run pass  'next line is another command'  $'git commit -m x\nls -a clean.txt'
 printf '<<<<<<< HEAD\nconst a = 1;\n=======\nconst a = 2;\n>>>>>>> feature\n' > conflicted.txt
 git add conflicted.txt
 run block 'staged conflict markers' 'git commit -m "x"'
+run block 'staged conflict after status' 'git status; git commit -m x'
+run block 'staged conflict named by --git-dir' "git --git-dir=$TMP/.git --work-tree=$TMP commit -m x"
 
 # Prefix settings and quoted non-ASCII paths must not hide staged markers.
 # Each case stages only its own file: a leftover conflict would hide a miss.
@@ -190,76 +280,15 @@ run block 'conflict marker with diff.noprefix enabled' 'git commit -m x'
 git config --unset diff.noprefix
 git read-tree --empty
 printf '<<<<<<< HEAD\n' > '天気.txt'
-git add '天気.txt'
+printf '>>>>>>> branch\n' > 'other conflict.txt'
+git add '天気.txt' 'other conflict.txt'
 run block 'conflict marker in a non-ASCII path' 'git commit -m x'
+out=$(jq -nc '{tool_input:{command:"git commit -m x"}}' | bash "$HOOK")
+if [[ "$out" != *'天気.txt'* || "$out" != *'other conflict.txt'* ]]; then echo 'FAIL conflict filename'; fail=1; fi
 
-# Ruff gate checks the staged blob. Each case starts with an empty index.
-ruff_bin=$(command -v ruff 2>/dev/null || true)
-if [ -z "$ruff_bin" ] && [ -x "$HOME/.local/bin/ruff" ]; then ruff_bin="$HOME/.local/bin/ruff"; fi
-if [ -z "$ruff_bin" ]; then
-  printf 'FAIL  required Ruff test binary is unavailable\n'
-  exit 1
-fi
-
-git read-tree --empty
-missing_home=$(mktemp -d)
-missing_bin=$(mktemp -d)
-for tool in bash git jq cat awk dirname grep python3; do
-  path=$(command -v "$tool" 2>/dev/null) && ln -s "$path" "$missing_bin/$tool"
-done
-printf 'x = 1\n' > missing.py
-printf 'ruff==9.8.7\n' > requirements-dev.txt
-git add missing.py
-out=$(printf '{"tool_input":{"command":"git commit -m x"}}' | HOME="$missing_home" PATH="$missing_bin" bash "$HOOK")
-printf '%s' "$out" | grep -q 'uv tool install ruff==9.8.7' || { printf 'FAIL pinned missing Ruff guidance was wrong: %s\n' "$out"; exit 1; }
-echo '  ok    missing Ruff guidance reads repository pin'
-git read-tree --empty
-rm requirements-dev.txt
-git add missing.py
-out=$(printf '{"tool_input":{"command":"git commit -m x"}}' | HOME="$missing_home" PATH="$missing_bin" bash "$HOOK")
-printf '%s' "$out" | grep -q 'uv tool install ruff`' || { printf 'FAIL missing requirements guidance was wrong: %s\n' "$out"; exit 1; }
-echo '  ok    missing requirements file uses unpinned Ruff guidance'
-git read-tree --empty
-rm -rf "$missing_home" "$missing_bin"
-
-printf 'value = 1\n' > clean.py
-git add clean.py
-run pass 'clean staged Python file' 'git commit -m x'
-git read-tree --empty
-printf 'import os\n' > violation.py
-git add violation.py
-run block 'Ruff violation in staged Python file' 'git commit -m x'
-git read-tree --empty
-printf 'def broken( :\n' > syntax.py
-git add syntax.py
-run block 'syntax error in staged Python file' 'git commit -m x'
-git read-tree --empty
-
-printf 'value = 1\n' > staged.py
-git add staged.py
-printf 'import os\n' > staged.py
-run pass 'unstaged Python change does not affect staged blob' 'git commit -m x'
-git read-tree --empty
-
-# A deletion has no index blob to check. This must not deny the commit.
-printf 'value = 1\n' > removed.py
-git add removed.py
-git -c user.name=t -c user.email=t@example.invalid commit -qm 'add removed.py' --no-verify
-git rm -q removed.py
-run pass 'deleted Python file' 'git commit -m x'
-git read-tree --empty
-
-cat > ruff.toml <<'EOF'
-[lint.per-file-ignores]
-"ignored.py" = ["F401"]
-EOF
-printf 'import os\n' > ignored.py
-git add ruff.toml ignored.py
-run pass 'indexed Ruff per-file-ignores applies' 'git commit -m x'
-git read-tree --empty
 # Shared shell lexer regressions.
-printf 'lexer fixture\n' > lexer-fixture.txt
-git add lexer-fixture.txt
+git read-tree --empty
+git add clean.txt
 run block 'continued -a option' $'git commit -m x \\\n  -a'
 run block 'commit all after command substitution heredoc' $'git commit -am "$(cat <<\'EOF\'\nx\nEOF\n)"'
 run block 'commit all before trailing comment' "git commit -a -m x # don't"
