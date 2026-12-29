@@ -17,6 +17,7 @@ ReversiPython is a Django Reversi application. The browser sends commands to `/F
 ./test.sh ReversiPointTest                 # One suite
 python3 -m unittest scripts/test_run_tests.py  # Tests for scripts/run_tests.py
 PYTHON=<app venv>/bin/python scripts/smoke-app.sh  # Temporary-copy application smoke check
+python -m unittest discover -s e2e  # Browser tests; needs requirements-e2e.txt and playwright install chromium
 scripts/shared-page.sh check               # Verify the shared reversigo page assets
 ruff check .
 bash .claude/skills/coverage-gate/scripts/coverage-gate.sh  # Needs coverage; set PYTHON to use a venv
