@@ -35,6 +35,9 @@ class ReversiPlayTest:
         def CurColMsg(self, *args): self.calls.append(('CurColMsg', args))
         def CurStsMsg(self, *args): self.calls.append(('CurStsMsg', args))
         def Wait(self, *args): self.calls.append(('Wait', args))
+        def LastMove(self, *args): self.calls.append(('LastMove', args))
+        def Moves(self, *args): self.calls.append(('Moves', args))
+        def GameResult(self, *args): self.calls.append(('GameResult', args))
 
     def fresh(self):
         self.tgt = ReversiPlay.ReversiPlay()
@@ -123,6 +126,15 @@ class ReversiPlayTest:
     ############################################################################
     def Wait(self, time):
         print('Wait : time = ' + str(time))
+
+    def LastMove(self, y, x):
+        print('LastMove : y = ' + str(y) + ' x = ' + str(x))
+
+    def Moves(self, text, canUndo):
+        print('Moves : text = ' + str(text) + ' canUndo = ' + str(canUndo))
+
+    def GameResult(self, winner, player, level):
+        print('GameResult : winner = ' + str(winner) + ' player = ' + str(player) + ' level = ' + str(level))
 
     def test_case1(self):
         self.tgt.mReversi = Reversi.Reversi(
@@ -227,7 +239,7 @@ class ReversiPlayTest:
         self.tgt.getmSetting().setmEndAnim(ReversiConst.ReversiConst.DEF_END_ANIM_OFF)
         self.tgt.reversiPlayEnd()
         actual = (self.tgt.getmGameEndSts(), self.tgt.getmPlayLock(), self.recorder.calls[-2:])
-        expected = (1, 1, [('Wait', (0,)), ('ViewMsgDlg', ('ゲーム終了', 'プレイヤー1 = 2 プレイヤー2 = 2引き分けです。'))])
+        expected = (1, 1, [('GameResult', (0, 1, 2)), ('ViewMsgDlg', ('ゲーム終了', 'プレイヤー1 = 2 プレイヤー2 = 2\n引き分けです。'))])
         if actual == expected: print("TEST CASE13 OK")
         else: print("TEST CASE13 NG " + str(actual))
 

@@ -1,262 +1,262 @@
 [
 [
 "setSetting",
-"632868d09a89fd2e"
+"defd85a1e3f1bf4b"
 ],
 [
 "reset",
-"632868d09a89fd2e"
+"defd85a1e3f1bf4b"
 ],
 [
 "play 0,0 エラーそのマスには置けません。",
-"5c7e2ba9291b81f7"
+"646bd792b8c62bc2"
 ],
 [
 "play 2,4",
-"f13d662789f3139a"
+"6e0d2dd1e7c28495"
 ],
 [
 "play 2,3",
-"d88c01fe6ec0b59d"
+"05f26686366afa5d"
 ],
 [
 "play 0,0 エラーそのマスには置けません。",
-"5c7e2ba9291b81f7"
+"6072fd2b7457406e"
 ],
 [
 "play 1,2",
-"b96dabf1bb1a9898"
+"de08f38d8a36b427"
 ],
 [
 "play 1,3",
-"21645684e491ea61"
+"7ad700207e1404e9"
 ],
 [
 "play 0,2",
-"fc5a0e5fbfc453d6"
+"fec86bf59a7bff35"
 ],
 [
 "play 0,1",
-"89f6cc4f632bee08"
+"4fd5b5472a8146ef"
 ],
 [
 "play 0,0",
-"0062109af5c75a86"
+"d8ec74d6a6e2c0c0"
 ],
 [
 "play 0,3",
-"333b67b9f8a30523"
+"cef3a2f06dedf541"
 ],
 [
 "play 0,4",
-"3d9a6c743a600d1c"
+"c6b5ca5ecc22a397"
 ],
 [
 "play 1,5",
-"ec577b65d9e20a9a"
+"0772adc049c66b01"
 ],
 [
 "play 1,4",
-"444a977fcde48a4f"
+"0adaf41d77b675e5"
 ],
 [
 "play 0,5",
-"5df224cbf61844ff"
+"86e337c8de3d2ba4"
 ],
 [
 "play 0,6",
-"ef040a89fe267ca0"
+"aab42a137df64d1e"
 ],
 [
 "play 1,6",
-"281f5e7d5b5021c4"
+"c3ad423e10953014"
 ],
 [
 "play 2,1",
-"9303ccda36363cdf"
+"acae1703927b6a28"
 ],
 [
 "play 1,1",
-"0f6b211cbe2a51f6"
+"722aa204e769eda9"
 ],
 [
 "play 2,0",
-"c08a612be300d03f"
+"c45a9aac8efcbc20"
 ],
 [
 "play 1,0",
-"27e5e2b6ff7ef962"
+"9aae26a188469d84"
 ],
 [
 "play 2,2",
-"60ddae4bdde58322"
+"5c06ce02ab1c30a6"
 ],
 [
 "play 2,5",
-"1788d17c1f7bf286"
+"9dfee95b30ee7e21"
 ],
 [
 "play 1,7",
-"a6e5faada9c632e1"
+"f947d51e54dd1e50"
 ],
 [
 "play 0,7",
-"2800bb71d169db50"
+"59212cdec6e2f504"
 ],
 [
 "play 2,6",
-"af5620400ca84dfa"
+"dcf0c3b0d87abeda"
 ],
 [
 "play 2,7",
-"70de38af2fb06030"
+"805decce0f84eb00"
 ],
 [
 "play 3,5",
-"066d8712983bfe98"
+"e8586021b699bb11"
 ],
 [
 "play 3,0",
-"b71f97744865a368"
+"7b7c165e9183d3c7"
 ],
 [
 "play 4,0",
-"1c5c960d7f89caa6"
+"4eafb07c74cb6396"
 ],
 [
 "play 4,5",
-"4ad1a426f4cb4862"
+"5a4fa479788b497f"
 ],
 [
 "play 5,2",
-"fe0a7c9119318395"
+"7fcc38d9549c0b8f"
 ],
 [
 "play 4,1 エラーそのマスには置けません。",
-"5c7e2ba9291b81f7"
+"bcfde08adbe18496"
 ],
 [
 "play 4,2",
-"97be7665162a36cb"
+"15b3b9deaa3e86b2"
 ],
 [
 "play 3,2",
-"ce25b74affc1f611"
+"33095906f3b6fbad"
 ],
 [
 "play 4,1",
-"044267870b27c12e"
+"43187a283e84457c"
 ],
 [
 "play 4,6",
-"3e39bd0859aa30dd"
+"d326b06b5f2dbe84"
 ],
 [
 "play 5,3",
-"8157e83744a1dcfe"
+"80f4e1d5b4b8f6b1"
 ],
 [
 "play 3,6",
-"2ded8bd9554605a3"
+"954a977f86a30f12"
 ],
 [
 "play 3,1",
-"3176dc148f5e8306"
+"fd964bf057f2093e"
 ],
 [
 "play 5,1",
-"1fed124c42a23472"
+"7ddd04e1178951ff"
 ],
 [
 "play 3,7",
-"1d178c3f6c3ae38b"
+"226be7aa195e6c15"
 ],
 [
 "play 4,7",
-"3e1f91706c91b1d0"
+"7e242208cc0c4272"
 ],
 [
 "play 5,0",
-"04b1861786b1cbdb"
+"b5389e9c21478cbb"
 ],
 [
 "play 5,4",
-"671124252d501e87"
+"29850c06593887d4"
 ],
 [
 "play 5,5",
-"20a52c4b1ed26828"
+"fd7a7c93685da91c"
 ],
 [
 "play 5,6",
-"b604e7ac70e230b7"
+"a78e0d79a5fbd693"
 ],
 [
 "play 5,7",
-"d2a3c40c0ab99cf5"
+"72aca0cc29fddf5f"
 ],
 [
 "play 6,0",
-"cb82d1be9c15aa3b"
+"7c3771e3e2d883c6"
 ],
 [
 "play 6,1",
-"d6934852f5563d8d"
+"3668caee751c997e"
 ],
 [
 "play 6,2",
-"0711dfaafed858ed"
+"adf034bd84d1cfc8"
 ],
 [
 "play 6,3",
-"a60b896af813ba8a"
+"20057063e37878cd"
 ],
 [
 "play 6,4",
-"9fb9e4def7c6c5bc"
+"d1e24be63734dc18"
 ],
 [
 "play 6,5",
-"acdea94ab6f1326d"
+"0db78dc1fadd4ab7"
 ],
 [
 "play 6,6",
-"a272154edc99ecad"
+"b366f4bd07150488"
 ],
 [
 "play 7,0",
-"14ea97cd9cb81d14"
+"4498107d624cd8c5"
 ],
 [
 "play 7,1",
-"70d8548893bdcc15"
+"c6daab585934cb45"
 ],
 [
 "play 7,2",
-"60562fa7fc31536f"
+"02dfab482ea4d186"
 ],
 [
 "play 7,3",
-"48ca9c02499131b0"
+"c48df02dfc78cb6a"
 ],
 [
 "play 7,4",
-"6ff90276c8678221"
+"88e8f982d4757e63"
 ],
 [
 "play 6,7",
-"1a2fbd762b2d1c92"
+"ceafcb5fe92f03c9"
 ],
 [
 "play 7,5",
-"c7ad1d1651727a3f"
+"3844e1da71212530"
 ],
 [
 "play 7,6",
-"193fc8657dc28283"
+"ca6e511f427b4147"
 ],
 [
-"play 7,7 ゲーム終了プレイヤー1 = 40 プレイヤー2 = 24プレイヤー1の勝ちです。",
-"aa16b1893ae9f130"
+"play 7,7 ゲーム終了プレイヤー1 = 40 プレイヤー2 = 24\nプレイヤー1の勝ちです。",
+"977b9aad71db82a6"
 ]
 ]
