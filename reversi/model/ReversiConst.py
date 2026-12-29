@@ -27,6 +27,8 @@ class ReversiConst:
     DEF_TYPE_NOR = 1								# !< CPU 普通
     DEF_TYPE_HARD = 2								# !< CPU 強い
 
+    DEF_TYPE_FAIR = 3									# !< CPU やや強い
+
     DEF_COLOR_BLACK = 0								# !< コマ色 黒
     DEF_COLOR_WHITE = 1								# !< コマ色 白
 

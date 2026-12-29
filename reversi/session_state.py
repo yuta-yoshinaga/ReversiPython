@@ -1,13 +1,13 @@
 """JSON encoding for the small, explicit set of session game classes."""
 
-from .model import Reversi, ReversiAnz, ReversiHistory, ReversiPlay, ReversiPoint, ReversiSetting
+from .model import Reversi, ReversiHistory, ReversiPlay, ReversiPoint, ReversiSetting
 
 
 _CLASSES = {
     cls.__name__: cls for cls in (
         ReversiPlay.ReversiPlay, Reversi.Reversi,
         ReversiSetting.ReversiSetting, ReversiPoint.ReversiPoint,
-        ReversiHistory.ReversiHistory, ReversiAnz.ReversiAnz,
+        ReversiHistory.ReversiHistory,
     )
 }
 _DELEGATE = '_ReversiPlay__mDelegate'

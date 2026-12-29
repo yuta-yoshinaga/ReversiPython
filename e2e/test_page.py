@@ -30,7 +30,7 @@ class LocalServer:
         self.process = None
         self.log_path = None
 
-    def start(self):
+    def start(self, port=None):
         self.temp = tempfile.TemporaryDirectory(prefix="reversi-e2e-")
         self.root = Path(self.temp.name)
         files = subprocess.check_output(
@@ -44,7 +44,7 @@ class LocalServer:
                 target = self.root / name
                 target.parent.mkdir(parents=True, exist_ok=True)
                 shutil.copy2(source, target)
-        self.port = free_port()
+        self.port = port or free_port()
         self.url = f"http://127.0.0.1:{self.port}/"
         env = {**os.environ, "SECRET_KEY": "e2e-only-secret-key", "DJANGO_SETTINGS_MODULE": "reversiPython.settings"}
         for command in ([PYTHON, "manage.py", "collectstatic", "--noinput"], [PYTHON, "manage.py", "migrate"]):
@@ -83,8 +83,9 @@ class LocalServer:
             self.temp.cleanup()
 
     def restart(self):
+        port = self.port
         self.stop()
-        self.start()
+        self.start(port)
 
 
 class BrowserGameTests(unittest.TestCase):
@@ -235,8 +236,37 @@ class BrowserGameTests(unittest.TestCase):
         for _ in range(3):
             self.play_hint()
 
+    def test_fair_cpu_option_starts_and_responds(self):
+        self.open_game(Type=0, Player=2, MasuCntMenu=0, MasuCnt=6)
+        self.page.locator(".setting").click()
+        option = self.page.locator('#mType label:has(input[value="3"])')
+        option.wait_for(state="visible")
+        option.click()
+        self.page.locator("#appMenuModal .apply").click()
+        with self.page.expect_response(lambda r: r.request.method == "POST" and r.url.endswith("/FrontController"), timeout=20000):
+            self.page.locator("#appMenuModal .start").click()
+        self.idle()
+        self.assertEqual(self.page.locator(".stone_black, .stone_white").count(), 5)
+        self.assertGreater(self.mark_count(), 0)
+        for _ in range(2):
+            self.play_hint()
+
     def test_lost_session_recovers(self):
-        self.open_game()
+        self.open_game(Mode=1, MasuCntMenu=0, MasuCnt=6)
+        self.play(1, 3)
+        before = self.page.locator(".square-wrapper").evaluate_all(
+            "els => els.map(e => [e.dataset.y, e.dataset.x, e.querySelector('.stone_black') ? 'black' : e.querySelector('.stone_white') ? 'white' : ''])")
+        self.server.restart()
+        self.play_hint()
+        after_move = self.page.locator(".square-wrapper").evaluate_all(
+            "els => els.map(e => [e.dataset.y, e.dataset.x, e.querySelector('.stone_black') ? 'black' : e.querySelector('.stone_white') ? 'white' : ''])")
+        self.assertNotEqual(after_move, before)
+        self.page.reload()
+        self.idle()
+        self.assertEqual(self.page.locator(".square-wrapper").evaluate_all(
+            "els => els.map(e => [e.dataset.y, e.dataset.x, e.querySelector('.stone_black') ? 'black' : e.querySelector('.stone_white') ? 'white' : ''])"), after_move)
+
+        self.page.context.clear_cookies(name="reversi-game")
         self.page.context.clear_cookies(name="sessionid")
         self.expected_statuses.add(409)
         self.play_hint()

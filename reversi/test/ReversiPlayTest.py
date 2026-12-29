@@ -174,20 +174,6 @@ class ReversiPlayTest:
         else:
             print("TEST CASE5 NG " + str(self.tgt.mEdge))
 
-    def test_case6(self):
-        self.tgt.mPassEnaB = 1
-        if self.tgt.mPassEnaB == 1:
-            print("TEST CASE6 OK")
-        else:
-            print("TEST CASE6 NG " + str(self.tgt.mPassEnaB))
-
-    def test_case7(self):
-        self.tgt.mPassEnaW = 1
-        if self.tgt.mPassEnaW == 1:
-            print("TEST CASE7 OK")
-        else:
-            print("TEST CASE7 NG " + str(self.tgt.mPassEnaW))
-
     def test_case8(self):
         self.tgt.mGameEndSts = 1
         if self.tgt.mGameEndSts == 1:
@@ -229,9 +215,9 @@ class ReversiPlayTest:
     def test_case12(self):
         self.fresh()
         calls = []
-        self.tgt.reversiPlayCpu = lambda color, enabled: calls.append((color, enabled)) or 0
+        self.tgt.reversiPlayCpu = lambda color, enabled, move_index=0: calls.append((color, enabled, move_index)) or 0
         self.tgt.reversiPlaySub(1,ReversiConst.ReversiConst.REVERSI_STS_WHITE)
-        if calls == [(ReversiConst.ReversiConst.REVERSI_STS_WHITE, 1)]: print("TEST CASE12 OK")
+        if calls == [(ReversiConst.ReversiConst.REVERSI_STS_WHITE, 1, 0)]: print("TEST CASE12 OK")
         else: print("TEST CASE12 NG " + str(calls))
 
     def test_case13(self):
@@ -253,6 +239,12 @@ class ReversiPlayTest:
 
     def test_case15(self):
         self.fresh()
+        self.tgt.getmSetting().setmMode(ReversiConst.ReversiConst.DEF_MODE_TWO)
+        self.tgt.getmSetting().setmMasuCnt(8)
+        for y in range(20):
+            for x in range(20):
+                self.tgt.getmReversi().setMasuStsForcibly(0, y, x)
+        self.tgt.reset()
         board = self.tgt.getmReversi()
         before = board.getBetCnt(ReversiConst.ReversiConst.REVERSI_STS_WHITE)
         self.tgt.reversiPlayCpu(ReversiConst.ReversiConst.REVERSI_STS_WHITE,1)
@@ -351,8 +343,6 @@ obj.test_case2()
 obj.test_case3()
 obj.test_case4()
 obj.test_case5()
-obj.test_case6()
-obj.test_case7()
 obj.test_case8()
 obj.test_case9()
 obj.test_case10()
