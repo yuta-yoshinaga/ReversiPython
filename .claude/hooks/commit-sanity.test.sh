@@ -56,6 +56,18 @@ run pass 'short attached message with a is allowed' 'git commit -m"message a"'
 run pass 'tracked path used as option value is allowed' 'git commit --author README.md -m x'
 run pass 'amend remains allowed' 'git commit --amend --no-edit'
 run pass 'chained push after commit is allowed' 'git commit -m x && git push'
+run block 'commit in bash -c is denied' "bash -c 'git commit -am x'"
+run block 'commit with attached redirection is denied' 'git commit -am x>/dev/null'
+run block 'commit after timeout is denied' 'timeout 60 git commit -am x'
+run block 'commit after sudo user switch is denied' 'sudo -u nobody git commit -am x'
+run block 'commit in command substitution is denied' 'out="$(git commit -am x 2>&1)"'
+run block 'commit in trap is denied' "trap 'git commit -am x' EXIT"
+other_for_cd="$(mktemp -d)"
+git -C "$other_for_cd" init -q
+run pass 'commit after cd to unrelated repository is allowed' "cd $other_for_cd && git commit -am x"
+rm -rf "$other_for_cd"
+run pass 'commit words in heredoc body are ignored' $'cat <<\'EOF\'\ngit commit -am x\nEOF'
+run pass 'commit words in quotes are ignored' 'echo "git commit -am x"'
 run pass 'heredoc commit message is allowed' 'git commit -m "$(cat <<'"'"'EOF'"'"'
 body
 EOF
