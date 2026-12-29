@@ -49,6 +49,7 @@ class ReversiPlay:
 		self.__mGameEndSts	= 0
 		self.__mPlayLock	= 0
 		self.__mDelegate	= None
+		self.undone = False
 
 	############################################################################
 	#	@brief			ゲッター
@@ -327,6 +328,7 @@ class ReversiPlay:
 					self.execMessage(ReversiConst.ReversiConst.LC_MSG_ERASE_INFO_ALL, None)
 
 				self.sendDrawMsg(y, x)																# 描画
+				self.sendLastMove()
 				self.drawUpdate(ReversiConst.ReversiConst.DEF_ASSIST_OFF)							# その他コマ描画
 				if (self.__mReversi.getGameEndSts() == 0):
 					if (tmpCol == ReversiConst.ReversiConst.REVERSI_STS_BLACK):
@@ -429,38 +431,7 @@ class ReversiPlay:
 			waitTime = self.gameEndAnimExec()					# 終了アニメ実行
 			self.__mPlayLock = 1
 			self.WaitLocal(waitTime)
-			# *** ゲーム終了メッセージ ***
-			tmpMsg1 = ''
-			tmpMsg2 = ''
-			msgStr = ''
-			blk = 0
-			whi = 0
-			blk = self.__mReversi.getBetCnt(ReversiConst.ReversiConst.REVERSI_STS_BLACK)
-			whi = self.__mReversi.getBetCnt(ReversiConst.ReversiConst.REVERSI_STS_WHITE)
-			tmpMsg1 = 'プレイヤー1 = ' + str(blk) + ' プレイヤー2 = ' + str(whi)
-			if (self.__mSetting.getmMode() == ReversiConst.ReversiConst.DEF_MODE_ONE):
-				if (whi == blk):
-					tmpMsg2 = '引き分けです。'
-				elif (whi < blk):
-					if (self.__mCurColor == ReversiConst.ReversiConst.REVERSI_STS_BLACK):
-						tmpMsg2 = 'あなたの勝ちです。'
-					else:
-						tmpMsg2 = 'あなたの負けです。'
-				else:
-					if (self.__mCurColor == ReversiConst.ReversiConst.REVERSI_STS_WHITE):
-						tmpMsg2 = 'あなたの勝ちです。'
-					else:
-						tmpMsg2 = 'あなたの負けです。'
-			else:
-				if (whi == blk):
-					tmpMsg2 = '引き分けです。'
-				elif (whi < blk):
-					tmpMsg2 = 'プレイヤー1の勝ちです。'
-				else:
-					tmpMsg2 = 'プレイヤー2の勝ちです。'
-
-			msgStr = tmpMsg1 + tmpMsg2
-			self.ViewMsgDlgLocal('ゲーム終了', msgStr)
+			self.sendResult()
 
 			if (self.__mSetting.getmEndAnim() == ReversiConst.ReversiConst.DEF_END_ANIM_ON):
 				# *** メッセージ送信 ***
@@ -690,6 +661,7 @@ class ReversiPlay:
 						if (self.__mSetting.getmType() == ReversiConst.ReversiConst.DEF_TYPE_HARD):
 							self.__mReversi.AnalysisReversi(self.__mPassEnaB, self.__mPassEnaW)
 						self.sendDrawMsg(setY, setX)								# 描画
+						self.sendLastMove()
 						update = 1
 			else:
 				break
@@ -740,17 +712,14 @@ class ReversiPlay:
 	#
 	############################################################################
 	def drawUpdateForcibly(self, assist):
-		# *** メッセージ送信 ***
 		self.execMessage(ReversiConst.ReversiConst.LC_MSG_DRAW_ALL, None)
-		if (assist == ReversiConst.ReversiConst.DEF_ASSIST_ON):
-			# *** メッセージ送信 ***
+		if assist == ReversiConst.ReversiConst.DEF_ASSIST_ON:
 			self.execMessage(ReversiConst.ReversiConst.LC_MSG_DRAW_INFO_ALL, None)
 		else:
-			# *** メッセージ送信 ***
 			self.execMessage(ReversiConst.ReversiConst.LC_MSG_ERASE_INFO_ALL, None)
-		# *** メッセージ送信 ***
+		self.sendLastMove()
+		self.sendMoves()
 		self.execMessage(ReversiConst.ReversiConst.LC_MSG_CUR_COL, None)
-		# *** メッセージ送信 ***
 		self.execMessage(ReversiConst.ReversiConst.LC_MSG_CUR_STS, None)
 
 	############################################################################
@@ -791,6 +760,7 @@ class ReversiPlay:
 
 		self.__mPlayLock = 1
 		self.__mGameEndSts = 0
+		self.undone = False
 
 		self.drawUpdateForcibly(self.__mSetting.getmAssist())
 
@@ -830,6 +800,7 @@ class ReversiPlay:
 
 			# *** メッセージ送信 ***
 			self.execMessage(ReversiConst.ReversiConst.LC_MSG_ERASE_ALL, None)
+			self.sendLastMove()
 
 			# *** マス描画 ***
 			bCnt2 = 0
@@ -1059,6 +1030,149 @@ class ReversiPlay:
 	def WaitLocal(self, time):
 		if(self.__mDelegate != None):
 			self.__mDelegate.Wait(time)
+
+	def moves(self):
+		moves = []
+		for i in range(self.__mReversi.getHistoryCnt()):
+			history = self.__mReversi.getHistory(i)
+			point = history.getPoint()
+			moves.append((point.getY(), point.getX()))
+		return moves
+
+	def ended(self):
+		return self.__mGameEndSts != 0
+
+	def canContinue(self, setting):
+		fields = ('Mode', 'Type', 'Player', 'Assist', 'GameSpd', 'EndAnim', 'MasuCnt')
+		return not self.ended() and all(
+			getattr(self.__mSetting, 'm' + field) == getattr(setting, 'm' + field)
+			for field in fields
+		)
+
+	def sendLastMove(self):
+		y, x = -1, -1
+		sorted_board = self.ended() and self.__mSetting.getmEndAnim() == ReversiConst.ReversiConst.DEF_END_ANIM_ON
+		if self.__mReversi.getHistoryCnt() > 0 and not sorted_board:
+			point = self.__mReversi.getHistory(self.__mReversi.getHistoryCnt() - 1).getPoint()
+			y, x = point.getY(), point.getX()
+		if self.__mDelegate is not None:
+			self.__mDelegate.LastMove(y, x)
+
+	def sendMoves(self):
+		moves = []
+		for i in range(self.__mReversi.getHistoryCnt()):
+			history = self.__mReversi.getHistory(i)
+			point = history.getPoint()
+			moves.append(str(history.getColor()) + chr(ord('a') + point.getX()) + str(point.getY() + 1))
+		can_undo = self.__mGameEndSts == 0 and self.movesToKeep() is not None
+		if self.__mDelegate is not None:
+			self.__mDelegate.Moves(' '.join(moves), can_undo)
+
+	def redraw(self):
+		assist = ReversiConst.ReversiConst.DEF_ASSIST_OFF if self.ended() else self.__mSetting.getmAssist()
+		self.drawUpdateForcibly(assist)
+		if self.ended():
+			self.sendResult()
+
+	def movesToKeep(self):
+		history = [self.__mReversi.getHistory(i) for i in range(self.__mReversi.getHistoryCnt())]
+		for index in range(len(history) - 1, -1, -1):
+			if (self.__mSetting.getmMode() == ReversiConst.ReversiConst.DEF_MODE_TWO or
+				history[index].getColor() == self.__mCurColor):
+				return history[:index]
+		return None
+
+	def undo(self):
+		if not self.ended():
+			history = self.movesToKeep()
+			if history is not None:
+				moves = [(entry.getPoint().getY(), entry.getPoint().getX()) for entry in history]
+				self.replayReversiPlay(self.__mSetting, moves, True, self)
+		self.redraw()
+
+	def replay(self, moves):
+		self.__mReversi.reset()
+		turn = ReversiConst.ReversiConst.REVERSI_STS_BLACK
+		for index, move in enumerate(moves):
+			if not isinstance(move, (tuple, list)) or len(move) != 2 or any(type(value) is not int for value in move):
+				raise ValueError('invalid move at index ' + str(index))
+			y, x = move
+			if (y < 0 or x < 0 or y >= self.__mSetting.getmMasuCnt() or
+					x >= self.__mSetting.getmMasuCnt()):
+				raise ValueError('move out of range at index ' + str(index))
+			if self.__mReversi.getColorEna(turn) != 0:
+				turn = 3 - turn
+			if self.__mReversi.setMasuSts(turn, y, x) != 0:
+				raise ValueError('illegal move at index ' + str(index))
+			turn = 3 - turn
+		if self.__mReversi.getColorEna(turn) != 0:
+			turn = 3 - turn
+		if (moves and self.__mSetting.getmType() ==
+				ReversiConst.ReversiConst.DEF_TYPE_HARD):
+			self.__mReversi.AnalysisReversi(self.__mPassEnaB, self.__mPassEnaW)
+		return turn
+
+	@classmethod
+	def replayReversiPlay(cls, setting, moves, undone=False, game=None):
+		if type(setting) is not ReversiSetting.ReversiSetting:
+			raise ValueError('invalid setting')
+		values = (
+			setting.getmMode(), setting.getmType(), setting.getmPlayer(), setting.getmAssist(),
+			setting.getmGameSpd(), setting.getmEndAnim(), setting.getmMasuCnt(),
+		)
+		if (any(type(value) is not int for value in values) or values[0] not in (0, 1) or
+				values[1] not in (0, 1, 2) or values[2] not in (1, 2) or
+				values[3] not in (0, 1) or values[4] not in (0, 1, 2) or
+				values[5] not in (0, 1) or values[6] < 6 or values[6] > 20):
+			raise ValueError('invalid setting')
+		if not isinstance(moves, (list, tuple)):
+			raise ValueError('invalid moves')
+		play = game if game is not None else cls()
+		play.__mSetting = setting
+		play.__mReversi.setMasuCnt(setting.getmMasuCnt())
+		turn = play.replay(moves)
+		if (play.__mReversi.getGameEndSts() != 0 or
+				(setting.getmMode() == ReversiConst.ReversiConst.DEF_MODE_ONE and turn != setting.getmPlayer()) or
+				play.__mReversi.getColorEna(turn) != 0):
+			raise ValueError('invalid turn')
+		play.__mCurColor = turn
+		play.__mGameEndSts = 0
+		play.__mPassEnaB = play.__mPassEnaW = 0
+		play.undone = bool(undone)
+		return play
+
+	def play(self, y, x):
+		self.reversiPlay(y, x)
+		self.sendMoves()
+
+	def sendResult(self):
+		black = self.__mReversi.getBetCnt(ReversiConst.ReversiConst.REVERSI_STS_BLACK)
+		white = self.__mReversi.getBetCnt(ReversiConst.ReversiConst.REVERSI_STS_WHITE)
+		winner = ReversiConst.ReversiConst.REVERSI_STS_NONE
+		if black != white:
+			winner = ReversiConst.ReversiConst.REVERSI_STS_BLACK if black > white else ReversiConst.ReversiConst.REVERSI_STS_WHITE
+		player = 0
+		level = 0
+		if (self.__mSetting.getmMode() == ReversiConst.ReversiConst.DEF_MODE_ONE and
+				not self.undone):
+			player = self.__mSetting.getmPlayer()
+			level = self.__mSetting.getmType()
+		if winner == ReversiConst.ReversiConst.REVERSI_STS_NONE:
+			text = '引き分けです。'
+		elif self.__mSetting.getmMode() == ReversiConst.ReversiConst.DEF_MODE_TWO:
+			text = 'プレイヤー' + str(winner) + 'の勝ちです。'
+		elif winner == self.__mCurColor:
+			text = 'あなたの勝ちです。'
+		else:
+			text = 'あなたの負けです。'
+		if self.__mSetting.getmMode() == ReversiConst.ReversiConst.DEF_MODE_ONE and self.undone:
+			text += '\n待ったを使ったので、戦績には数えません。'
+		if self.__mDelegate is not None:
+			self.__mDelegate.GameResult(winner, player, level)
+			self.ViewMsgDlgLocal(
+				'ゲーム終了',
+				'プレイヤー1 = ' + str(black) + ' プレイヤー2 = ' + str(white) + '\n' + text,
+			)
 
 	mReversi = property(getmReversi, setmReversi)					# !< リバーシクラス
 	mSetting = property(getmSetting, setmSetting)					# !< リバーシ設定クラス

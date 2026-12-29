@@ -20,12 +20,12 @@ def frontController(request):
     resJson = {}
     rvPlay = None
     func = request.POST.get('func')
-    if func not in ('setSetting', 'reset', 'reversiPlay'):
+    if func not in ('setSetting', 'resume', 'reset', 'reversiPlay', 'redraw', 'undo'):
         return JsonResponse({'auth': '', 'callbacks': {'funcs': {}}})
     setting = None
     move = None
     try:
-        if func == 'setSetting':
+        if func in ('setSetting', 'resume'):
             setting = parse_setting(request.POST.get('para'))
         elif func == 'reversiPlay':
             move = parse_int(request.POST.get('y')), parse_int(request.POST.get('x'))
@@ -35,13 +35,13 @@ def frontController(request):
         rvPlay = load_play(request.session['rvPlay'])
     except (KeyError, ValueError):
         # A new game here would answer for the lost one, so let the page start it with setSetting.
-        if func in ('reversiPlay', 'reset'):
+        if func in ('reversiPlay', 'reset', 'redraw', 'undo'):
             return JsonResponse({'auth': '', 'callbacks': {}}, status=409)
         rvPlay = ReversiPlay.ReversiPlay()
     # コールバック登録
     rvPlay.mDelegate = frc
 
-    if (func == 'setSetting'):
+    if func == 'setSetting' or (func == 'resume' and not rvPlay.canContinue(setting)):
         rvPlay.mSetting = setting
         rvPlay.reset()
         resJson['auth'] = '[SUCCESS]'
@@ -49,7 +49,13 @@ def frontController(request):
         rvPlay.reset()
         resJson['auth'] = '[SUCCESS]'
     elif (func == 'reversiPlay'):
-        rvPlay.reversiPlay(*move)
+        rvPlay.play(*move)
+        resJson['auth'] = '[SUCCESS]'
+    elif func == 'resume' or func == 'redraw':
+        rvPlay.redraw()
+        resJson['auth'] = '[SUCCESS]'
+    elif func == 'undo':
+        rvPlay.undo()
         resJson['auth'] = '[SUCCESS]'
 
     resJson['callbacks'] = frc.callbacks

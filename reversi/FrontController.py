@@ -117,6 +117,20 @@ class FrontController:
         self.__callbacks['funcs'].update({self.__callbacksIdx:{'func':'Wait','param1':time}})
         self.__callbacksIdx += 1
 
+    def LastMove(self, y, x):
+        self.__callbacks['funcs'].update({self.__callbacksIdx: {'func': 'LastMove', 'param1': y, 'param2': x}})
+        self.__callbacksIdx += 1
+
+    def Moves(self, text, canUndo):
+        self.__callbacks['funcs'].update({self.__callbacksIdx: {
+            'func': 'Moves', 'param1': text, 'param2': '1' if canUndo else ''}})
+        self.__callbacksIdx += 1
+
+    def GameResult(self, winner, player, level):
+        self.__callbacks['funcs'].update({self.__callbacksIdx: {
+            'func': 'GameResult', 'param1': winner, 'param2': player, 'param3': level}})
+        self.__callbacksIdx += 1
+
     ############################################################################
     # 	@brief			ゲッター
     # 	@fn				getCallbacks(self)
