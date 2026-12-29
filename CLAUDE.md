@@ -59,7 +59,7 @@ The six legacy print-based suites under `reversi/test/` are run by `./test.sh` t
 - A push to `master` creates a tag and GitHub Release through `.github/workflows/release-tag.yml`.
 - A push to `develop` builds the Doxygen API docs and publishes them to GitHub Pages through `.github/workflows/api-docs.yml`; the generated HTML is not tracked.
 - To build them locally, install Doxygen and Graphviz, run `(cd Doxygen && doxygen Doxyfile.doxy)`, and open `Doxygen/html/index.html`.
-- Render deploys `develop` to `reversipython-dev` and `master` to `reversipython` on every push, as defined in `render.yaml`. Render reads the Python version from `.python-version`.
+- Render deploys `develop` to `reversipython-dev` and `master` to `reversipython` when a push changes a file in `buildFilter` in `render.yaml`: `requirements.txt`, `.python-version`, `manage.py`, `wsgi.py`, `gunicorn.conf.py`, `reversi/` except its tests, `reversiPython/`, `static/` and `templates/`. When the build or the running site starts using another file, add it to `buildFilter` of both services and to this list; a missing file is skipped without an error. Do not set the filters in the Render dashboard: the Blueprint sync overwrites them from `render.yaml` on `develop`, for production too. Render reads the Python version from `.python-version`.
 - Push and merge require an explicit instruction from the user in that session.
 
 ## Updates
