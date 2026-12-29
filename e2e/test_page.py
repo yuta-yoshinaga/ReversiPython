@@ -15,7 +15,6 @@ from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
 PYTHON = os.environ.get("E2E_PYTHON", os.sys.executable)
-SETTING_KEY = "appSetting-python"
 
 
 def free_port():
@@ -91,10 +90,16 @@ class BrowserGameTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.server = LocalServer()
-        cls.server.start()
-        cls.playwright = sync_playwright().start()
-        executable = os.environ.get("E2E_CHROMIUM")
-        cls.browser = cls.playwright.chromium.launch(executable_path=executable)
+        try:
+            cls.server.start()
+            cls.playwright = sync_playwright().start()
+            executable = os.environ.get("E2E_CHROMIUM")
+            cls.browser = cls.playwright.chromium.launch(executable_path=executable)
+        except BaseException:
+            cls.server.stop()
+            if getattr(cls, "playwright", None):
+                cls.playwright.stop()
+            raise
 
     @classmethod
     def tearDownClass(cls):
