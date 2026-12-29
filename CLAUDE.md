@@ -40,6 +40,7 @@ Outside development, settings require `SECRET_KEY` in the environment. Run Djang
 - `reversi/model/ReversiPlay.py` runs game actions. Its delegate calls collect drawing and UI callbacks in `FrontController`.
 - `views.py` returns those callbacks as JSON; the browser JavaScript executes them.
 - `reversi/model/` contains board, play, setting, and history logic. CPU search uses a fixed work budget, and ties are random.
+- `reversi/session_state.py` stores version 2 settings, colored moves, the board, and play flags as compact JSON; restore loads the board directly and rebuilds derived board data.
 
 ## Testing
 

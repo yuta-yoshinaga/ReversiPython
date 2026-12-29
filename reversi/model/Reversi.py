@@ -116,6 +116,31 @@ class Reversi:
 	def getmMasuStsOld(self):
 		return self.__mMasuStsOld
 
+	def sessionState(self):
+		"""Return the compact, JSON-compatible board state used by sessions."""
+		size = self.__mMasuCnt
+		return {
+			'board': ''.join(str(self.__mMasuSts[y][x]) for y in range(size) for x in range(size)),
+			'old': ''.join(str(self.__mMasuStsOld[y][x]) for y in range(size) for x in range(size)),
+			'moves': [[self.__mMasuHist[i].getColor(), self.__mMasuHist[i].getPoint().getY(),
+			           self.__mMasuHist[i].getPoint().getX()] for i in range(self.__mMasuHistCur)],
+		}
+
+	def restoreSessionState(self, board, old, moves):
+		"""Restore stored board/history without replaying moves."""
+		size = self.__mMasuCnt
+		for y in range(self.__mMasuCntMax):
+			for x in range(self.__mMasuCntMax):
+				self.__mMasuSts[y][x] = int(board[y * size + x]) if y < size and x < size else 0
+				self.__mMasuStsOld[y][x] = int(old[y * size + x]) if old is not None and y < size and x < size else (int(board[y * size + x]) if y < size and x < size else 0)
+		self.__mMasuHistCur = len(moves)
+		for i, (color, y, x) in enumerate(moves):
+			self.__mMasuHist[i].setColor(color)
+			self.__mMasuHist[i].getPoint().setY(y)
+			self.__mMasuHist[i].getPoint().setX(x)
+		self.makeMasuSts(1)
+		self.makeMasuSts(2)
+
 	############################################################################
 	#	@brief			セッター
 	#	@fn				setmMasuStsOld(self, mMasuStsOld)
