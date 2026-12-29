@@ -32,47 +32,62 @@ class Reversi:
 	#	@param[in]		self
 	#	@param[in]		masuCnt		縦横マス数
 	#	@param[in]		masuMax		縦横マス最大数
-	#	@return			ありません
 	#	@author			Yuta Yoshinaga
 	#	@date			2018.11.11
 	#
 	############################################################################
 	def __init__(self, masuCnt, masuMax):
+		## 縦横のマス数。
 		self.__mMasuCnt = masuCnt
+		## 縦横のマス数の上限。
 		self.__mMasuCntMax = masuMax
+		## 各マスの石（0: なし、1: 黒、2: 白）。
 		self.__mMasuSts = [[0 for i in range(self.__mMasuCntMax)]
 		                                     for j in range(self.__mMasuCntMax)]
+		## 前の着手までの各マスの石。変わったマスだけを描くために比べる。
 		self.__mMasuStsOld = [
 		    [0 for i in range(self.__mMasuCntMax)] for j in range(self.__mMasuCntMax)]
+		## 黒が各マスに置けるか（0: 置けない、1: 置ける、2: 置けるマスのうち、取れる石が一番多い）。
 		self.__mMasuStsEnaB = [
 		    [0 for i in range(self.__mMasuCntMax)] for j in range(self.__mMasuCntMax)]
+		## 黒が各マスに置いたときに裏返せる石の数。
 		self.__mMasuStsCntB = [
 		    [0 for i in range(self.__mMasuCntMax)] for j in range(self.__mMasuCntMax)]
 
+		## 黒が置けるマスの座標の一覧。先頭から __mMasuPointCntB 個が有効。
 		self.__mMasuPointB = [0 for i in range(
 		    self.__mMasuCntMax * self.__mMasuCntMax)]
 		for i in range(self.__mMasuCntMax * self.__mMasuCntMax):
 			self.__mMasuPointB[i] = ReversiPoint.ReversiPoint()
 
+		## 黒が置けるマスの数。
 		self.__mMasuPointCntB = 0
+		## 白が各マスに置けるか（0: 置けない、1: 置ける、2: 置けるマスのうち、取れる石が一番多い）。
 		self.__mMasuStsEnaW = [
 		    [0 for i in range(self.__mMasuCntMax)] for j in range(self.__mMasuCntMax)]
+		## 白が各マスに置いたときに裏返せる石の数。
 		self.__mMasuStsCntW = [
 		    [0 for i in range(self.__mMasuCntMax)] for j in range(self.__mMasuCntMax)]
 
+		## 白が置けるマスの座標の一覧。先頭から __mMasuPointCntW 個が有効。
 		self.__mMasuPointW = [0 for i in range(
 		    self.__mMasuCntMax * self.__mMasuCntMax)]
 		for i in range(self.__mMasuCntMax * self.__mMasuCntMax):
 			self.mMasuPointW[i] = ReversiPoint.ReversiPoint()
 
+		## 白が置けるマスの数。
 		self.__mMasuPointCntW = 0
+		## 盤にある黒の石の数。
 		self.__mMasuBetCntB = 0
+		## 盤にある白の石の数。
 		self.__mMasuBetCntW = 0
+		## 着手の履歴。先頭から __mMasuHistCur 個が有効。
 		self.__mMasuHist = [0 for i in range(
 		    self.__mMasuCntMax * self.__mMasuCntMax)]
 		for i in range(self.__mMasuCntMax * self.__mMasuCntMax):
 			self.__mMasuHist[i] = ReversiHistory.ReversiHistory()
 
+		## 履歴にある着手の数。
 		self.__mMasuHistCur = 0
 		for i in range(self.__mMasuCntMax):
 			self.__mMasuStsOld[i] = copy.deepcopy(self.__mMasuSts[i])
@@ -1514,19 +1529,19 @@ class Reversi:
 		if ((3 <= y and y <= (self.__mMasuCnt-4)) and x == (self.__mMasuCnt-1)): ret = 0
 		return ret
 
-	mMasuSts = property(getmMasuSts,setmMasuSts)					# !< マスの状態
-	mMasuStsOld = property(getmMasuStsOld,setmMasuStsOld)			# !< 以前のマスの状態
-	mMasuStsEnaB = property(getmMasuStsEnaB,setmMasuStsEnaB)		# !< 黒の置ける場所
-	mMasuStsCntB = property(getmMasuStsCntB,setmMasuStsCntB)		# !< 黒の獲得コマ数
-	mMasuPointB = property(getmMasuPointB,setmMasuPointB)			# !< 黒の置ける場所座標一覧
-	mMasuPointCntB = property(getmMasuPointCntB,setmMasuPointCntB)	# !< 黒の置ける場所座標一覧数
-	mMasuBetCntB = property(getmMasuBetCntB,setmMasuBetCntB)		# !< 黒コマ数
-	mMasuStsEnaW = property(getmMasuStsEnaW,setmMasuStsEnaW)		# !< 白の置ける場所
-	mMasuStsCntW = property(getmMasuStsCntW,setmMasuStsCntW)		# !< 白の獲得コマ数
-	mMasuPointW = property(getmMasuPointW,setmMasuPointW)			# !< 白の置ける場所座標一覧
-	mMasuPointCntW = property(getmMasuPointCntW,setmMasuPointCntW)	# !< 白の置ける場所座標一覧数
-	mMasuBetCntW = property(getmMasuBetCntW,setmMasuBetCntW)		# !< 白コマ数
-	mMasuCnt = property(getmMasuCnt,setmMasuCnt)					# !< 縦横マス数
-	mMasuCntMax = property(getmMasuCntMax,setmMasuCntMax)			# !< 縦横マス最大数
-	mMasuHist = property(getmMasuHist,setmMasuHist)					# !< 履歴
-	mMasuHistCur = property(getmMasuHistCur,setmMasuHistCur)		# !< 履歴現在位置
+	mMasuSts = property(getmMasuSts,setmMasuSts)					##< マスの状態
+	mMasuStsOld = property(getmMasuStsOld,setmMasuStsOld)			##< 以前のマスの状態
+	mMasuStsEnaB = property(getmMasuStsEnaB,setmMasuStsEnaB)		##< 黒の置ける場所
+	mMasuStsCntB = property(getmMasuStsCntB,setmMasuStsCntB)		##< 黒の獲得コマ数
+	mMasuPointB = property(getmMasuPointB,setmMasuPointB)			##< 黒の置ける場所座標一覧
+	mMasuPointCntB = property(getmMasuPointCntB,setmMasuPointCntB)	##< 黒の置ける場所座標一覧数
+	mMasuBetCntB = property(getmMasuBetCntB,setmMasuBetCntB)		##< 黒コマ数
+	mMasuStsEnaW = property(getmMasuStsEnaW,setmMasuStsEnaW)		##< 白の置ける場所
+	mMasuStsCntW = property(getmMasuStsCntW,setmMasuStsCntW)		##< 白の獲得コマ数
+	mMasuPointW = property(getmMasuPointW,setmMasuPointW)			##< 白の置ける場所座標一覧
+	mMasuPointCntW = property(getmMasuPointCntW,setmMasuPointCntW)	##< 白の置ける場所座標一覧数
+	mMasuBetCntW = property(getmMasuBetCntW,setmMasuBetCntW)		##< 白コマ数
+	mMasuCnt = property(getmMasuCnt,setmMasuCnt)					##< 縦横マス数
+	mMasuCntMax = property(getmMasuCntMax,setmMasuCntMax)			##< 縦横マス最大数
+	mMasuHist = property(getmMasuHist,setmMasuHist)					##< 履歴
+	mMasuHistCur = property(getmMasuHistCur,setmMasuHistCur)		##< 履歴現在位置

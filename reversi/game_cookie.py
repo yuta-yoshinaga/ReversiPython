@@ -4,13 +4,25 @@ import re
 
 from .model import ReversiPlay, ReversiSetting
 
+## 対局を保存する cookie の名前。
 COOKIE_NAME = 'reversi-game'
+## cookie を送るパス。
 COOKIE_PATH = '/FrontController'
+## cookie の最大の長さ。設定に 64 文字、着手に 20x20 マス分の 2 文字ずつ。
 MAX_COOKIE_LENGTH = 64 + 2 * 20 * 20
+## ピリオドで区切った項目の数。
 _FIELDS = 10
+## 座標 1 つを 1 文字で表す 36 進数の文字。
 _BASE36 = '0123456789abcdefghijklmnopqrstuvwxyz'
 
 
+############################################################################
+#	@brief			対局を cookie に入れる文字列にする
+#	@fn			encode_game(play)
+#	@param[in]		play	進行中の対局
+#	@return			形式の版、設定、待ったの有無、着手をピリオドでつないだ文字列
+#
+############################################################################
 def encode_game(play):
     setting = play.mSetting
     flag = int(play.undone)
@@ -20,6 +32,13 @@ def encode_game(play):
     return '.'.join(str(value) for value in fields) + '.' + moves
 
 
+############################################################################
+#	@brief			cookie の文字列を検査し、着手をやり直して対局を復元する。不正なら ValueError
+#	@fn			decode_game(value)
+#	@param[in]		value	cookie の値
+#	@return			復元した対局
+#
+############################################################################
 def decode_game(value):
     if not isinstance(value, str) or len(value) > MAX_COOKIE_LENGTH:
         raise ValueError('invalid game cookie length')
