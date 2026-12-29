@@ -198,12 +198,97 @@ class DeploymentConfigurationTests(TestCase):
               'staticfiles': {'BACKEND': 'django.contrib.staticfiles.storage.StaticFilesStorage'}},
 )
 class RoutingAndCsrfTests(TestCase):
-    def test_admin_and_unknown_paths_render_index(self):
-        for path in ('/admin/', '/unknown/path'):
+    def test_admin_and_unknown_paths_are_not_routed(self):
+        for path in ('/admin/', '/admin/login/', '/unknown/path', '/robots.txt',
+                     '/FrontControllerX', '/FrontController/x'):
             with self.subTest(path=path):
                 response = Client().get(path)
+                self.assertEqual(response.status_code, 404)
+        self.assertEqual(Client().get('/').status_code, 200)
+
+    def test_invalid_commands_and_settings_do_not_change_saved_game(self):
+        client = Client()
+        client.post('/FrontController', {'func': 'setSetting', 'para': json.dumps(SETTING)})
+        saved = client.session['rvPlay']
+        invalid_settings = [None, '[]', '{', '[' * 100000, '{"mMode": ' + '1' * 5000 + '}']
+        bounds = {'mMode': (0, 1), 'mType': (0, 2), 'mPlayer': (1, 2), 'mAssist': (0, 1),
+                  'mGameSpd': (0, 2), 'mEndAnim': (0, 1), 'mMasuCnt': (6, 20)}
+        for name, (low, high) in bounds.items():
+            invalid_settings.extend([{**SETTING, name: low - 1}, {**SETTING, name: high + 1},
+                                     {**SETTING, name: True}, {**SETTING, name: 1.5},
+                                     {**SETTING, name: None}, {**SETTING, name: []}])
+        for name in ('mPlayCpuInterVal', 'mPlayDrawInterVal', 'mEndDrawInterVal', 'mEndInterVal'):
+            invalid_settings.extend([{**SETTING, name: -1}, {**SETTING, name: 60001},
+                                     {**SETTING, name: False}, {**SETTING, name: 1.5},
+                                     {**SETTING, name: None}, {**SETTING, name: []}])
+        invalid_settings.extend([{**SETTING, 'mMasuCntMenu': False},
+                                 {**SETTING, 'mMasuCntMenu': 1.5},
+                                 {**SETTING, 'mMode': 'not an integer'},
+                                 {**SETTING, 'mPlayerColor1': 15},
+                                 {**SETTING, 'mPlayerColor1': 'é' * 32 + 'a'}])
+        for value in invalid_settings:
+            with self.subTest(value=value):
+                para = value if isinstance(value, str) else json.dumps(value)
+                response = client.post('/FrontController', {'func': 'setSetting', 'para': para})
+                self.assertEqual(response.status_code, 400)
+                self.assertEqual(response.json(), {'auth': '', 'callbacks': {}})
+                self.assertEqual(client.session['rvPlay'], saved)
+        for command in ({'func': 'setSetting'}, {'func': 'setSetting', 'para': '[]'},
+                        {'func': 'reversiPlay', 'x': 1}, {'func': 'reversiPlay', 'y': 'bad', 'x': 1}):
+            with self.subTest(command=command):
+                self.assertEqual(client.post('/FrontController', command).status_code, 400)
+                self.assertEqual(client.session['rvPlay'], saved)
+
+    def test_unknown_commands_and_non_post_requests(self):
+        for method in ('get', 'put'):
+            self.assertEqual(getattr(Client(), method)('/FrontController').status_code, 404)
+        for command in ({}, {'func': 'unknown'}):
+            client = Client()
+            response = client.post('/FrontController', command)
+            self.assertEqual(response.status_code, 200)
+            self.assertEqual(response.json(), {'auth': '', 'callbacks': {'funcs': {}}})
+            self.assertNotIn('rvPlay', client.session)
+
+    def test_missing_setting_fields_use_defaults_and_unknown_fields_are_ignored(self):
+        client = Client()
+        response = client.post('/FrontController', {'func': 'setSetting', 'para': json.dumps({'Theme': 'x'})})
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()['auth'], '[SUCCESS]')
+        setting = load_play(client.session['rvPlay']).mSetting
+        self.assertEqual(setting.mMasuCnt, ReversiSetting.ReversiSetting().mMasuCnt)
+        self.assertEqual(setting.mMode, ReversiSetting.ReversiSetting().mMode)
+
+    def test_setting_numeric_and_color_boundaries_are_accepted(self):
+        for size in (6, 20):
+            setting = {**SETTING, 'mMasuCnt': size, 'mMasuCntMenu': -900,
+                       'mPlayCpuInterVal': 60000, 'mPlayDrawInterVal': 60000,
+                       'mEndDrawInterVal': 60000, 'mEndInterVal': 60000,
+                       'mPlayerColor1': 'é' * 32}
+            for name in ('mMode', 'mType', 'mPlayer', 'mAssist', 'mGameSpd', 'mEndAnim',
+                         'mMasuCntMenu', 'mMasuCnt', 'mPlayCpuInterVal', 'mPlayDrawInterVal',
+                         'mEndDrawInterVal', 'mEndInterVal'):
+                setting[name] = str(setting[name])
+            with self.subTest(size=size):
+                client = Client()
+                response = client.post('/FrontController', {'func': 'setSetting', 'para': json.dumps(setting)})
                 self.assertEqual(response.status_code, 200)
-                self.assertContains(response, '<html', html=False)
+                self.assertEqual(response.json()['auth'], '[SUCCESS]')
+
+    def test_move_coordinates_validate_before_session_access(self):
+        for command in ({'func': 'reversiPlay'}, {'func': 'reversiPlay', 'y': '1.0', 'x': 2},
+                        {'func': 'reversiPlay', 'y': '+-1', 'x': 2}, {'func': 'reversiPlay', 'y': '', 'x': 2},
+                        {'func': 'reversiPlay', 'y': [], 'x': 2}):
+            response = Client().post('/FrontController', command)
+            self.assertEqual(response.status_code, 400)
+            self.assertEqual(response.json(), {'auth': '', 'callbacks': {}})
+        client = Client()
+        client.post('/FrontController', {'func': 'setSetting', 'para': json.dumps(SETTING)})
+        saved = client.session['rvPlay']
+        response = client.post('/FrontController', {'func': 'reversiPlay', 'y': -1, 'x': 2})
+        self.assertEqual(response.status_code, 200)
+        callbacks = response.json()['callbacks']['funcs'].values()
+        self.assertTrue(any(call.get('param2') == 'そのマスには置けません。' for call in callbacks))
+        self.assertEqual(client.session['rvPlay'], saved)
 
     def test_csrf_rejects_untrusted_origin_and_accepts_trusted_origin(self):
         client = Client(enforce_csrf_checks=True)
