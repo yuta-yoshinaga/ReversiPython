@@ -13,7 +13,6 @@
 ################################################################################
 
 import copy
-from . import ReversiAnz
 from . import ReversiPoint
 from . import ReversiHistory
 from . import ReversiConst
@@ -49,14 +48,6 @@ class Reversi:
 		    [0 for i in range(self.__mMasuCntMax)] for j in range(self.__mMasuCntMax)]
 		self.__mMasuStsCntB = [
 		    [0 for i in range(self.__mMasuCntMax)] for j in range(self.__mMasuCntMax)]
-		self.__mMasuStsPassB = [
-		    [0 for i in range(self.__mMasuCntMax)] for j in range(self.__mMasuCntMax)]
-		self.__mMasuStsAnzB = [
-		    [0 for i in range(self.__mMasuCntMax)] for j in range(self.__mMasuCntMax)]
-
-		for i in range(self.__mMasuCntMax):
-			for j in range(self.__mMasuCntMax):
-				self.__mMasuStsAnzB[i][j] = ReversiAnz.ReversiAnz()
 
 		self.__mMasuPointB = [0 for i in range(
 		    self.__mMasuCntMax * self.__mMasuCntMax)]
@@ -68,13 +59,6 @@ class Reversi:
 		    [0 for i in range(self.__mMasuCntMax)] for j in range(self.__mMasuCntMax)]
 		self.__mMasuStsCntW = [
 		    [0 for i in range(self.__mMasuCntMax)] for j in range(self.__mMasuCntMax)]
-		self.__mMasuStsPassW = [
-		    [0 for i in range(self.__mMasuCntMax)] for j in range(self.__mMasuCntMax)]
-		self.__mMasuStsAnzW = [
-		    [0 for i in range(self.__mMasuCntMax)] for j in range(self.__mMasuCntMax)]
-		for i in range(self.__mMasuCntMax):
-			for j in range(self.__mMasuCntMax):
-				self.mMasuStsAnzW[i][j] = ReversiAnz.ReversiAnz()
 
 		self.__mMasuPointW = [0 for i in range(
 		    self.__mMasuCntMax * self.__mMasuCntMax)]
@@ -195,55 +179,9 @@ class Reversi:
 	def setmMasuStsCntB(self, mMasuStsCntB):
 		self.__mMasuStsCntB = mMasuStsCntB
 
-	############################################################################
-	#	@brief			ゲッター
-	#	@fn				getmMasuStsPassB(self)
-	#	@param[in]		self
-	#	@return			mMasuStsPassB[][]
-	#	@author			Yuta Yoshinaga
-	#	@date			2018.11.11
-	#
-	############################################################################
-	def getmMasuStsPassB(self):
-		return self.__mMasuStsPassB
 
-	############################################################################
-	#	@brief			セッター
-	#	@fn				setmMasuStsPassB(self, mMasuStsPassB)
-	#	@param[in]		self
-	#	@param[in]		mMasuStsPassB
-	#	@return			ありません
-	#	@author			Yuta Yoshinaga
-	#	@date			2018.11.11
-	#
-	############################################################################
-	def setmMasuStsPassB(self, mMasuStsPassB):
-		self.__mMasuStsPassB = mMasuStsPassB
 
-	############################################################################
-	#	@brief			ゲッター
-	#	@fn				getmMasuStsAnzB(self)
-	#	@param[in]		self
-	#	@return			mMasuStsAnzB[][]
-	#	@author			Yuta Yoshinaga
-	#	@date			2018.11.11
-	#
-	############################################################################
-	def getmMasuStsAnzB(self):
-		return self.__mMasuStsAnzB
 
-	############################################################################
-	#	@brief			セッター
-	#	@fn				setmMasuStsAnzB(self, mMasuStsAnzB)
-	#	@param[in]		self
-	#	@param[in]		mMasuStsAnzB
-	#	@return			ありません
-	#	@author			Yuta Yoshinaga
-	#	@date			2018.11.11
-	#
-	############################################################################
-	def setmMasuStsAnzB(self, mMasuStsAnzB):
-		self.__mMasuStsAnzB = mMasuStsAnzB
 
 	############################################################################
 	#	@brief			ゲッター
@@ -370,55 +308,9 @@ class Reversi:
 	def setmMasuStsCntW(self, mMasuStsCntW):
 		self.__mMasuStsCntW = mMasuStsCntW
 
-	############################################################################
-	#	@brief			ゲッター
-	#	@fn				getmMasuStsPassW(self)
-	#	@param[in]		self
-	#	@return			mMasuStsPassW[][]
-	#	@author			Yuta Yoshinaga
-	#	@date			2018.11.11
-	#
-	############################################################################
-	def getmMasuStsPassW(self):
-		return self.__mMasuStsPassW
 
-	############################################################################
-	#	@brief			セッター
-	#	@fn				setmMasuStsPassW(self, mMasuStsPassW)
-	#	@param[in]		self
-	#	@param[in]		mMasuStsPassW
-	#	@return			ありません
-	#	@author			Yuta Yoshinaga
-	#	@date			2018.11.11
-	#
-	############################################################################
-	def setmMasuStsPassW(self, mMasuStsPassW):
-		self.__mMasuStsPassW = mMasuStsPassW
 
-	############################################################################
-	#	@brief			ゲッター
-	#	@fn				getmMasuStsAnzW(self)
-	#	@param[in]		self
-	#	@return			mMasuStsAnzW[][]
-	#	@author			Yuta Yoshinaga
-	#	@date			2018.11.11
-	#
-	############################################################################
-	def getmMasuStsAnzW(self):
-		return self.__mMasuStsAnzW
 
-	############################################################################
-	#	@brief			セッター
-	#	@fn				setmMasuStsAnzW(self, mMasuStsAnzW)
-	#	@param[in]		self
-	#	@param[in]		mMasuStsAnzW
-	#	@return			ありません
-	#	@author			Yuta Yoshinaga
-	#	@date			2018.11.11
-	#
-	############################################################################
-	def setmMasuStsAnzW(self, mMasuStsAnzW):
-		self.__mMasuStsAnzW = mMasuStsAnzW
 
 	############################################################################
 	#	@brief			ゲッター
@@ -608,10 +500,6 @@ class Reversi:
 		for i in range(self.__mMasuCnt):
 			for j in range(self.__mMasuCnt):
 				self.__mMasuSts[i][j] = ReversiConst.ReversiConst.REVERSI_STS_NONE
-				self.__mMasuStsPassB[i][j] = 0
-				self.__mMasuStsAnzB[i][j].reset()
-				self.__mMasuStsPassW[i][j] = 0
-				self.__mMasuStsAnzW[i][j].reset()
 
 		self.__mMasuSts[(self.__mMasuCnt >> 1) - 1][(self.__mMasuCnt >> 1) - 1] = ReversiConst.ReversiConst.REVERSI_STS_BLACK
 		self.__mMasuSts[(self.__mMasuCnt >> 1) - 1][(self.__mMasuCnt >> 1)] = ReversiConst.ReversiConst.REVERSI_STS_WHITE
@@ -1016,333 +904,8 @@ class Reversi:
 			ret = 0
 		return ret
 
-	############################################################################
-	#	@brief			解析を行う(黒)
-	#	@fn				AnalysisReversiBlack(self)
-	#	@param[in]		self
-	#	@return			ありません
-	#	@author			Yuta Yoshinaga
-	#	@date			2018.11.11
-	#
-	############################################################################
-	def AnalysisReversiBlack(self) :
-		tmpX = 0
-		tmpY = 0
-		sum = 0
-		sumOwn = 0
-		tmpGoodPoint = 0
-		tmpBadPoint = 0
-		tmpD1 = 0.0
-		tmpD2 = 0.0
 
-		cnt = 0
-		while (cnt < self.__mMasuPointCntB ):
-			# *** 現在ステータスを一旦コピー ***
-			tmpMasu = [[0 for i in range(self.__mMasuCntMax)] for j in range(self.__mMasuCntMax)]
-			tmpMasuEnaB = [[0 for i in range(self.__mMasuCntMax)] for j in range(self.__mMasuCntMax)]
-			tmpMasuEnaW = [[0 for i in range(self.__mMasuCntMax)] for j in range(self.__mMasuCntMax)]
-			for i in range(self.__mMasuCntMax) :
-				tmpMasu[i] = copy.deepcopy(self.__mMasuSts[i])
-				tmpMasuEnaB[i] = copy.deepcopy(self.__mMasuStsEnaB[i])
-				tmpMasuEnaW[i] = copy.deepcopy(self.__mMasuStsEnaW[i])
 
-			tmpY = self.__mMasuPointB[cnt].getY()
-			tmpX = self.__mMasuPointB[cnt].getX()
-			self.__mMasuSts[tmpY][tmpX] = ReversiConst.ReversiConst.REVERSI_STS_BLACK	# 仮に置く
-			self.revMasuSts(ReversiConst.ReversiConst.REVERSI_STS_BLACK,tmpY,tmpX)		# 仮にひっくり返す
-			self.makeMasuSts(ReversiConst.ReversiConst.REVERSI_STS_BLACK)
-			self.makeMasuSts(ReversiConst.ReversiConst.REVERSI_STS_WHITE)
-			# *** このマスに置いた場合の解析を行う ***
-			if (self.getColorEna(ReversiConst.ReversiConst.REVERSI_STS_WHITE) != 0) :	# 相手がパス
-				self.__mMasuStsPassB[tmpY][tmpX] = 1
-
-			if (self.getEdgeSideZero(tmpY,tmpX) == 0) :									# 置いた場所が角
-				self.__mMasuStsAnzB[tmpY][tmpX].setOwnEdgeCnt(self.__mMasuStsAnzB[tmpY][tmpX].getOwnEdgeCnt() + 1)
-				self.__mMasuStsAnzB[tmpY][tmpX].setGoodPoint(self.__mMasuStsAnzB[tmpY][tmpX].getGoodPoint() + 10000 * self.__mMasuStsCntB[tmpY][tmpX])
-			elif(self.getEdgeSideOne(tmpY,tmpX) == 0) :								# 置いた場所が角の一つ手前
-				self.__mMasuStsAnzB[tmpY][tmpX].setOwnEdgeSideOneCnt(self.__mMasuStsAnzB[tmpY][tmpX].getOwnEdgeSideOneCnt() + 1)
-				if(self.checkEdge(ReversiConst.ReversiConst.REVERSI_STS_BLACK,tmpY,tmpX) != 0) :		# 角を取られない
-					self.__mMasuStsAnzB[tmpY][tmpX].setGoodPoint(self.__mMasuStsAnzB[tmpY][tmpX].getGoodPoint() + 10 * self.__mMasuStsCntB[tmpY][tmpX])
-				else:																	# 角を取られる
-					self.__mMasuStsAnzB[tmpY][tmpX].setBadPoint(self.__mMasuStsAnzB[tmpY][tmpX].getBadPoint() + 100000)
-			elif(self.getEdgeSideTwo(tmpY,tmpX) == 0):								# 置いた場所が角の二つ手前
-				self.__mMasuStsAnzB[tmpY][tmpX].setOwnEdgeSideTwoCnt(self.__mMasuStsAnzB[tmpY][tmpX].getOwnEdgeSideTwoCnt() + 1)
-				self.__mMasuStsAnzB[tmpY][tmpX].setGoodPoint(self.__mMasuStsAnzB[tmpY][tmpX].getGoodPoint() + 1000 * self.__mMasuStsCntB[tmpY][tmpX])
-			elif(self.getEdgeSideThree(tmpY,tmpX) == 0):								# 置いた場所が角の三つ手前
-				self.__mMasuStsAnzB[tmpY][tmpX].setOwnEdgeSideThreeCnt(self.__mMasuStsAnzB[tmpY][tmpX].getOwnEdgeSideThreeCnt() + 1)
-				self.__mMasuStsAnzB[tmpY][tmpX].setGoodPoint(self.__mMasuStsAnzB[tmpY][tmpX].getGoodPoint() + 100 * self.__mMasuStsCntB[tmpY][tmpX])
-			else:																		# 置いた場所がその他
-				self.__mMasuStsAnzB[tmpY][tmpX].setOwnEdgeSideOtherCnt(self.__mMasuStsAnzB[tmpY][tmpX].getOwnEdgeSideOtherCnt() + 1)
-				self.__mMasuStsAnzB[tmpY][tmpX].setGoodPoint(self.__mMasuStsAnzB[tmpY][tmpX].getGoodPoint() + 10 * self.__mMasuStsCntB[tmpY][tmpX])
-
-			sum = 0
-			sumOwn = 0
-			for i in range(self.__mMasuCnt):
-				for j in range(self.__mMasuCnt):
-					tmpBadPoint = 0
-					tmpGoodPoint = 0
-					if (self.getMasuStsEna(ReversiConst.ReversiConst.REVERSI_STS_WHITE,i,j) != 0) :
-						sum += self.__mMasuStsCntW[i][j]								# 相手の獲得予定枚数
-						# *** 相手の獲得予定の最大数保持 ***
-						if (self.__mMasuStsAnzB[tmpY][tmpX].getMax() < self.__mMasuStsCntW[i][j]):
-							self.__mMasuStsAnzB[tmpY][tmpX].setMax(self.__mMasuStsCntW[i][j])
-						# *** 相手の獲得予定の最小数保持 ***
-						if (self.__mMasuStsCntW[i][j] < self.__mMasuStsAnzB[tmpY][tmpX].getMin()):
-							self.__mMasuStsAnzB[tmpY][tmpX].setMin(self.__mMasuStsCntW[i][j])
-						self.__mMasuStsAnzB[tmpY][tmpX].setPointCnt(self.__mMasuStsAnzB[tmpY][tmpX].getPointCnt() + 1) # 相手の置ける場所の数
-						if (self.getEdgeSideZero(i,j) == 0):							# 置く場所が角
-							self.__mMasuStsAnzB[tmpY][tmpX].setEdgeCnt(self.__mMasuStsAnzB[tmpY][tmpX].getEdgeCnt() + 1)
-							tmpBadPoint = 100000 * self.__mMasuStsCntW[i][j]
-						elif (self.getEdgeSideOne(i,j) == 0):						# 置く場所が角の一つ手前
-							self.__mMasuStsAnzB[tmpY][tmpX].setEdgeSideOneCnt(self.__mMasuStsAnzB[tmpY][tmpX].getEdgeSideOneCnt() + 1)
-							tmpBadPoint = 0
-						elif (self.getEdgeSideTwo(i,j) == 0):						# 置く場所が角の二つ手前
-							self.__mMasuStsAnzB[tmpY][tmpX].setEdgeSideTwoCnt(self.__mMasuStsAnzB[tmpY][tmpX].getEdgeSideTwoCnt() + 1)
-							tmpBadPoint = 1 * self.__mMasuStsCntW[i][j]
-						elif (self.getEdgeSideThree(i,j) == 0):						# 置く場所が角の三つ手前
-							self.__mMasuStsAnzB[tmpY][tmpX].setEdgeSideThreeCnt(self.__mMasuStsAnzB[tmpY][tmpX].getEdgeSideThreeCnt() + 1)
-							tmpBadPoint = 1 * self.__mMasuStsCntW[i][j]
-						else:															# 置く場所がその他
-							self.__mMasuStsAnzB[tmpY][tmpX].setEdgeSideOtherCnt(self.__mMasuStsAnzB[tmpY][tmpX].getEdgeSideOtherCnt() + 1)
-							tmpBadPoint = 1 * self.__mMasuStsCntW[i][j]
-						
-						if(tmpMasuEnaW[i][j] != 0):
-							tmpBadPoint = 0												# ステータス変化していないなら
-
-					if(self.getMasuStsEna(ReversiConst.ReversiConst.REVERSI_STS_BLACK,i,j) != 0) :
-						sumOwn += self.__mMasuStsCntB[i][j]								# 自分の獲得予定枚数
-						# *** 自分の獲得予定の最大数保持 ***
-						if (self.__mMasuStsAnzB[tmpY][tmpX].getOwnMax() < self.__mMasuStsCntB[i][j]):
-							self.__mMasuStsAnzB[tmpY][tmpX].setOwnMax(self.__mMasuStsCntB[i][j])
-						# *** 自分の獲得予定の最小数保持 ***
-						if (self.__mMasuStsCntB[i][j] < self.__mMasuStsAnzB[tmpY][tmpX].getOwnMin()) :
-							self.__mMasuStsAnzB[tmpY][tmpX].setOwnMin(self.__mMasuStsCntB[i][j])
-						self.__mMasuStsAnzB[tmpY][tmpX].setOwnPointCnt(self.__mMasuStsAnzB[tmpY][tmpX].getOwnPointCnt() + 1)	# 自分の置ける場所の数
-						if (self.getEdgeSideZero(i,j) == 0):							# 置く場所が角
-							self.__mMasuStsAnzB[tmpY][tmpX].setOwnEdgeCnt(self.__mMasuStsAnzB[tmpY][tmpX].getOwnEdgeCnt() + 1)
-							tmpGoodPoint = 100 * self.__mMasuStsCntB[i][j]
-						elif (self.getEdgeSideOne(i,j) == 0):						# 置く場所が角の一つ手前
-							self.__mMasuStsAnzB[tmpY][tmpX].setOwnEdgeSideOneCnt(self.__mMasuStsAnzB[tmpY][tmpX].getOwnEdgeSideOneCnt() + 1)
-							tmpGoodPoint = 0
-						elif (self.getEdgeSideTwo(i,j) == 0):						# 置く場所が角の二つ手前
-							self.__mMasuStsAnzB[tmpY][tmpX].setOwnEdgeSideTwoCnt(self.__mMasuStsAnzB[tmpY][tmpX].getOwnEdgeSideTwoCnt() + 1)
-							tmpGoodPoint = 3 * self.__mMasuStsCntB[i][j]
-						elif (self.getEdgeSideThree(i,j) == 0):						# 置く場所が角の三つ手前
-							self.__mMasuStsAnzB[tmpY][tmpX].setOwnEdgeSideThreeCnt(self.__mMasuStsAnzB[tmpY][tmpX].getOwnEdgeSideThreeCnt() + 1)
-							tmpGoodPoint = 2 * self.__mMasuStsCntB[i][j]
-						else:															# 置く場所がその他
-							self.__mMasuStsAnzB[tmpY][tmpX].setOwnEdgeSideOtherCnt(self.__mMasuStsAnzB[tmpY][tmpX].getOwnEdgeSideOtherCnt() + 1)
-							tmpGoodPoint = 1 * self.__mMasuStsCntB[i][j]
-						
-						if(tmpMasuEnaB[i][j] != 0) :
-							tmpGoodPoint = 0											# ステータス変化していないなら
-
-					if (tmpBadPoint != 0):
-						self.__mMasuStsAnzB[tmpY][tmpX].setBadPoint(self.__mMasuStsAnzB[tmpY][tmpX].getBadPoint()	+ tmpBadPoint)
-					if (tmpGoodPoint != 0):
-						self.__mMasuStsAnzB[tmpY][tmpX].setGoodPoint(self.__mMasuStsAnzB[tmpY][tmpX].getGoodPoint() + tmpGoodPoint)
-
-			# *** 相手に取られる平均コマ数 ***
-			if (self.getPointCnt(ReversiConst.ReversiConst.REVERSI_STS_WHITE) != 0) :
-				tmpD1 = sum
-				tmpD2 = self.getPointCnt(ReversiConst.ReversiConst.REVERSI_STS_WHITE)
-				self.__mMasuStsAnzB[tmpY][tmpX].setAvg(tmpD1 / tmpD2)
-
-			# *** 自分が取れる平均コマ数 ***
-			if (self.getPointCnt(ReversiConst.ReversiConst.REVERSI_STS_BLACK) != 0) :
-				tmpD1 = sumOwn
-				tmpD2 = self.getPointCnt(ReversiConst.ReversiConst.REVERSI_STS_BLACK)
-				self.__mMasuStsAnzB[tmpY][tmpX].setOwnAvg(tmpD1 / tmpD2)
-
-			# *** 元に戻す ***
-			for i in range(self.__mMasuCntMax) :
-				self.__mMasuSts[i] = copy.deepcopy(tmpMasu[i])
-
-			self.makeMasuSts(ReversiConst.ReversiConst.REVERSI_STS_BLACK)
-			self.makeMasuSts(ReversiConst.ReversiConst.REVERSI_STS_WHITE)
-
-			cnt += 1
-
-	############################################################################
-	#	@brief			解析を行う(白)
-	#	@fn				AnalysisReversiWhite(self)
-	#	@param[in]		self
-	#	@return			ありません
-	#	@author			Yuta Yoshinaga
-	#	@date			2018.11.11
-	#
-	############################################################################
-	def AnalysisReversiWhite(self):
-		tmpX = 0
-		tmpY = 0
-		sum = 0
-		sumOwn = 0
-		tmpGoodPoint = 0
-		tmpBadPoint = 0
-		tmpD1 = 0.0
-		tmpD2 = 0.0
-
-		cnt = 0
-		while (cnt < self.__mMasuPointCntW):
-			# *** 現在ステータスを一旦コピー ***
-			tmpMasu = [[0 for i in range(self.__mMasuCntMax)] for j in range(self.__mMasuCntMax)]
-			tmpMasuEnaB = [[0 for i in range(self.__mMasuCntMax)] for j in range(self.__mMasuCntMax)]
-			tmpMasuEnaW = [[0 for i in range(self.__mMasuCntMax)] for j in range(self.__mMasuCntMax)]
-			for i in range(self.__mMasuCntMax) :
-				tmpMasu[i] = copy.deepcopy(self.__mMasuSts[i])
-				tmpMasuEnaB[i] = copy.deepcopy(self.__mMasuStsEnaB[i])
-				tmpMasuEnaW[i] = copy.deepcopy(self.__mMasuStsEnaW[i])
-
-			tmpY = self.__mMasuPointW[cnt].getY()
-			tmpX = self.__mMasuPointW[cnt].getX()
-			self.__mMasuSts[tmpY][tmpX] = ReversiConst.ReversiConst.REVERSI_STS_WHITE				# 仮に置く
-			self.revMasuSts(ReversiConst.ReversiConst.REVERSI_STS_WHITE,tmpY,tmpX)					# 仮にひっくり返す
-			self.makeMasuSts(ReversiConst.ReversiConst.REVERSI_STS_BLACK)
-			self.makeMasuSts(ReversiConst.ReversiConst.REVERSI_STS_WHITE)
-			# *** このマスに置いた場合の解析を行う ***
-			if (self.getColorEna(ReversiConst.ReversiConst.REVERSI_STS_BLACK) != 0) :				# 相手がパス
-				self.__mMasuStsPassW[tmpY][tmpX] = 1
-
-			if(self.getEdgeSideZero(tmpY,tmpX) == 0):												# 置いた場所が角
-				self.__mMasuStsAnzW[tmpY][tmpX].setOwnEdgeCnt(self.__mMasuStsAnzW[tmpY][tmpX].getOwnEdgeCnt() + 1)
-				self.__mMasuStsAnzW[tmpY][tmpX].setGoodPoint(self.__mMasuStsAnzW[tmpY][tmpX].getGoodPoint() + 10000 * self.__mMasuStsCntW[tmpY][tmpX])
-			elif(self.getEdgeSideOne(tmpY,tmpX) == 0):											# 置いた場所が角の一つ手前
-				self.__mMasuStsAnzW[tmpY][tmpX].setOwnEdgeSideOneCnt(self.__mMasuStsAnzW[tmpY][tmpX].getOwnEdgeSideOneCnt() + 1)
-				if(self.checkEdge(ReversiConst.ReversiConst.REVERSI_STS_WHITE,tmpY,tmpX) != 0):		# 角を取られない
-					self.__mMasuStsAnzW[tmpY][tmpX].setGoodPoint(self.__mMasuStsAnzW[tmpY][tmpX].getGoodPoint() + 10 * self.__mMasuStsCntW[tmpY][tmpX])
-				else:																				# 角を取られる
-					self.__mMasuStsAnzW[tmpY][tmpX].setBadPoint(self.__mMasuStsAnzW[tmpY][tmpX].getBadPoint() + 100000)
-			elif(self.getEdgeSideTwo(tmpY,tmpX) == 0):											# 置いた場所が角の二つ手前
-				self.__mMasuStsAnzW[tmpY][tmpX].setOwnEdgeSideTwoCnt(self.__mMasuStsAnzW[tmpY][tmpX].getOwnEdgeSideTwoCnt() + 1)
-				self.__mMasuStsAnzW[tmpY][tmpX].setGoodPoint(self.__mMasuStsAnzW[tmpY][tmpX].getGoodPoint() + 1000 * self.__mMasuStsCntW[tmpY][tmpX])
-			elif(self.getEdgeSideThree(tmpY,tmpX) == 0):											# 置いた場所が角の三つ手前
-				self.__mMasuStsAnzW[tmpY][tmpX].setOwnEdgeSideThreeCnt(self.__mMasuStsAnzW[tmpY][tmpX].getOwnEdgeSideThreeCnt() + 1)
-				self.__mMasuStsAnzW[tmpY][tmpX].setGoodPoint(self.__mMasuStsAnzW[tmpY][tmpX].getGoodPoint() + 100 * self.__mMasuStsCntW[tmpY][tmpX])
-			else:																					# 置いた場所がその他
-				self.__mMasuStsAnzW[tmpY][tmpX].setOwnEdgeSideOtherCnt(self.__mMasuStsAnzW[tmpY][tmpX].getOwnEdgeSideOtherCnt() + 1)
-				self.__mMasuStsAnzW[tmpY][tmpX].setGoodPoint(self.__mMasuStsAnzW[tmpY][tmpX].getGoodPoint() + 10 * self.__mMasuStsCntW[tmpY][tmpX])
-
-			sum = 0
-			sumOwn = 0
-			for i in range(self.__mMasuCnt):
-				for j in range(self.__mMasuCnt):
-					tmpBadPoint = 0
-					tmpGoodPoint = 0
-					if (self.getMasuStsEna(ReversiConst.ReversiConst.REVERSI_STS_BLACK,i,j) != 0):
-						sum += self.__mMasuStsCntB[i][j]											# 相手の獲得予定枚数
-						# *** 相手の獲得予定の最大数保持 ***
-						if (self.__mMasuStsAnzW[tmpY][tmpX].getMax() < self.__mMasuStsCntB[i][j]):
-							self.__mMasuStsAnzW[tmpY][tmpX].setMax(self.__mMasuStsCntB[i][j])
-						# *** 相手の獲得予定の最小数保持 ***
-						if (self.__mMasuStsCntB[i][j] < self.__mMasuStsAnzW[tmpY][tmpX].getMin()):
-							self.__mMasuStsAnzW[tmpY][tmpX].setMin(self.__mMasuStsCntB[i][j])
-						self.__mMasuStsAnzW[tmpY][tmpX].setPointCnt(self.__mMasuStsAnzW[tmpY][tmpX].getPointCnt() + 1)	# 相手の置ける場所の数
-						if (self.getEdgeSideZero(i,j) == 0):										# 置く場所が角
-							self.__mMasuStsAnzW[tmpY][tmpX].setEdgeCnt(self.__mMasuStsAnzW[tmpY][tmpX].getEdgeCnt() + 1)
-							tmpBadPoint = 100000 * self.__mMasuStsCntB[i][j]
-						elif (self.getEdgeSideOne(i,j) == 0):									# 置く場所が角の一つ手前
-							self.__mMasuStsAnzW[tmpY][tmpX].setEdgeSideOneCnt(self.__mMasuStsAnzW[tmpY][tmpX].getEdgeSideOneCnt() + 1)
-							tmpBadPoint = 0
-						elif (self.getEdgeSideTwo(i,j) == 0):									# 置く場所が角の二つ手前
-							self.__mMasuStsAnzW[tmpY][tmpX].setEdgeSideTwoCnt(self.__mMasuStsAnzW[tmpY][tmpX].getEdgeSideTwoCnt() + 1)
-							tmpBadPoint = 1 * self.__mMasuStsCntB[i][j]
-						elif (self.getEdgeSideThree(i,j) == 0):									# 置く場所が角の三つ手前
-							self.__mMasuStsAnzW[tmpY][tmpX].setEdgeSideThreeCnt(self.__mMasuStsAnzW[tmpY][tmpX].getEdgeSideThreeCnt() + 1)
-							tmpBadPoint = 1 * self.__mMasuStsCntB[i][j]
-						else:																		# 置く場所がその他
-							self.__mMasuStsAnzW[tmpY][tmpX].setEdgeSideOtherCnt(self.__mMasuStsAnzW[tmpY][tmpX].getEdgeSideOtherCnt() + 1)
-							tmpBadPoint = 1 * self.__mMasuStsCntB[i][j]
-						if (tmpMasuEnaB[i][j] != 0):
-							tmpBadPoint = 0															# ステータス変化していないなら
-
-					if (self.getMasuStsEna(ReversiConst.ReversiConst.REVERSI_STS_WHITE,i,j) != 0):
-						sumOwn += self.__mMasuStsCntW[i][j]											# 自分の獲得予定枚数
-						# *** 自分の獲得予定の最大数保持 ***
-						if (self.__mMasuStsAnzW[tmpY][tmpX].getOwnMax() < self.__mMasuStsCntW[i][j]):
-							self.__mMasuStsAnzW[tmpY][tmpX].setOwnMax(self.__mMasuStsCntW[i][j])
-						# *** 自分の獲得予定の最小数保持 ***
-						if (self.__mMasuStsCntW[i][j] < self.__mMasuStsAnzW[tmpY][tmpX].getOwnMin()):
-							self.__mMasuStsAnzW[tmpY][tmpX].setOwnMin(self.__mMasuStsCntW[i][j])
-						self.__mMasuStsAnzW[tmpY][tmpX].setOwnPointCnt(self.__mMasuStsAnzW[tmpY][tmpX].getOwnPointCnt() + 1)	# 自分の置ける場所の数
-						if (self.getEdgeSideZero(i,j) == 0):										# 置く場所が角
-							self.__mMasuStsAnzW[tmpY][tmpX].setOwnEdgeCnt(self.__mMasuStsAnzW[tmpY][tmpX].getOwnEdgeCnt() + 1)
-							tmpGoodPoint = 100 * self.__mMasuStsCntW[i][j]
-						elif (self.getEdgeSideOne(i,j) == 0):									# 置く場所が角の一つ手前
-							self.__mMasuStsAnzW[tmpY][tmpX].setOwnEdgeSideOneCnt(self.__mMasuStsAnzW[tmpY][tmpX].getOwnEdgeSideOneCnt() + 1)
-							tmpGoodPoint = 0
-						elif (self.getEdgeSideTwo(i,j) == 0):									# 置く場所が角の二つ手前
-							self.__mMasuStsAnzW[tmpY][tmpX].setOwnEdgeSideTwoCnt(self.__mMasuStsAnzW[tmpY][tmpX].getOwnEdgeSideTwoCnt() + 1)
-							tmpGoodPoint = 3 * self.__mMasuStsCntW[i][j]
-						elif (self.getEdgeSideThree(i,j) == 0):									# 置く場所が角の三つ手前
-							self.__mMasuStsAnzW[tmpY][tmpX].setOwnEdgeSideThreeCnt(self.__mMasuStsAnzW[tmpY][tmpX].getOwnEdgeSideThreeCnt() + 1)
-							tmpGoodPoint = 2 * self.__mMasuStsCntW[i][j]
-						else:																		# 置く場所がその他
-							self.__mMasuStsAnzW[tmpY][tmpX].setOwnEdgeSideOtherCnt(self.__mMasuStsAnzW[tmpY][tmpX].getOwnEdgeSideOtherCnt() + 1)
-							tmpGoodPoint = 1 * self.__mMasuStsCntW[i][j]
-						if(tmpMasuEnaW[i][j] != 0):
-							tmpGoodPoint = 0														# ステータス変化していないなら
-
-					if (tmpBadPoint != 0):
-						self.__mMasuStsAnzW[tmpY][tmpX].setBadPoint(self.__mMasuStsAnzW[tmpY][tmpX].getBadPoint() + tmpBadPoint)
-					if (tmpGoodPoint != 0):
-						self.__mMasuStsAnzW[tmpY][tmpX].setGoodPoint(self.__mMasuStsAnzW[tmpY][tmpX].getGoodPoint() + tmpGoodPoint)
-
-			# *** 相手に取られる平均コマ数 ***
-			if (self.getPointCnt(ReversiConst.ReversiConst.REVERSI_STS_BLACK) != 0) :
-				tmpD1 = sum
-				tmpD2 = self.getPointCnt(ReversiConst.ReversiConst.REVERSI_STS_BLACK)
-				self.__mMasuStsAnzW[tmpY][tmpX].setAvg(tmpD1 / tmpD2)
-
-			# *** 自分が取れる平均コマ数 ***
-			if (self.getPointCnt(ReversiConst.ReversiConst.REVERSI_STS_WHITE) != 0) :
-				tmpD1 = sumOwn
-				tmpD2 = self.getPointCnt(ReversiConst.ReversiConst.REVERSI_STS_WHITE)
-				self.__mMasuStsAnzW[tmpY][tmpX].setOwnAvg(tmpD1 / tmpD2)
-
-			# *** 元に戻す ***
-			for i in range(self.__mMasuCntMax) :
-				self.__mMasuSts[i] = copy.deepcopy(tmpMasu[i])
-
-			self.makeMasuSts(ReversiConst.ReversiConst.REVERSI_STS_BLACK)
-			self.makeMasuSts(ReversiConst.ReversiConst.REVERSI_STS_WHITE)
-
-			cnt += 1
-
-	############################################################################
-	#	@brief			解析を行う
-	#	@fn				AnalysisReversi(self, bPassEna, wPassEna)
-	#	@param[in]		self
-	#	@param[in]		bPassEna		1=黒パス有効
-	#	@param[in]		wPassEna		1=白パス有効
-	#	@return			ありません
-	#	@author			Yuta Yoshinaga
-	#	@date			2018.11.11
-	#
-	############################################################################
-	def AnalysisReversi(self, bPassEna, wPassEna):
-		# *** 相手をパスさせることができるマス検索 ***
-		for i in range(self.__mMasuCnt):
-			for j in range(self.__mMasuCnt):
-				self.__mMasuStsPassB[i][j] = 0
-				self.__mMasuStsAnzB[i][j].reset()
-				self.__mMasuStsPassW[i][j] = 0
-				self.__mMasuStsAnzW[i][j].reset()
-
-		self.AnalysisReversiBlack()										# 黒解析
-		self.AnalysisReversiWhite()										# 白解析
-
-		self.makeMasuSts(ReversiConst.ReversiConst.REVERSI_STS_BLACK)
-		self.makeMasuSts(ReversiConst.ReversiConst.REVERSI_STS_WHITE)
-
-		# *** パスマスを取得 ***
-		for i in range(self.__mMasuCnt):
-			for j in range(self.__mMasuCnt):
-				if (self.__mMasuStsPassB[i][j] != 0) :
-					if (bPassEna != 0):
-						self.__mMasuStsEnaB[i][j] = 3
-				if (self.__mMasuStsPassW[i][j] != 0) :
-					if (wPassEna != 0):
-						self.__mMasuStsEnaW[i][j] = 3
 
 	############################################################################
 	#	@brief			マスステータスを取得
@@ -1585,29 +1148,6 @@ class Reversi:
 			ret = self.__mMasuBetCntW
 		return ret
 
-	############################################################################
-	#	@brief			パス判定
-	#	@fn				getPassEna(self, color, y, x)
-	#	@param[in]		self
-	#	@param[in]		color		コマ色
-	#	@param[in]		y			マスのY座標
-	#	@param[in]		x			マスのX座標
-	#	@return			パス判定
-	#					- 0 : NOT PASS
-	#					- 1 : PASS
-	#
-	#	@author			Yuta Yoshinaga
-	#	@date			2018.11.11
-	#
-	############################################################################
-	def getPassEna(self, color, y, x):
-		ret = 0
-		if (self.checkPara(y,0,self.__mMasuCnt) == 0 and self.checkPara(x,0,self.__mMasuCnt) == 0):
-			if (color == ReversiConst.ReversiConst.REVERSI_STS_BLACK):
-				ret = self.__mMasuStsPassB[y][x]
-			else:
-				ret = self.__mMasuStsPassW[y][x]
-		return ret
 
 	############################################################################
 	#	@brief			履歴取得
@@ -1638,26 +1178,6 @@ class Reversi:
 		ret = self.__mMasuHistCur
 		return ret
 
-	############################################################################
-	#	@brief			ポイント座標解析取得
-	#	@fn				getPointAnz(self, color, y, x)
-	#	@param[in]		self
-	#	@param[in]		color		コマ色
-	#	@param[in]		y			マスのY座標
-	#	@param[in]		x			マスのX座標
-	#	@return			ポイント座標解析 null : 失敗
-	#	@author			Yuta Yoshinaga
-	#	@date			2018.11.11
-	#
-	############################################################################
-	def getPointAnz(self, color, y, x):
-		ret = None
-		if (self.checkPara(y,0,self.__mMasuCnt) == 0 and self.checkPara(x,0,self.__mMasuCnt) == 0):
-			if (color == ReversiConst.ReversiConst.REVERSI_STS_BLACK):
-				ret = self.__mMasuStsAnzB[y][x]
-			else:
-				ret = self.__mMasuStsAnzW[y][x]
-		return ret
 
 	############################################################################
 	#	@brief			角の隣に置いても角を取られないマス検索
@@ -1973,15 +1493,11 @@ class Reversi:
 	mMasuStsOld = property(getmMasuStsOld,setmMasuStsOld)			# !< 以前のマスの状態
 	mMasuStsEnaB = property(getmMasuStsEnaB,setmMasuStsEnaB)		# !< 黒の置ける場所
 	mMasuStsCntB = property(getmMasuStsCntB,setmMasuStsCntB)		# !< 黒の獲得コマ数
-	mMasuStsPassB = property(getmMasuStsPassB,setmMasuStsPassB)		# !< 黒が相手をパスさせる場所
-	mMasuStsAnzB = property(getmMasuStsAnzB,setmMasuStsAnzB)		# !< 黒がその場所に置いた場合の解析結果
 	mMasuPointB = property(getmMasuPointB,setmMasuPointB)			# !< 黒の置ける場所座標一覧
 	mMasuPointCntB = property(getmMasuPointCntB,setmMasuPointCntB)	# !< 黒の置ける場所座標一覧数
 	mMasuBetCntB = property(getmMasuBetCntB,setmMasuBetCntB)		# !< 黒コマ数
 	mMasuStsEnaW = property(getmMasuStsEnaW,setmMasuStsEnaW)		# !< 白の置ける場所
 	mMasuStsCntW = property(getmMasuStsCntW,setmMasuStsCntW)		# !< 白の獲得コマ数
-	mMasuStsPassW = property(getmMasuStsPassW,setmMasuStsPassW)		# !< 白が相手をパスさせる場所
-	mMasuStsAnzW = property(getmMasuStsAnzW,setmMasuStsAnzW)		# !< 白がその場所に置いた場合の解析結果
 	mMasuPointW = property(getmMasuPointW,setmMasuPointW)			# !< 白の置ける場所座標一覧
 	mMasuPointCntW = property(getmMasuPointCntW,setmMasuPointCntW)	# !< 白の置ける場所座標一覧数
 	mMasuBetCntW = property(getmMasuBetCntW,setmMasuBetCntW)		# !< 白コマ数

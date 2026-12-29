@@ -39,7 +39,7 @@ Outside development, settings require `SECRET_KEY` in the environment. Run Djang
 - `frontController` loads `ReversiPlay` from the session or creates one when no readable game exists, then attaches `reversi/FrontController.py:FrontController` and dispatches `setSetting`, `resume`, `reset`, `reversiPlay`, `redraw` or `undo`. Without a readable game, `reversiPlay`, `reset`, `redraw` and `undo` return 409 without saving a game; `resume` starts a new game when no matching unfinished game exists.
 - `reversi/model/ReversiPlay.py` runs game actions. Its delegate calls collect drawing and UI callbacks in `FrontController`.
 - `views.py` returns those callbacks as JSON; the browser JavaScript executes them.
-- `reversi/model/` contains board, play, setting, history, and analysis logic. CPU moves use randomness.
+- `reversi/model/` contains board, play, setting, and history logic. CPU search uses a fixed work budget, and ties are random.
 
 ## Testing
 

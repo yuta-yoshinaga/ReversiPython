@@ -26,9 +26,8 @@
     <script src="{% static "reversi/js/markup.js" %}"></script>
     <script src="{% static "reversi/js/func.js" %}"></script>
     <script>
-        {# Type3 is not supported by this server. #}
         Reversi.start('#reversi', {
-            assets: '{% static "reversi/" %}', storage: 'python', dialect: 'legacy', features: ['resume', 'redraw', 'undo', 'Moves', 'GameResult'],
+            assets: '{% static "reversi/" %}', storage: 'python', dialect: 'legacy', features: ['resume', 'redraw', 'undo', 'Moves', 'GameResult', 'Type3'],
             headers: { 'X-CSRFToken': '{{ csrf_token }}' }
         });
     </script>

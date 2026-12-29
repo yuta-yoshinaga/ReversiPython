@@ -23,7 +23,7 @@ def parse_setting(text):
     setting = ReversiSetting.ReversiSetting()
     ranges = {
         'mMode': (ReversiConst.ReversiConst.DEF_MODE_ONE, ReversiConst.ReversiConst.DEF_MODE_TWO),
-        'mType': (ReversiConst.ReversiConst.DEF_TYPE_EASY, ReversiConst.ReversiConst.DEF_TYPE_HARD),
+        'mType': (ReversiConst.ReversiConst.DEF_TYPE_EASY, ReversiConst.ReversiConst.DEF_TYPE_FAIR),
         'mPlayer': (ReversiConst.ReversiConst.REVERSI_STS_BLACK, ReversiConst.ReversiConst.REVERSI_STS_WHITE),
         'mAssist': (ReversiConst.ReversiConst.DEF_ASSIST_OFF, ReversiConst.ReversiConst.DEF_ASSIST_ON),
         'mGameSpd': (ReversiConst.ReversiConst.DEF_GAME_SPD_FAST, ReversiConst.ReversiConst.DEF_GAME_SPD_SLOW),
