@@ -219,14 +219,15 @@ class SessionStateTests(TestCase):
         self.assertEqual(moves_event['param2'], '')
 
     def test_cpu_games_match_with_json_round_trips(self):
-        cases = [(6, strength, player) for strength in range(3) for player in (1, 2)]
-        cases.append((8, 0, 1))
+        cases = [(size, strength, player) for size in (6, 7, 8)
+                 for strength in range(4) for player in (1, 2)]
         for size, strength, player in cases:
-            without_round_trip = self.play_cpu_game(size, strength, player, False)
-            with_round_trip = self.play_cpu_game(size, strength, player, True)
-            self.assertEqual(with_round_trip, without_round_trip)
+            for end_anim in (0, 1):
+                without_round_trip = self.play_cpu_game(size, strength, player, False, end_anim)
+                with_round_trip = self.play_cpu_game(size, strength, player, True, end_anim)
+                self.assertEqual(with_round_trip, without_round_trip)
 
-    def play_cpu_game(self, size, strength, player, round_trip):
+    def play_cpu_game(self, size, strength, player, round_trip, end_anim=1):
         random.seed(712367)
         play = ReversiPlay.ReversiPlay()
         setting = ReversiSetting.ReversiSetting()
@@ -234,6 +235,7 @@ class SessionStateTests(TestCase):
         setting.mType = strength
         setting.mPlayer = player
         setting.mMasuCnt = size
+        setting.mEndAnim = end_anim
         play.mSetting = setting
         play.reset()
         recorder = FrontController.FrontController()
@@ -254,10 +256,52 @@ class SessionStateTests(TestCase):
                 game = play.mReversi
         return list(recorder.callbacks['funcs'].values())
 
+    def test_two_player_events_match_after_round_trips_and_followup_actions(self):
+        for size in (6, 7, 8):
+            expected = self.play_two_player_game(size, False)
+            actual = self.play_two_player_game(size, True)
+            self.assertEqual(actual, expected)
+
+    def play_two_player_game(self, size, round_trip):
+        random.seed(9182 + size)
+        play = ReversiPlay.ReversiPlay()
+        play.mSetting.mMode = 1
+        play.mSetting.mMasuCnt = size
+        play.mSetting.mEndAnim = size % 2
+        play.reset()
+        recorder = FrontController.FrontController()
+        play.mDelegate = recorder
+        game = play.mReversi
+        undo_at = size * size // 2
+        for turn in range(size * size * 2):
+            color = play.mCurColor
+            legal = [(y, x) for y in range(size) for x in range(size)
+                     if game.getMasuStsEna(color, y, x) != 0]
+            y, x = random.choice(legal) if legal else (0, 0)
+            play.reversiPlay(y, x)
+            if round_trip:
+                play = load_play(json.loads(json.dumps(dump_play(play))))
+                play.mDelegate = recorder
+                game = play.mReversi
+            if turn == undo_at:
+                play.undo()
+                if round_trip:
+                    play = load_play(json.loads(json.dumps(dump_play(play))))
+                    play.mDelegate = recorder
+                    game = play.mReversi
+            if game.getGameEndSts() != 0:
+                break
+        play.redraw()
+        play.undo()
+        play.reset()
+        play.redraw()
+        return list(recorder.callbacks['funcs'].values())
+
     def test_rejects_corrupt_state(self):
         play = ReversiPlay.ReversiPlay()
+        play.reset()
         valid = dump_play(play)
-        invalid = [None, [], {'version': 2, 'play': valid['play']},
+        invalid = [None, [], {'version': 1, 'play': valid['play']},
                    {'version': True, 'play': valid['play']},
                    {'version': 1, 'play': {'Unknown': []}},
                    {'version': 1, 'play': {'ReversiPlay': []}},
@@ -265,10 +309,30 @@ class SessionStateTests(TestCase):
         for value in invalid:
             with self.subTest(value=value), self.assertRaises(ValueError):
                 load_play(value)
-        play.extra_state = 4
+        cells = '0' * 64
+        for path, bad_values in {
+            ('setting', 'mType'): (4, -1, '1', None), ('setting', 'mMasuCnt'): (True, 5, 21, 9),
+            ('setting', 'mEndInterVal'): (-1, 60001), ('setting', 'mBorderColor'): (1, None),
+            ('setting',): ({}, None), ('turn',): (3, True), ('end',): (2, '0'), ('lock',): (-1, None),
+            ('undone',): (0, None), ('board',): ({}, cells),
+            ('board', 'board'): (None, cells[1:], cells[1:] + '3', cells[1:] + '\uff11', [0] * 64),
+            ('board', 'old'): (cells + '0', 0),
+            ('board', 'moves'): (None, [[1, 2]], [[3, 2, 4]], [[1, 8, 0]], [[1, 0, -1]], [[1, 2, '4']],
+                                 [[1, 2, 4]] * 65),
+        }.items():
+            for bad in bad_values:
+                corrupt = json.loads(json.dumps(valid))
+                target = corrupt['play']
+                for key in path[:-1]:
+                    target = target[key]
+                target[path[-1]] = bad
+                with self.subTest(path=path, bad=bad), self.assertRaises(ValueError):
+                    load_play(corrupt)
+        self.assertEqual(dump_play(load_play(json.loads(json.dumps(valid)))), valid)
+        play.mGameEndSts = 2
         with self.assertRaises(ValueError):
             dump_play(play)
-        del play.extra_state
+        play.mGameEndSts = 0
         play.mDelegate = FrontController.FrontController()
         self.assertIsNone(load_play(json.loads(json.dumps(dump_play(play)))).mDelegate)
 
@@ -283,7 +347,7 @@ class SessionStateTests(TestCase):
         self.assertTrue(any(call.get('func') == 'DrawSingle'
                             and (call.get('param1'), call.get('param2')) == (2, 3)
                             for call in calls))
-        self.assertEqual(client.session['rvPlay']['version'], 1)
+        self.assertEqual(client.session['rvPlay']['version'], 2)
         self.assertEqual(json.loads(json.dumps(client.session['rvPlay'])), client.session['rvPlay'])
 
         for broken in ('old pickle', {'version': 1, 'play': {'Unknown': []}}):
@@ -294,7 +358,7 @@ class SessionStateTests(TestCase):
             self.assertEqual(client.post('/FrontController', {'func': 'reset'}).status_code, 409)
             response = client.post('/FrontController', {'func': 'setSetting', 'para': json.dumps(SETTING)})
             self.assertEqual(response.status_code, 200)
-            self.assertEqual(client.session['rvPlay']['version'], 1)
+            self.assertEqual(client.session['rvPlay']['version'], 2)
 
     def test_game_cookie_restores_a_lost_session_and_tracks_moves(self):
         client = Client()
