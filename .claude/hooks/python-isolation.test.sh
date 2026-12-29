@@ -6,6 +6,8 @@ tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 hooks=(
   "$root/.claude/hooks/commit-sanity.sh"
+  "$root/.claude/hooks/bulk-add-guard.sh"
+  "$root/.claude/hooks/python-ruff-guard.sh"
   "$root/.claude/hooks/git-restore-guard.sh"
   "$root/.claude/hooks/proc-kill-guard.sh"
   "$root/.claude/hooks/unquoted-heredoc-backtick-guard.sh"
@@ -34,7 +36,7 @@ for hook in "${hooks[@]}"; do
   fi
   count=$((count+1))
 done
-if ((count < 6)); then
+if ((count < 8)); then
   echo "FAIL - checked only $count hooks"
   exit 1
 fi
@@ -85,7 +87,7 @@ for path in sorted(files):
         raise SystemExit(f"FAIL - could not inspect {path}: {exc}")
     if findings:
         raise SystemExit(f"FAIL - Python execution lacks -I in {path}: {findings[0]}")
-if len(files) < 13:
+if len(files) < 16:
     raise SystemExit(f"FAIL - checked only {len(files)} scripts")
 print(f"ok - checked {len(files)} shell scripts for isolated Python")
 PY
