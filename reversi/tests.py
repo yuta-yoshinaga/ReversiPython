@@ -7,7 +7,6 @@ import socket
 import subprocess
 import sys
 import time
-from unittest.mock import patch
 
 from django.test import TestCase, override_settings
 from django.test.client import Client
@@ -161,31 +160,43 @@ class SessionStateTests(TestCase):
         for bad_setting, moves in ((setting, [(0, 0)]), (setting, [(2, 4)])):
             with self.assertRaises(ValueError):
                 ReversiPlay.ReversiPlay.replayReversiPlay(bad_setting, moves)
-        setting.mType = 3
+        setting.mType = 4
         with self.assertRaises(ValueError):
             ReversiPlay.ReversiPlay.replayReversiPlay(setting, [])
 
-    def test_odd_board_replay_and_hard_analysis_runs_once(self):
+    def test_odd_board_replay_and_undo(self):
         setting = ReversiSetting.ReversiSetting()
         setting.mMode = 1
-        setting.mType = 2
         setting.mMasuCnt = 7
         source = ReversiPlay.ReversiPlay()
         source.mSetting = setting
         source.reset()
-        point = next(source.mReversi.getPoint(i, j) for i in range(7) for j in range(7)
-                     if source.mReversi.getMasuStsEna(1, i, j))
+        point = source.mReversi.getPoint(1, 0)
         moves = [(point.getY(), point.getX())]
-        game_type = type(source.mReversi)
-        original = game_type.AnalysisReversi
-        with patch.object(game_type, 'AnalysisReversi', autospec=True, side_effect=original) as analysis:
-            replayed = ReversiPlay.ReversiPlay.replayReversiPlay(setting, moves)
-        self.assertEqual(replayed.mReversi.getmMasuCnt(), 7)
-        self.assertEqual(replayed.moves(), moves)
-        self.assertEqual(analysis.call_count, 1)
+        replayed = ReversiPlay.ReversiPlay.replayReversiPlay(setting, moves)
+        self.assertEqual((replayed.mReversi.getmMasuCnt(), replayed.moves()), (7, moves))
         replayed.undo()
-        self.assertEqual(replayed.moves(), [])
-        self.assertEqual(replayed.mReversi.getmMasuCnt(), 7)
+        self.assertEqual((replayed.mReversi.getmMasuCnt(), replayed.moves()), (7, []))
+
+    def test_strong_cpu_beats_the_normal_one(self):
+        wins = 0
+        for game in range(10):
+            strong = 1 if game < 5 else 2
+            random.seed(90_210 + game)
+            play = ReversiPlay.ReversiPlay()
+            play.mSetting.mMode = 1
+            play.mSetting.mAssist = 0
+            play.mSetting.mMasuCnt = 8
+            play.reset()
+            board = play.mReversi
+            color = 1
+            while board.getGameEndSts() == 0:
+                if board.getColorEna(color) == 0:
+                    play.mSetting.mType = 2 if color == strong else 1
+                    self.assertEqual(play.reversiPlayCpu(color, 1), 1)
+                color = 3 - color
+            wins += board.getBetCnt(strong) > board.getBetCnt(3 - strong)
+        self.assertGreaterEqual(wins, 8)
 
     def test_terminal_undo_preserves_state_and_resends_result(self):
         play = ReversiPlay.ReversiPlay()
@@ -344,7 +355,7 @@ class SessionStateTests(TestCase):
         html = response.content.decode()
         self.assertIn('<div id="reversi"></div>', html)
         self.assertIn("dialect: 'legacy'", html)
-        self.assertIn("features: ['resume', 'redraw', 'undo', 'Moves', 'GameResult']", html)
+        self.assertIn("features: ['resume', 'redraw', 'undo', 'Moves', 'GameResult', 'Type3']", html)
         self.assertIn("storage: 'python'", html)
         self.assertIn("assets: '/static/reversi/'", html)
         token_match = re.search(r"'X-CSRFToken': '([^']+)'", html)
@@ -480,7 +491,7 @@ class RoutingAndCsrfTests(TestCase):
         client.post('/FrontController', {'func': 'setSetting', 'para': json.dumps(SETTING)})
         saved = client.session['rvPlay']
         invalid_settings = [None, '[]', '{', '[' * 100000, '{"mMode": ' + '1' * 5000 + '}']
-        bounds = {'mMode': (0, 1), 'mType': (0, 2), 'mPlayer': (1, 2), 'mAssist': (0, 1),
+        bounds = {'mMode': (0, 1), 'mType': (0, 3), 'mPlayer': (1, 2), 'mAssist': (0, 1),
                   'mGameSpd': (0, 2), 'mEndAnim': (0, 1), 'mMasuCnt': (6, 20)}
         for name, (low, high) in bounds.items():
             invalid_settings.extend([{**SETTING, name: low - 1}, {**SETTING, name: high + 1},

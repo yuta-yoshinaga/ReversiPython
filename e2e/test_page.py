@@ -235,6 +235,21 @@ class BrowserGameTests(unittest.TestCase):
         for _ in range(3):
             self.play_hint()
 
+    def test_fair_cpu_option_starts_and_responds(self):
+        self.open_game(Type=0, Player=2, MasuCntMenu=0, MasuCnt=6)
+        self.page.locator(".setting").click()
+        option = self.page.locator('#mType label:has(input[value="3"])')
+        option.wait_for(state="visible")
+        option.click()
+        self.page.locator("#appMenuModal .apply").click()
+        with self.page.expect_response(lambda r: r.request.method == "POST" and r.url.endswith("/FrontController"), timeout=20000):
+            self.page.locator("#appMenuModal .start").click()
+        self.idle()
+        self.assertEqual(self.page.locator(".stone_black, .stone_white").count(), 5)
+        self.assertGreater(self.mark_count(), 0)
+        for _ in range(2):
+            self.play_hint()
+
     def test_lost_session_recovers(self):
         self.open_game()
         self.page.context.clear_cookies(name="sessionid")

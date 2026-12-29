@@ -63,20 +63,6 @@ class ReversiTest:
         else:
             print("TEST CASE4 NG " + str(self.tgt.mMasuStsCntB))
 
-    def test_case5(self):
-        self.tgt.mMasuStsPassB = [[0 for i in range(8)] for j in range(8)]
-        if self.tgt.mMasuStsPassB != None:
-            print("TEST CASE5 OK")
-        else:
-            print("TEST CASE5 NG " + str(self.tgt.mMasuStsPassB))
-
-    def test_case6(self):
-        self.tgt.mMasuStsAnzB = [[0 for i in range(8)] for j in range(8)]
-        if self.tgt.mMasuStsAnzB != None:
-            print("TEST CASE6 OK")
-        else:
-            print("TEST CASE6 NG " + str(self.tgt.mMasuStsAnzB))
-
     def test_case7(self):
         self.tgt.mMasuPointB = [0 for i in range(8 * 8)]
         if self.tgt.mMasuPointB != None:
@@ -111,20 +97,6 @@ class ReversiTest:
             print("TEST CASE11 OK")
         else:
             print("TEST CASE11 NG " + str(self.tgt.mMasuStsCntW))
-
-    def test_case12(self):
-        self.tgt.mMasuStsPassW = [[0 for i in range(8)] for j in range(8)]
-        if self.tgt.mMasuStsPassW != None:
-            print("TEST CASE12 OK")
-        else:
-            print("TEST CASE12 NG " + str(self.tgt.mMasuStsPassW))
-
-    def test_case13(self):
-        self.tgt.mMasuStsAnzW = [[0 for i in range(8)] for j in range(8)]
-        if self.tgt.mMasuStsAnzW != None:
-            print("TEST CASE13 OK")
-        else:
-            print("TEST CASE13 NG " + str(self.tgt.mMasuStsAnzW))
 
     def test_case14(self):
         self.tgt.mMasuPointW = [0 for i in range(8 * 8)]
@@ -265,33 +237,6 @@ class ReversiTest:
         else:
             print("TEST CASE45 NG " + str(results))
 
-    def test_case25(self):
-        self.tgt = Reversi.Reversi(8, 8)
-        self.tgt.makeMasuSts(ReversiConst.ReversiConst.REVERSI_STS_BLACK)
-        self.tgt.makeMasuSts(ReversiConst.ReversiConst.REVERSI_STS_WHITE)
-        self.tgt.AnalysisReversiBlack()
-        ret = self.tgt.getPointAnz(ReversiConst.ReversiConst.REVERSI_STS_BLACK, 2, 4)
-        actual = None if ret is None else ret.getOwnPointCnt()
-        if actual == 3: print("TEST CASE25 OK")
-        else: print("TEST CASE25 NG " + str(actual))
-
-    def test_case26(self):
-        self.tgt = Reversi.Reversi(8, 8)
-        self.tgt.makeMasuSts(ReversiConst.ReversiConst.REVERSI_STS_BLACK)
-        self.tgt.makeMasuSts(ReversiConst.ReversiConst.REVERSI_STS_WHITE)
-        self.tgt.AnalysisReversiWhite()
-        ret = self.tgt.getPointAnz(ReversiConst.ReversiConst.REVERSI_STS_WHITE, 2, 3)
-        actual = None if ret is None else ret.getOwnPointCnt()
-        if actual == 3: print("TEST CASE26 OK")
-        else: print("TEST CASE26 NG " + str(actual))
-
-    def test_case27(self):
-        self.tgt = Reversi.Reversi(8, 8)
-        self.tgt.AnalysisReversi(1, 1)
-        actual = (self.tgt.getBetCnt(ReversiConst.ReversiConst.REVERSI_STS_BLACK), self.tgt.getBetCnt(ReversiConst.ReversiConst.REVERSI_STS_WHITE), self.tgt.getPointCnt(ReversiConst.ReversiConst.REVERSI_STS_BLACK), self.tgt.getPointCnt(ReversiConst.ReversiConst.REVERSI_STS_WHITE), self.tgt.getPointAnz(ReversiConst.ReversiConst.REVERSI_STS_BLACK, 2, 4).getOwnPointCnt(), self.tgt.getPointAnz(ReversiConst.ReversiConst.REVERSI_STS_WHITE, 2, 3).getOwnPointCnt())
-        if actual == (2, 2, 4, 4, 3, 3): print("TEST CASE27 OK")
-        else: print("TEST CASE27 NG " + str(actual))
-
     def test_case28(self):
         ret = self.tgt.getMasuSts(3, 3)
         if ret == ReversiConst.ReversiConst.REVERSI_STS_BLACK:
@@ -301,7 +246,7 @@ class ReversiTest:
 
     def test_case29(self):
         ret = self.tgt.getMasuStsOld(3, 3)
-        if ret == ReversiConst.ReversiConst.REVERSI_STS_BLACK:
+        if ret == ReversiConst.ReversiConst.REVERSI_STS_NONE:
             print("TEST CASE29 OK")
         else:
             print("TEST CASE29 NG " + str(ret))
@@ -351,13 +296,6 @@ class ReversiTest:
         else:
             print("TEST CASE35 NG " + str(ret))
 
-    def test_case36(self):
-        ret = self.tgt.getPassEna(ReversiConst.ReversiConst.REVERSI_STS_BLACK,2,4)
-        if ret == 0:
-            print("TEST CASE36 OK")
-        else:
-            print("TEST CASE36 NG " + str(ret))
-
     def test_case37(self):
         ret = self.tgt.getHistory(0)
         if ret != None:
@@ -371,13 +309,6 @@ class ReversiTest:
             print("TEST CASE38 OK")
         else:
             print("TEST CASE38 NG " + str(ret))
-
-    def test_case39(self):
-        ret = self.tgt.getPointAnz(ReversiConst.ReversiConst.REVERSI_STS_BLACK,2,4)
-        if ret != None:
-            print("TEST CASE39 OK")
-        else:
-            print("TEST CASE39 NG " + str(ret))
 
     def test_case40(self):
         ret = self.tgt.checkEdge(ReversiConst.ReversiConst.REVERSI_STS_BLACK,2,4)
@@ -419,15 +350,11 @@ obj.test_case1()
 obj.test_case2()
 obj.test_case3()
 obj.test_case4()
-obj.test_case5()
-obj.test_case6()
 obj.test_case7()
 obj.test_case8()
 obj.test_case9()
 obj.test_case10()
 obj.test_case11()
-obj.test_case12()
-obj.test_case13()
 obj.test_case14()
 obj.test_case15()
 obj.test_case16()
@@ -439,9 +366,6 @@ obj.test_case21()
 obj.test_case22()
 obj.test_case23()
 obj.test_case24()
-obj.test_case25()
-obj.test_case26()
-obj.test_case27()
 obj.test_case28()
 obj.test_case29()
 obj.test_case30()
@@ -450,10 +374,8 @@ obj.test_case32()
 obj.test_case33()
 obj.test_case34()
 obj.test_case35()
-obj.test_case36()
 obj.test_case37()
 obj.test_case38()
-obj.test_case39()
 obj.test_case40()
 obj.test_case41()
 obj.test_case42()

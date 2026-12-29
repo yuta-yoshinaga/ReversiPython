@@ -17,6 +17,7 @@ from . import Reversi
 from . import ReversiSetting
 from . import ReversiConst
 from . import ReversiPoint
+from . import ReversiSearch
 
 ################################################################################
 #	@class		ReversiPlay
@@ -44,8 +45,6 @@ class ReversiPlay:
 			self.__mEdge[i]	= ReversiPoint.ReversiPoint()
 
 		self.__mCurColor	= 0
-		self.__mPassEnaB	= 0
-		self.__mPassEnaW	= 0
 		self.__mGameEndSts	= 0
 		self.__mPlayLock	= 0
 		self.__mDelegate	= None
@@ -178,56 +177,6 @@ class ReversiPlay:
 
 	############################################################################
 	#	@brief			ゲッター
-	#	@fn				getmPassEnaB(self)
-	#	@param[in]		self
-	#	@return			mPassEnaB
-	#	@author			Yuta Yoshinaga
-	#	@date			2018.11.13
-	#
-	############################################################################
-	def getmPassEnaB(self):
-		return self.__mPassEnaB
-
-	############################################################################
-	#	@brief			セッター
-	#	@fn				setmPassEnaB(self, mPassEnaB)
-	#	@param[in]		self
-	#	@param[in]		mPassEnaB
-	#	@return			ありません
-	#	@author			Yuta Yoshinaga
-	#	@date			2018.11.13
-	#
-	############################################################################
-	def setmPassEnaB(self, mPassEnaB):
-		self.__mPassEnaB = mPassEnaB
-
-	############################################################################
-	#	@brief			ゲッター
-	#	@fn				getmPassEnaW(self)
-	#	@param[in]		self
-	#	@return			mPassEnaW
-	#	@author			Yuta Yoshinaga
-	#	@date			2018.11.13
-	#
-	############################################################################
-	def getmPassEnaW(self):
-		return self.__mPassEnaW
-
-	############################################################################
-	#	@brief			セッター
-	#	@fn				setmPassEnaW(self, mPassEnaW)
-	#	@param[in]		self
-	#	@param[in]		mPassEnaW
-	#	@return			ありません
-	#	@author			Yuta Yoshinaga
-	#	@date			2018.11.13
-	#
-	############################################################################
-	def setmPassEnaW(self, mPassEnaW):
-		self.__mPassEnaW = mPassEnaW
-
-	############################################################################
-	#	@brief			ゲッター
 	#	@fn				getmGameEndSts(self)
 	#	@param[in]		self
 	#	@return			mGameEndSts
@@ -322,7 +271,6 @@ class ReversiPlay:
 		self.__mPlayLock = 1
 		if (self.mReversi.getColorEna(self.__mCurColor) == 0):
 			if (self.mReversi.setMasuSts(self.__mCurColor, y, x) == 0):
-				if (self.__mSetting.getmType() == ReversiConst.ReversiConst.DEF_TYPE_HARD): self.__mReversi.AnalysisReversi(self.__mPassEnaB, self.__mPassEnaW)
 				if (self.__mSetting.getmAssist() == ReversiConst.ReversiConst.DEF_ASSIST_ON):
 					# *** メッセージ送信 ***
 					self.execMessage(ReversiConst.ReversiConst.LC_MSG_ERASE_INFO_ALL, None)
@@ -401,10 +349,12 @@ class ReversiPlay:
 	############################################################################
 	def reversiPlaySub(self, cpuEna, tmpCol):
 		ret = 0
+		move_index = 0
 		while (True):
-			ret = self.reversiPlayCpu(tmpCol, cpuEna)
+			ret = self.reversiPlayCpu(tmpCol, cpuEna, move_index)
 			cpuEna = 0
 			if (ret == 1):
+				move_index += 1
 				if (self.__mReversi.getGameEndSts() == 0):
 					if (self.__mReversi.getColorEna(self.__mCurColor) != 0):
 						# *** パスメッセージ ***
@@ -473,7 +423,7 @@ class ReversiPlay:
 	#	@date			2018.11.13
 	#
 	############################################################################
-	def reversiPlayCpu(self, color, cpuEna):
+	def reversiPlayCpu(self, color, cpuEna, move_index=0):
 		update = 0
 		setY = 0
 		setX = 0
@@ -482,6 +432,21 @@ class ReversiPlay:
 			if (cpuEna == 1):
 				cpuEna = 0
 				# *** CPU対戦 ***
+				if self.__mSetting.getmType() in (ReversiConst.ReversiConst.DEF_TYPE_HARD,
+						ReversiConst.ReversiConst.DEF_TYPE_FAIR):
+					size = self.__mSetting.getmMasuCnt()
+					flat_board = [self.__mReversi.getMasuSts(y, x)
+						for y in range(size) for x in range(size)]
+					budget = ReversiSearch.level_budget(
+						self.__mSetting.getmType(), size, ReversiSearch.cpu_budget(move_index))
+					choices = ReversiSearch.ReversiSearch(flat_board, size, budget).best(color)
+					if choices:
+						setY, setX = random.choice(choices)
+						if self.__mReversi.setMasuSts(color, setY, setX) == 0:
+							self.sendDrawMsg(setY, setX)
+							self.sendLastMove()
+							update = 1
+					break
 				pCnt = self.__mReversi.getPointCnt(color)
 				pInfo = self.__mReversi.getPoint(color, random.randint(0, pCnt - 1))
 				if (pInfo != None):
@@ -494,23 +459,16 @@ class ReversiPlay:
 						cpuflg2 = 0
 						cpuflg3 = 0
 						mem = -1
-						mem2 = -1
-						mem3 = -1
-						mem4 = -1
 						rcnt1 = 0
 						rcnt2 = 0
 						kadocnt = 0
 						loop = self.__mSetting.getmMasuCnt() * self.__mSetting.getmMasuCnt()
 						pcnt = 0
-						passCnt = 0
 						if (color == ReversiConst.ReversiConst.REVERSI_STS_BLACK):
 							othColor = ReversiConst.ReversiConst.REVERSI_STS_WHITE
 						else:
 							othColor = ReversiConst.ReversiConst.REVERSI_STS_BLACK
 						othBet = self.__mReversi.getBetCnt(othColor)				# 対戦相手のコマ数
-						ownBet = self.__mReversi.getBetCnt(color)					# 自分のコマ数
-						endZone = 0
-						if ((loop - (othBet + ownBet)) <= 16): endZone = 1			# ゲーム終盤フラグON
 						for i in range(loop):
 							self.__mCpu[i].setX(0)
 							self.__mCpu[i].setY (0)
@@ -550,99 +508,18 @@ class ReversiPlay:
 										setY = i
 										setX = j
 										pcnt = 1
-									# *** 相手をパスさせるなら ***
-									if (pcnt == 0):
-										if (self.__mReversi.getPassEna(color, i, j) != 0):
-											setY = i
-											setX = j
-											passCnt = 1
 
-						if (pcnt == 0 and passCnt == 0):
-							badPoint = -1
-							goodPoint = -1
-							pointCnt = -1
-							ownPointCnt = -1
-							tmpAnz = None
+						if (pcnt == 0):
 							if (rcnt1 != 0):
 								for i in range(rcnt1):
-									if (self.__mSetting.getmType() == ReversiConst.ReversiConst.DEF_TYPE_HARD):
-										tmpAnz = self.__mReversi.getPointAnz(color, self.__mCpu[i].getY(), self.__mCpu[i].getX())
-										if (tmpAnz != None):
-											if (badPoint == -1):
-												badPoint = tmpAnz.getBadPoint()
-												goodPoint = tmpAnz.getGoodPoint()
-												pointCnt = tmpAnz.getPointCnt()
-												ownPointCnt = tmpAnz.getOwnPointCnt()
-												mem2 = i
-												mem3 = i
-												mem4 = i
-											else:
-												if (tmpAnz.getBadPoint() < badPoint):
-													badPoint = tmpAnz.getBadPoint()
-													mem2 = i
-												if (goodPoint < tmpAnz.getGoodPoint()):
-													goodPoint = tmpAnz.getGoodPoint()
-													mem3 = i
-												if (tmpAnz.getPointCnt() < pointCnt):
-													pointCnt = tmpAnz.getPointCnt()
-													ownPointCnt = tmpAnz.getOwnPointCnt()
-													mem4 = i
-												elif (tmpAnz.getPointCnt() == pointCnt):
-													if (ownPointCnt < tmpAnz.getOwnPointCnt()):
-														ownPointCnt = tmpAnz.getOwnPointCnt()
-														mem4 = i
 									if (self.__mReversi.getMasuStsEna(color, self.__mCpu[i].getY(), self.__mCpu[i].getX()) == 2):
 										mem = i
-
-								if (mem2 != -1):
-									if (endZone != 0):								# 終盤なら枚数重視
-										if (mem3 != -1):
-											mem2 = mem3
-									else:
-										if (mem4 != -1):
-											mem2 = mem4
-									mem = mem2
 								if (mem == -1): mem = random.randint(0, rcnt1 - 1)
 							elif (kadocnt != 0):
 								for i in range(kadocnt):
-									if (self.__mSetting.getmType() == ReversiConst.ReversiConst.DEF_TYPE_HARD):
-										tmpAnz = self.__mReversi.getPointAnz(color, self.__mEdge[i].getY(), self.__mEdge[i].getX())
-										if (tmpAnz != None):
-											if (badPoint == -1):
-												badPoint = tmpAnz.getBadPoint()
-												goodPoint = tmpAnz.getGoodPoint()
-												pointCnt = tmpAnz.getPointCnt()
-												ownPointCnt = tmpAnz.getOwnPointCnt()
-												mem2 = i
-												mem3 = i
-												mem4 = i
-											else:
-												if (tmpAnz.getBadPoint() < badPoint):
-													badPoint = tmpAnz.getBadPoint()
-													mem2 = i
-												if (goodPoint < tmpAnz.getGoodPoint()):
-													goodPoint = tmpAnz.getGoodPoint()
-													mem3 = i
-												if (tmpAnz.getPointCnt() < pointCnt):
-													pointCnt = tmpAnz.getPointCnt()
-													ownPointCnt = tmpAnz.getOwnPointCnt()
-													mem4 = i
-												elif (tmpAnz.getPointCnt() == pointCnt):
-													if (ownPointCnt < tmpAnz.getOwnPointCnt()):
-														ownPointCnt = tmpAnz.getOwnPointCnt()
-														mem4 = i
 									if (self.__mReversi.getMasuStsEna(color, self.__mEdge[i].getY(), self.__mEdge[i].getX()) == 2):
 										mem = i
-								if (mem2 != -1):
-									if (endZone != 0):								# 終盤なら枚数重視
-										if (mem3 != -1):
-											mem2 = mem3
-									else:
-										if (mem4 != -1):
-											mem2 = mem4
-									mem = mem2
 								if (mem == -1): mem = random.randint(0, kadocnt - 1)
-								# *** 置いても平気な角があればそこに置く***
 								for i in range(kadocnt):
 									if (self.__mReversi.checkEdge(color, self.__mEdge[i].getY(), self.__mEdge[i].getX()) != 0):
 										if ((cpuflg0 == 0) and (cpuflg1 == 0) and (cpuflg2 == 0)):
@@ -658,8 +535,6 @@ class ReversiPlay:
 								setX = self.__mEdge[rcnt2].getX()
 
 					if (self.__mReversi.setMasuSts(color, setY, setX) == 0):
-						if (self.__mSetting.getmType() == ReversiConst.ReversiConst.DEF_TYPE_HARD):
-							self.__mReversi.AnalysisReversi(self.__mPassEnaB, self.__mPassEnaW)
 						self.sendDrawMsg(setY, setX)								# 描画
 						self.sendLastMove()
 						update = 1
@@ -732,8 +607,6 @@ class ReversiPlay:
 	#
 	############################################################################
 	def reset(self):
-		self.__mPassEnaB = 0
-		self.__mPassEnaW = 0
 		if (self.__mSetting.getmGameSpd() == ReversiConst.ReversiConst.DEF_GAME_SPD_FAST):
 			self.__mSetting.setmPlayDrawInterVal(ReversiConst.ReversiConst.DEF_GAME_SPD_FAST_VAL)		# 描画のインターバル(msec)
 			self.__mSetting.setmPlayCpuInterVal(ReversiConst.ReversiConst.DEF_GAME_SPD_FAST_VAL2)		# CPU対戦時のインターバル(msec)
@@ -756,7 +629,6 @@ class ReversiPlay:
 				pInfo = self.__mReversi.getPoint(ReversiConst.ReversiConst.REVERSI_STS_BLACK, random.randint(0, pCnt - 1))
 				if (pInfo != None):
 					self.__mReversi.setMasuSts(ReversiConst.ReversiConst.REVERSI_STS_BLACK, pInfo.getY(), pInfo.getX())
-					if (self.__mSetting.getmType() == ReversiConst.ReversiConst.DEF_TYPE_HARD): self.__mReversi.AnalysisReversi(self.__mPassEnaB, self.__mPassEnaW)
 
 		self.__mPlayLock = 1
 		self.__mGameEndSts = 0
@@ -1107,9 +979,6 @@ class ReversiPlay:
 			turn = 3 - turn
 		if self.__mReversi.getColorEna(turn) != 0:
 			turn = 3 - turn
-		if (moves and self.__mSetting.getmType() ==
-				ReversiConst.ReversiConst.DEF_TYPE_HARD):
-			self.__mReversi.AnalysisReversi(self.__mPassEnaB, self.__mPassEnaW)
 		return turn
 
 	@classmethod
@@ -1121,7 +990,7 @@ class ReversiPlay:
 			setting.getmGameSpd(), setting.getmEndAnim(), setting.getmMasuCnt(),
 		)
 		if (any(type(value) is not int for value in values) or values[0] not in (0, 1) or
-				values[1] not in (0, 1, 2) or values[2] not in (1, 2) or
+				values[1] not in (0, 1, 2, 3) or values[2] not in (1, 2) or
 				values[3] not in (0, 1) or values[4] not in (0, 1, 2) or
 				values[5] not in (0, 1) or values[6] < 6 or values[6] > 20):
 			raise ValueError('invalid setting')
@@ -1137,7 +1006,6 @@ class ReversiPlay:
 			raise ValueError('invalid turn')
 		play.__mCurColor = turn
 		play.__mGameEndSts = 0
-		play.__mPassEnaB = play.__mPassEnaW = 0
 		play.undone = bool(undone)
 		return play
 
@@ -1179,9 +1047,6 @@ class ReversiPlay:
 	mCurColor = property(getmCurColor, setmCurColor)				# !< 現在の色
 	mCpu = property(getmCpu, setmCpu)								# !< CPU用ワーク
 	mEdge = property(getmEdge, setmEdge)							# !< CPU用角マスワーク
-	mPassEnaB = property(getmPassEnaB, setmPassEnaB)				# !< 黒のパス有効フラグ
-	mPassEnaW = property(getmPassEnaW, setmPassEnaW)				# !< 白のパス有効フラグ
 	mGameEndSts = property(getmGameEndSts, setmGameEndSts)			# !< ゲーム終了ステータス
 	mPlayLock = property(getmPlayLock, setmPlayLock)				# !< プレイロック
 	mDelegate = property(getmDelegate, setmDelegate)				# !< デリゲート
-
