@@ -1,4 +1,5 @@
 # reversipython follows master; reversipython-dev follows develop.
+# buildFilter lists every file the site is built from or runs. A change to any other file does not deploy.
 services:
   - type: web
     name: reversipython
@@ -7,6 +8,20 @@ services:
     region: oregon
     branch: master
     autoDeployTrigger: commit
+    buildFilter:
+      paths:
+        - requirements.txt
+        - .python-version
+        - manage.py
+        - wsgi.py
+        - gunicorn.conf.py
+        - reversi/**
+        - reversiPython/**
+        - static/**
+        - templates/**
+      ignoredPaths:
+        - reversi/test/**
+        - reversi/tests.py
     healthCheckPath: /
     buildCommand: pip install -r requirements.txt && python manage.py collectstatic --noinput
     # The free plan has no persistent disk, so the session database is created at start.
@@ -26,6 +41,20 @@ services:
     region: oregon
     branch: develop
     autoDeployTrigger: commit
+    buildFilter:
+      paths:
+        - requirements.txt
+        - .python-version
+        - manage.py
+        - wsgi.py
+        - gunicorn.conf.py
+        - reversi/**
+        - reversiPython/**
+        - static/**
+        - templates/**
+      ignoredPaths:
+        - reversi/test/**
+        - reversi/tests.py
     healthCheckPath: /
     buildCommand: pip install -r requirements.txt && python manage.py collectstatic --noinput
     startCommand: python manage.py migrate --noinput && gunicorn wsgi --bind 0.0.0.0:$PORT

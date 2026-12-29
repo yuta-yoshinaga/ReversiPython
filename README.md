@@ -68,7 +68,7 @@ python manage.py migrate
 gunicorn wsgi --bind 0.0.0.0:8000
 ```
 
-Render では [render.yaml](render.yaml) の設定により、`develop` と `master` への反映時に各環境へ自動でデプロイされます。無料プランではサーバーの停止や再デプロイで対局が消えます。
+Render では [render.yaml](render.yaml) の設定により、`develop` と `master` に、サイトで使うファイルの変更が入ると、各環境へ自動でデプロイされます。
 
 ## 仕組み
 
