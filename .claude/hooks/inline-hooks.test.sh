@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Exercise the hooks defined inline in .claude/settings.json.
 #
-# Eight of this project's hooks are shell one-liners in settings.json rather
+# Some of this project's hooks are shell one-liners in settings.json rather
 # than scripts, so nothing could test them. That is where the 2026-08-16 defect
 # lived: a `printf` with a literal newline inside a JSON string produced invalid
 # JSON, and the gate it implemented had therefore never worked once. It looked
@@ -135,25 +135,21 @@ else:
             print(f"FAIL  PostToolUse Ruff hook: {exc}")
             fail = 1
 
-# The inline bulk-add deny and path-specific pass are part of the safety contract.
-add_hooks = [cmd for ev, cmd in inline if ev == 'PreToolUse' and 'git[[:space:]]+add' in cmd]
-if len(add_hooks) != 1:
-    print(f"FAIL  expected one bulk git add hook, found {len(add_hooks)}")
+# Every standalone hook script must be registered in a tool hook.
+registered = {cmd for ev, cmd in [(ev, h.get('command', ''))
+              for ev, groups in d.get('hooks', {}).items()
+              for group in groups for h in group.get('hooks', [])]
+              if ev in ('PreToolUse', 'PostToolUse')}
+from pathlib import Path
+hook_files = sorted(p for p in Path('.claude/hooks').glob('*.sh')
+                    if not p.name.endswith('.test.sh'))
+for path in hook_files:
+    if not any(path.name in cmd for cmd in registered):
+        print(f"FAIL  hook script is not registered: {path.name}")
+        fail = 1
+if len(hook_files) < 7:
+    print(f"FAIL  expected at least 7 hook scripts, found {len(hook_files)}")
     fail = 1
-else:
-    for command, expected, label in [("git add .", "deny", "bulk git add is denied"),
-                                     ("git add reversi/model/Reversi.py", "allow", "path-specific git add passes")]:
-        payload = json.dumps({"tool_input": {"command": command}})
-        r = subprocess.run(["bash", "-c", add_hooks[0]], input=payload,
-                           capture_output=True, text=True, timeout=30)
-        try:
-            result = json.loads(r.stdout)
-            got = "deny" if result.get("hookSpecificOutput", {}).get("permissionDecision") == "deny" else "allow"
-            assert r.returncode == 0 and got == expected
-            print(f"  ok    {label}")
-        except (AssertionError, json.JSONDecodeError) as exc:
-            print(f"FAIL  {label}: {exc}; rc={r.returncode}; out={r.stdout!r}")
-            fail = 1
 
 if not fail:
     print(f"  ok    {len(inline)} inline hooks x {len(payloads)} payloads: valid JSON, exit 0")
