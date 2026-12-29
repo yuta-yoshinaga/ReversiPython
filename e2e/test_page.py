@@ -2,6 +2,7 @@
 
 import json
 import os
+import re
 import shutil
 import socket
 import subprocess
@@ -112,6 +113,7 @@ class BrowserGameTests(unittest.TestCase):
         self.page = self.context.new_page()
         self._listen()
         self.expected_statuses = set()
+        self.drop_next_move = False
 
     def _listen(self):
         self.errors, self.bad_status, self.alerts, self.posts = [], [], [], []
@@ -139,7 +141,12 @@ class BrowserGameTests(unittest.TestCase):
             self.bad_status.append(f"{response.status} {response.url}")
 
     def _route(self, route):
-        if route.request.url.startswith(self.server.url):
+        if (self.drop_next_move and route.request.method == "POST"
+                and route.request.url.endswith("/FrontController")):
+            self.drop_next_move = False
+            route.fetch()
+            route.abort()
+        elif route.request.url.startswith(self.server.url):
             route.continue_()
         else:
             route.abort()
@@ -249,6 +256,61 @@ class BrowserGameTests(unittest.TestCase):
         self.page.reload()
         self.idle()
         self.assertEqual(self.page.locator(".square-wrapper").count(), 100)
+
+    def test_reload_resumes_board_and_move_list(self):
+        self.open_game(Mode=1, MasuCntMenu=0, MasuCnt=6)
+        self.play(1, 3)
+        before = self.page.locator(".square-wrapper").evaluate_all(
+            "els => els.map(e => [e.dataset.y, e.dataset.x, e.querySelector('.stone_black') ? 'black' : e.querySelector('.stone_white') ? 'white' : ''])")
+        moves = self.page.locator(".moves li").all_inner_texts()
+        turn = self.page.locator(".cur_col_msg").inner_text()
+        self.page.reload()
+        self.idle()
+        after = self.page.locator(".square-wrapper").evaluate_all(
+            "els => els.map(e => [e.dataset.y, e.dataset.x, e.querySelector('.stone_black') ? 'black' : e.querySelector('.stone_white') ? 'white' : ''])")
+        self.assertEqual(after, before)
+        self.assertEqual(self.page.locator(".moves li").all_inner_texts(), moves)
+        self.assertEqual(self.page.locator(".cur_col_msg").inner_text(), turn)
+
+
+    def test_failed_move_response_recovers_with_redraw(self):
+        self.open_game(Mode=1, MasuCntMenu=0, MasuCnt=6)
+        self.drop_next_move = True
+        target = self.page.locator('.square-wrapper[data-y="1"][data-x="3"]')
+        target.click()
+        self.page.get_by_text("通信エラー", exact=False).wait_for(timeout=10000)
+        self.assertFalse(self.drop_next_move)
+        target.click()
+        self.idle()
+        self.assertTrue(self.page.locator('.square-wrapper[data-y="1"][data-x="3"] .stone_black').count())
+        self.assertNotIn("ゲーム終了", self.page.locator(".game_msg.result").inner_text() if self.page.locator(".game_msg.result").count() else "")
+
+    def test_last_move_marker_is_drawn(self):
+        self.open_game(Mode=1, MasuCntMenu=0, MasuCnt=6)
+        self.play(1, 3)
+        markers = self.page.locator(".last_move")
+        self.assertEqual(markers.count(), 1)
+        self.assertEqual(markers.first.evaluate("e => [e.closest('.square-wrapper').dataset.y, e.closest('.square-wrapper').dataset.x]"), ["1", "3"])
+
+    def test_undo_takes_back_one_two_player_move(self):
+        self.open_game(Mode=1, MasuCntMenu=0, MasuCnt=6)
+        self.play(1, 3)
+        with self.page.expect_response(lambda r: r.request.method == "POST" and r.url.endswith("/FrontController")):
+            self.page.locator(".undo").click()
+        self.idle()
+        self.assertEqual(self.page.locator(".stone_black, .stone_white").count(), 4)
+        self.assertTrue(self.page.locator(".undo").is_disabled())
+
+    def test_record_lists_moves_and_counts_cpu_result(self):
+        self.open_game(MasuCntMenu=0, MasuCnt=6)
+        self.finish_game()
+        self.page.locator(".record").click()
+        self.page.locator("#recordModal").wait_for(state="visible")
+        self.assertGreater(self.page.locator("#recordModal .moves li").count(), 0)
+        record = self.page.locator("#mRecord ul").inner_text()
+        counts = re.search(r"(\d+)勝 (\d+)敗 (\d+)分", record)
+        self.assertIsNotNone(counts)
+        self.assertEqual(sum(map(int, counts.groups())), 1)
 
 
 if __name__ == "__main__":

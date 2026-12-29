@@ -7,6 +7,7 @@ import socket
 import subprocess
 import sys
 import time
+from unittest.mock import patch
 
 from django.test import TestCase, override_settings
 from django.test.client import Client
@@ -26,6 +27,186 @@ SETTING = {
 
 
 class SessionStateTests(TestCase):
+    def test_play_api_exposes_moves_and_redraw_undo_resume_result_events(self):
+        play = ReversiPlay.ReversiPlay()
+        setting = ReversiSetting.ReversiSetting()
+        setting.mMode = 1
+        setting.mMasuCnt = 6
+        play.mSetting = setting
+        play.reset()
+        recorder = FrontController.FrontController()
+        play.mDelegate = recorder
+
+        self.assertTrue(play.canContinue(setting))
+        self.assertFalse(play.ended())
+        play.play(1, 3)
+        names = [event['func'] for event in recorder.callbacks['funcs'].values()]
+        self.assertIn('LastMove', names)
+        self.assertEqual(names[-1], 'Moves')
+        emitted = list(recorder.callbacks['funcs'].values())
+        last_move = next(event for event in emitted if event['func'] == 'LastMove')
+        self.assertEqual((last_move['param1'], last_move['param2']), (1, 3))
+        self.assertEqual(emitted[-1]['param1'], '1d2')
+        self.assertEqual(emitted[-1]['param2'], '1')
+        self.assertEqual(play.moves(), [(1, 3)])
+        play.undo()
+        self.assertEqual(play.moves(), [])
+
+    def test_two_player_undo_after_pass_keeps_one_move_and_turn(self):
+        play = ReversiPlay.ReversiPlay()
+        setting = ReversiSetting.ReversiSetting()
+        setting.mMode = 1
+        setting.mMasuCnt = 6
+        play.mSetting = setting
+        play.reset()
+        snapshots = []
+        for move in '31 43 54 53 44 45 24 55'.split():
+            snapshots.append(([row[:6] for row in play.mReversi.getmMasuSts()[:6]], play.mCurColor))
+            play.play(int(move[0]), int(move[1]))
+        for expected_board, expected_turn in reversed(snapshots):
+            play.undo()
+            self.assertEqual([row[:6] for row in play.mReversi.getmMasuSts()[:6]], expected_board)
+            self.assertEqual(play.mCurColor, expected_turn)
+        self.assertEqual(play.moves(), [])
+
+    def test_undo_state_survives_session_round_trip_and_reset_clears_it(self):
+        play = ReversiPlay.ReversiPlay()
+        setting = ReversiSetting.ReversiSetting()
+        setting.mMode = 1
+        setting.mMasuCnt = 6
+        play.mSetting = setting
+        play.reset()
+        play.play(1, 3)
+        play.undo()
+        self.assertTrue(play.undone)
+        restored = load_play(json.loads(json.dumps(dump_play(play))))
+        self.assertTrue(restored.undone)
+        restored.reset()
+        self.assertFalse(restored.undone)
+
+    def test_cpu_result_is_unranked_only_after_undo(self):
+        for undone, expected in ((False, (1, 2)), (True, (0, 0))):
+            play = ReversiPlay.ReversiPlay()
+            setting = ReversiSetting.ReversiSetting()
+            setting.mMode = 0
+            setting.mType = 2
+            setting.mPlayer = 1
+            setting.mMasuCnt = 6
+            play.mSetting = setting
+            play.reset()
+            recorder = FrontController.FrontController()
+            play.mDelegate = recorder
+            if undone:
+                random.seed(23)
+                play.play(1, 3)
+                play.undo()
+                self.assertTrue(play.undone)
+            play.reversiPlayEnd()
+            result = next(event for event in recorder.callbacks['funcs'].values()
+                          if event['func'] == 'GameResult')
+            self.assertEqual((result['param2'], result['param3']), expected)
+            message = next(event for event in recorder.callbacks['funcs'].values()
+                           if event['func'] == 'ViewMsgDlg')['param2']
+            self.assertEqual('戦績には数えません' in message, undone)
+
+    def test_end_animation_emits_empty_last_move_marker(self):
+        play = ReversiPlay.ReversiPlay()
+        setting = ReversiSetting.ReversiSetting()
+        setting.mMode = 1
+        setting.mEndAnim = 1
+        setting.mMasuCnt = 6
+        play.mSetting = setting
+        play.reset()
+        recorder = FrontController.FrontController()
+        play.mDelegate = recorder
+        play.reversiPlayEnd()
+        last_move = [event for event in recorder.callbacks['funcs'].values()
+                     if event['func'] == 'LastMove'][-1]
+        self.assertEqual((last_move['param1'], last_move['param2']), (-1, -1))
+
+    def test_cpu_second_player_initial_move_has_no_undo(self):
+        play = ReversiPlay.ReversiPlay()
+        setting = ReversiSetting.ReversiSetting()
+        setting.mMode = 0
+        setting.mType = 0
+        setting.mPlayer = 2
+        setting.mMasuCnt = 6
+        play.mSetting = setting
+        play.reset()
+        recorder = FrontController.FrontController()
+        play.mDelegate = recorder
+        self.assertEqual(len(play.moves()), 1)
+        play.sendMoves()
+        moves_event = next(event for event in recorder.callbacks['funcs'].values()
+                           if event['func'] == 'Moves')
+        self.assertEqual(moves_event['param2'], '')
+        play.undo()
+        self.assertEqual(len(play.moves()), 1)
+
+    def test_cpu_undo_replays_to_human_turn_and_replay_rejects_bad_inputs(self):
+        random.seed(23)
+        play = ReversiPlay.ReversiPlay()
+        setting = ReversiSetting.ReversiSetting()
+        setting.mMode = 0
+        setting.mType = 0
+        setting.mPlayer = 1
+        setting.mMasuCnt = 6
+        play.mSetting = setting
+        play.reset()
+        point = play.mReversi.getPoint(1, 0)
+        play.play(point.getY(), point.getX())
+        self.assertEqual(play.mReversi.getHistoryCnt(), 2)
+        play.undo()
+        self.assertEqual(play.mReversi.getHistoryCnt(), 0)
+        for bad_setting, moves in ((setting, [(0, 0)]), (setting, [(2, 4)])):
+            with self.assertRaises(ValueError):
+                ReversiPlay.ReversiPlay.replayReversiPlay(bad_setting, moves)
+        setting.mType = 3
+        with self.assertRaises(ValueError):
+            ReversiPlay.ReversiPlay.replayReversiPlay(setting, [])
+
+    def test_odd_board_replay_and_hard_analysis_runs_once(self):
+        setting = ReversiSetting.ReversiSetting()
+        setting.mMode = 1
+        setting.mType = 2
+        setting.mMasuCnt = 7
+        source = ReversiPlay.ReversiPlay()
+        source.mSetting = setting
+        source.reset()
+        point = next(source.mReversi.getPoint(i, j) for i in range(7) for j in range(7)
+                     if source.mReversi.getMasuStsEna(1, i, j))
+        moves = [(point.getY(), point.getX())]
+        game_type = type(source.mReversi)
+        original = game_type.AnalysisReversi
+        with patch.object(game_type, 'AnalysisReversi', autospec=True, side_effect=original) as analysis:
+            replayed = ReversiPlay.ReversiPlay.replayReversiPlay(setting, moves)
+        self.assertEqual(replayed.mReversi.getmMasuCnt(), 7)
+        self.assertEqual(replayed.moves(), moves)
+        self.assertEqual(analysis.call_count, 1)
+        replayed.undo()
+        self.assertEqual(replayed.moves(), [])
+        self.assertEqual(replayed.mReversi.getmMasuCnt(), 7)
+
+    def test_terminal_undo_preserves_state_and_resends_result(self):
+        play = ReversiPlay.ReversiPlay()
+        play.mSetting = ReversiSetting.ReversiSetting()
+        play.mSetting.mMode = 1
+        play.mSetting.mMasuCnt = 6
+        play.reset()
+        recorder = FrontController.FrontController()
+        play.mDelegate = recorder
+        play.mReversi.setMasuStsForcibly(1, 0, 0)
+        play.mGameEndSts = 1
+        play.reversiPlayEnd()
+        before = ([row[:6] for row in play.mReversi.getmMasuSts()[:6]], play.moves(), play.mGameEndSts)
+        recorder.callbacks['funcs'].clear()
+        play.undo()
+        self.assertEqual(([row[:6] for row in play.mReversi.getmMasuSts()[:6]], play.moves(), play.mGameEndSts), before)
+        events = list(recorder.callbacks['funcs'].values())
+        self.assertTrue(any(event['func'] == 'GameResult' for event in events))
+        moves_event = next(event for event in events if event['func'] == 'Moves')
+        self.assertEqual(moves_event['param2'], '')
+
     def test_cpu_games_match_with_json_round_trips(self):
         cases = [(6, strength, player) for strength in range(3) for player in (1, 2)]
         cases.append((8, 0, 1))
@@ -109,6 +290,38 @@ class SessionStateTests(TestCase):
                     for y in range(20) for x in range(20)}
         self.assertEqual({square for square, status in statuses.items() if status != 409}, set())
 
+    def test_resume_redraw_and_undo_commands(self):
+        client = Client()
+        start = client.post('/FrontController', {'func': 'setSetting', 'para': json.dumps(SETTING)})
+        self.assertEqual(start.status_code, 200)
+        client.post('/FrontController', {'func': 'reversiPlay', 'y': 2, 'x': 4})
+        resumed = client.post('/FrontController', {'func': 'resume', 'para': json.dumps(SETTING)})
+        self.assertEqual(resumed.status_code, 200)
+        self.assertTrue(any(call['func'] == 'LastMove' and call['param1'] == 2 and call['param2'] == 4
+                            for call in resumed.json()['callbacks']['funcs'].values()))
+        self.assertEqual(client.post('/FrontController', {'func': 'undo'}).status_code, 200)
+        self.assertEqual(client.post('/FrontController', {'func': 'redraw'}).status_code, 200)
+        self.assertEqual(Client().post('/FrontController', {'func': 'undo'}).status_code, 409)
+        self.assertEqual(Client().post('/FrontController', {'func': 'redraw'}).status_code, 409)
+
+    def test_resume_restarts_with_changed_setting_and_after_end(self):
+        client = Client()
+        client.post('/FrontController', {'func': 'setSetting', 'para': json.dumps(SETTING)})
+        client.post('/FrontController', {'func': 'reversiPlay', 'y': 2, 'x': 4})
+        changed = dict(SETTING, mAssist=0)
+        response = client.post('/FrontController', {'func': 'resume', 'para': json.dumps(changed)})
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(load_play(client.session['rvPlay']).moves(), [])
+
+        ended = load_play(client.session['rvPlay'])
+        ended.mGameEndSts = 1
+        session = client.session
+        session['rvPlay'] = dump_play(ended)
+        session.save()
+        response = client.post('/FrontController', {'func': 'resume', 'para': json.dumps(changed)})
+        self.assertEqual(response.status_code, 200)
+        self.assertFalse(load_play(client.session['rvPlay']).ended())
+
     def test_refused_command_starts_no_game(self):
         client = Client()
         for command in ({'func': 'reset'}, {'func': 'reversiPlay', 'y': 8, 'x': 9}, {'func': 'reset'}):
@@ -131,7 +344,7 @@ class SessionStateTests(TestCase):
         html = response.content.decode()
         self.assertIn('<div id="reversi"></div>', html)
         self.assertIn("dialect: 'legacy'", html)
-        self.assertIn('features: []', html)
+        self.assertIn("features: ['resume', 'redraw', 'undo', 'Moves', 'GameResult']", html)
         self.assertIn("storage: 'python'", html)
         self.assertIn("assets: '/static/reversi/'", html)
         token_match = re.search(r"'X-CSRFToken': '([^']+)'", html)
