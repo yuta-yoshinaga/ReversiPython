@@ -290,10 +290,160 @@ class SessionStateTests(TestCase):
             session = client.session
             session['rvPlay'] = broken
             session.save()
+            client.cookies.pop('reversi-game', None)
             self.assertEqual(client.post('/FrontController', {'func': 'reset'}).status_code, 409)
             response = client.post('/FrontController', {'func': 'setSetting', 'para': json.dumps(SETTING)})
             self.assertEqual(response.status_code, 200)
             self.assertEqual(client.session['rvPlay']['version'], 1)
+
+    def test_game_cookie_restores_a_lost_session_and_tracks_moves(self):
+        client = Client()
+        client.post('/FrontController', {'func': 'setSetting', 'para': json.dumps(SETTING)})
+        client.post('/FrontController', {'func': 'reversiPlay', 'y': 2, 'x': 4})
+        cookie = client.cookies['reversi-game'].value
+        client.cookies.pop('sessionid', None)
+        restored = client.post('/FrontController', {'func': 'reversiPlay', 'y': 2, 'x': 3})
+        self.assertEqual(restored.status_code, 200)
+        self.assertEqual(load_play(client.session['rvPlay']).moves(), [(2, 4), (2, 3)])
+        self.assertEqual(client.cookies['reversi-game'].value[:2], '2.')
+        self.assertNotEqual(cookie, client.cookies['reversi-game'].value)
+        self.assertEqual(client.post('/FrontController', {'func': 'undo'}).status_code, 200)
+        self.assertTrue(load_play(client.session['rvPlay']).undone)
+        client.cookies.pop('sessionid', None)
+        self.assertEqual(client.post('/FrontController', {'func': 'redraw'}).status_code, 200)
+        self.assertTrue(load_play(client.session['rvPlay']).undone)
+        self.assertEqual(client.post('/FrontController', {'func': 'resume', 'para': json.dumps(SETTING)}).status_code, 200)
+
+    def test_bad_game_cookies_are_conflicts(self):
+        valid = '2.1.2.1.1.1.0.8.0.24'
+        client = Client()
+        client.cookies['reversi-game'] = valid
+        self.assertEqual(client.post('/FrontController', {'func': 'redraw'}).status_code, 200)
+        malformed = [
+            'x' * 1000, '1.1.2.1.1.1.0.8.0.24', '2.1.2.1.1.1.0.8.0',
+            '2.1.2.1.1.1.0.8.0.24.0', '2.2.2.1.1.1.0.8.0.24',
+            '2.1.4.1.1.1.0.8.0.24', '2.1.2.3.1.1.0.8.0.24',
+            '2.1.2.1.2.1.0.8.0.24', '2.1.2.1.1.3.0.8.0.24',
+            '2.1.2.1.1.1.2.8.0.24', '2.1.2.1.1.1.0.5.0.24',
+            '2.1.2.1.1.1.0.21.0.24', '2.1.2.1.1.1.0.8.2.24',
+            '2.-1.2.1.1.1.0.8.0.24', '2.%EF%BC%91.2.1.1.1.0.8.0.24',
+            '2.1.2.1.1.1.0.8.0.2', '2.1.2.1.1.1.0.8.0.2A',
+            '2.1.2.1.1.1.0.8.0.2!',
+            '2.1.2.1.1.1.0.8.0.28', '2.1.2.1.1.1.0.8.0.25',
+            '2.1.2.1.1.1.0.8.0.22', '2.0.2.1.1.1.0.8.0.24', '',
+        ]
+        for value in malformed:
+            for command in ('redraw', 'undo', 'reset', 'reversiPlay'):
+                with self.subTest(value=value, command=command):
+                    client = Client()
+                    client.cookies['reversi-game'] = value
+                    response = client.post('/FrontController', {'func': command, 'y': 2, 'x': 4})
+                    self.assertEqual(response.status_code, 409)
+                    self.assertNotIn('reversi-game', response.cookies)
+        from .game_cookie import decode_game
+        with self.assertRaises(ValueError):
+            decode_game('2.１.2.1.1.1.0.8.0.24')
+
+    def test_cookie_rejects_a_sequence_that_already_ended(self):
+        play = ReversiPlay.ReversiPlay()
+        setting = ReversiSetting.ReversiSetting()
+        setting.mMode = 1
+        setting.mMasuCnt = 6
+        play.mSetting = setting
+        play.reset()
+        for _ in range(100):
+            if play.ended():
+                break
+            color = play.mCurColor
+            move = next(((y, x) for y in range(6) for x in range(6)
+                         if play.mReversi.getMasuStsEna(color, y, x)), (0, 0))
+            play.reversiPlay(*move)
+        self.assertTrue(play.ended())
+        moves = ''.join(f'{y}{x}' for y, x in play.moves())
+        from .game_cookie import decode_game
+        with self.assertRaises(ValueError):
+            decode_game(f'2.1.2.1.1.1.0.6.0.{moves}')
+        self.assertEqual(decode_game(f'2.1.2.1.1.1.0.6.0.{moves[:-2]}').moves(), play.moves()[:-1])
+
+    def test_game_cookie_attributes_and_session_precedence(self):
+        client = Client()
+        client.post('/FrontController', {'func': 'setSetting', 'para': json.dumps(SETTING)})
+        cookie = client.cookies['reversi-game']
+        self.assertEqual(cookie['path'], '/FrontController')
+        self.assertTrue(cookie['httponly'])
+        self.assertEqual(cookie['samesite'], 'Lax')
+        self.assertEqual(cookie['max-age'], 1209600)
+        session_moves = load_play(client.session['rvPlay']).moves()
+        client.cookies['reversi-game'] = 'bad'
+        self.assertEqual(client.post('/FrontController', {'func': 'redraw'}).status_code, 200)
+        self.assertEqual(load_play(client.session['rvPlay']).moves(), session_moves)
+
+    def test_cookie_size_on_a_twenty_by_twenty_endgame(self):
+        play = ReversiPlay.ReversiPlay()
+        setting = ReversiSetting.ReversiSetting()
+        setting.mMode = 1
+        setting.mMasuCnt = 20
+        play.mSetting = setting
+        play.reset()
+        while not play.ended() and len(play.moves()) < 320:
+            color = play.mCurColor
+            legal = next(((y, x) for y in range(20) for x in range(20)
+                          if play.mReversi.getMasuStsEna(color, y, x)), None)
+            play.play(*(legal if legal else (0, 0)))
+        from .game_cookie import decode_game, encode_game
+        cookie = encode_game(play)
+        self.assertTrue(any(y >= 16 for y, _ in play.moves()))
+        self.assertTrue(any(x >= 16 for _, x in play.moves()))
+        self.assertLessEqual(len(cookie), 1000)
+        restored = decode_game(cookie)
+        self.assertEqual(restored.moves(), play.moves())
+        self.assertEqual([[restored.mReversi.getMasuSts(y, x) for x in range(20)] for y in range(20)],
+                         [[play.mReversi.getMasuSts(y, x) for x in range(20)] for y in range(20)])
+        self.assertEqual(restored.mCurColor, play.mCurColor)
+
+    def test_game_cookie_round_trips_supported_board_sizes(self):
+        from .game_cookie import decode_game, encode_game
+        for size in (6, 7, 8, 16):
+            with self.subTest(size=size):
+                play = ReversiPlay.ReversiPlay()
+                setting = ReversiSetting.ReversiSetting()
+                setting.mMode = 1
+                setting.mMasuCnt = size
+                play.mSetting = setting
+                play.reset()
+                for _ in range(20):
+                    point = play.mReversi.getPoint(play.mCurColor, 0)
+                    play.play(point.getY(), point.getX())
+                self.assertEqual(len(play.moves()), 20)
+                cookie = encode_game(play)
+                restored = decode_game(cookie)
+                self.assertEqual(restored.moves(), play.moves())
+                self.assertEqual([[restored.mReversi.getMasuSts(y, x) for x in range(size)] for y in range(size)],
+                                 [[play.mReversi.getMasuSts(y, x) for x in range(size)] for y in range(size)])
+                self.assertEqual(restored.mCurColor, play.mCurColor)
+
+    def test_game_cookie_is_deleted_for_an_ended_game(self):
+        client = Client()
+        client.post('/FrontController', {'func': 'setSetting', 'para': json.dumps(SETTING)})
+        ended = load_play(client.session['rvPlay'])
+        ended.mGameEndSts = 1
+        session = client.session
+        session['rvPlay'] = dump_play(ended)
+        session.save()
+        response = client.post('/FrontController', {'func': 'redraw'})
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.cookies['reversi-game']['max-age'], 0)
+
+    def test_restored_move_uses_game_speed_intervals(self):
+        client = Client()
+        fast = dict(SETTING, mGameSpd=0, mPlayCpuInterVal=999, mPlayDrawInterVal=999)
+        client.post('/FrontController', {'func': 'setSetting', 'para': json.dumps(fast)})
+        client.cookies.pop('sessionid', None)
+        response = client.post('/FrontController', {'func': 'reversiPlay', 'y': 2, 'x': 4})
+        self.assertEqual(response.status_code, 200)
+        restored = load_play(client.session['rvPlay'])
+        self.assertEqual(restored.mSetting.mPlayCpuInterVal, 0)
+        self.assertEqual(restored.mSetting.mPlayDrawInterVal, 0)
 
     def test_every_move_without_a_saved_game_is_a_conflict(self):
         # Another client for each square: none of them has a game.
