@@ -2,8 +2,10 @@ from django.views.decorators.csrf import csrf_protect
 from django.shortcuts import render
 from django.http import Http404
 from django.http.response import JsonResponse
+from django.conf import settings
 from .model import ReversiPlay
 from .session_state import dump_play, load_play
+from .game_cookie import COOKIE_NAME, COOKIE_PATH, decode_game, encode_game
 from .setting_input import parse_int, parse_setting
 from . import FrontController
 
@@ -32,12 +34,15 @@ def frontController(request):
     except ValueError:
         return JsonResponse({'auth': '', 'callbacks': {}}, status=400)
     try:
-        rvPlay = load_play(request.session['rvPlay'])
-    except (KeyError, ValueError):
-        # A new game here would answer for the lost one, so let the page start it with setSetting.
-        if func in ('reversiPlay', 'reset', 'redraw', 'undo'):
-            return JsonResponse({'auth': '', 'callbacks': {}}, status=409)
-        rvPlay = ReversiPlay.ReversiPlay()
+        rvPlay = load_play(request.session.get('rvPlay'))
+    except ValueError:
+        try:
+            rvPlay = decode_game(request.COOKIES.get(COOKIE_NAME, ''))
+        except ValueError:
+            # A new game here would answer for the lost one, so let the page start it with setSetting.
+            if func in ('reversiPlay', 'reset', 'redraw', 'undo'):
+                return JsonResponse({'auth': '', 'callbacks': {}}, status=409)
+            rvPlay = ReversiPlay.ReversiPlay()
     # コールバック登録
     rvPlay.mDelegate = frc
 
@@ -52,6 +57,9 @@ def frontController(request):
         rvPlay.play(*move)
         resJson['auth'] = '[SUCCESS]'
     elif func == 'resume' or func == 'redraw':
+        if func == 'resume':
+            rvPlay.mSetting = setting
+            rvPlay.setSpeedIntervals()
         rvPlay.redraw()
         resJson['auth'] = '[SUCCESS]'
     elif func == 'undo':
@@ -60,4 +68,11 @@ def frontController(request):
 
     resJson['callbacks'] = frc.callbacks
     request.session['rvPlay'] = dump_play(rvPlay)
-    return JsonResponse(resJson)
+    response = JsonResponse(resJson)
+    if rvPlay.ended():
+        response.delete_cookie(COOKIE_NAME, path=COOKIE_PATH, samesite='Lax')
+    else:
+        response.set_cookie(COOKIE_NAME, encode_game(rvPlay), max_age=settings.SESSION_COOKIE_AGE,
+                            path=COOKIE_PATH, secure=settings.SESSION_COOKIE_SECURE,
+                            httponly=True, samesite='Lax')
+    return response

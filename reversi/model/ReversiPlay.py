@@ -597,6 +597,18 @@ class ReversiPlay:
 		self.execMessage(ReversiConst.ReversiConst.LC_MSG_CUR_COL, None)
 		self.execMessage(ReversiConst.ReversiConst.LC_MSG_CUR_STS, None)
 
+	def setSpeedIntervals(self):
+		speed = self.__mSetting.getmGameSpd()
+		if speed == ReversiConst.ReversiConst.DEF_GAME_SPD_FAST:
+			self.__mSetting.setmPlayDrawInterVal(ReversiConst.ReversiConst.DEF_GAME_SPD_FAST_VAL)
+			self.__mSetting.setmPlayCpuInterVal(ReversiConst.ReversiConst.DEF_GAME_SPD_FAST_VAL2)
+		elif speed == ReversiConst.ReversiConst.DEF_GAME_SPD_MID:
+			self.__mSetting.setmPlayDrawInterVal(ReversiConst.ReversiConst.DEF_GAME_SPD_MID_VAL)
+			self.__mSetting.setmPlayCpuInterVal(ReversiConst.ReversiConst.DEF_GAME_SPD_MID_VAL2)
+		else:
+			self.__mSetting.setmPlayDrawInterVal(ReversiConst.ReversiConst.DEF_GAME_SPD_SLOW_VAL)
+			self.__mSetting.setmPlayCpuInterVal(ReversiConst.ReversiConst.DEF_GAME_SPD_SLOW_VAL2)
+
 	############################################################################
 	#	@brief			リセット処理
 	#	@fn				reset(self)
@@ -607,15 +619,7 @@ class ReversiPlay:
 	#
 	############################################################################
 	def reset(self):
-		if (self.__mSetting.getmGameSpd() == ReversiConst.ReversiConst.DEF_GAME_SPD_FAST):
-			self.__mSetting.setmPlayDrawInterVal(ReversiConst.ReversiConst.DEF_GAME_SPD_FAST_VAL)		# 描画のインターバル(msec)
-			self.__mSetting.setmPlayCpuInterVal(ReversiConst.ReversiConst.DEF_GAME_SPD_FAST_VAL2)		# CPU対戦時のインターバル(msec)
-		elif (self.__mSetting.getmGameSpd() == ReversiConst.ReversiConst.DEF_GAME_SPD_MID):
-			self.__mSetting.setmPlayDrawInterVal(ReversiConst.ReversiConst.DEF_GAME_SPD_MID_VAL)		# 描画のインターバル(msec)
-			self.__mSetting.setmPlayCpuInterVal(ReversiConst.ReversiConst.DEF_GAME_SPD_MID_VAL2)		# CPU対戦時のインターバル(msec)
-		else:
-			self.__mSetting.setmPlayDrawInterVal(ReversiConst.ReversiConst.DEF_GAME_SPD_SLOW_VAL)		# 描画のインターバル(msec)
-			self.__mSetting.setmPlayCpuInterVal(ReversiConst.ReversiConst.DEF_GAME_SPD_SLOW_VAL2)		# CPU対戦時のインターバル(msec)
+		self.setSpeedIntervals()
 
 		self.__mCurColor = self.__mSetting.getmPlayer()
 		if (self.__mSetting.getmMode() == ReversiConst.ReversiConst.DEF_MODE_TWO): self.__mCurColor = ReversiConst.ReversiConst.REVERSI_STS_BLACK
