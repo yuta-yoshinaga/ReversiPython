@@ -100,6 +100,7 @@ Render では [render.yaml](render.yaml) の設定により、`develop` と `mas
 |---|---|
 | `./test.sh` | ゲームのロジックのテスト |
 | `SECRET_KEY=test python manage.py test reversi` | Django 側のテスト |
+| `python -m unittest discover -s e2e` | 画面のテスト（実ブラウザ）。事前に `python -m pip install -r requirements-e2e.txt` と `python -m playwright install chromium` が必要 |
 | `ruff check .` | 静的解析 |
 
 ほかのコマンドと開発の決まりは [CLAUDE.md](CLAUDE.md) にあります。変更は `develop` 向けの Pull Request で送ってください。

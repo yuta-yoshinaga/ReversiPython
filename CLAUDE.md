@@ -17,6 +17,7 @@ ReversiPython is a Django Reversi application. The browser sends commands to `/F
 ./test.sh ReversiPointTest                 # One suite
 python3 -m unittest scripts/test_run_tests.py  # Tests for scripts/run_tests.py
 PYTHON=<app venv>/bin/python scripts/smoke-app.sh  # Temporary-copy application smoke check
+python -m unittest discover -s e2e  # Browser tests; needs requirements-e2e.txt and playwright install chromium
 scripts/shared-page.sh check               # Verify the shared reversigo page assets
 ruff check .
 bash .claude/skills/coverage-gate/scripts/coverage-gate.sh  # Needs coverage; set PYTHON to use a venv
@@ -34,6 +35,7 @@ Outside development, settings require `SECRET_KEY` in the environment. Run Djang
 - The page is shared with reversigo. Do not edit `static/reversi/{js,css,images,fonts}` directly; fix it in reversigo, then run `scripts/shared-page.sh sync <tag>`. CI job Shared Page runs `scripts/shared-page.sh check`. The site-specific page is `templates/reversi/index.html`.
 - `templates/reversi/index.html` loads the browser code in `static/reversi/js/`. The JavaScript posts commands to `/FrontController`.
 - `reversi/urls.py` routes `/FrontController` to `reversi/views.py:frontController`.
+- Invalid input to `/FrontController` returns HTTP 400.
 - `frontController` loads `ReversiPlay` from the session or creates one when no readable game exists, then attaches `reversi/FrontController.py:FrontController` and dispatches the command. Without a readable game, `reversiPlay` and `reset` return 409 without saving a game; other commands can create one.
 - `reversi/model/ReversiPlay.py` runs game actions. Its delegate calls collect drawing and UI callbacks in `FrontController`.
 - `views.py` returns those callbacks as JSON; the browser JavaScript executes them.
