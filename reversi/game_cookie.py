@@ -8,6 +8,8 @@ from .model import ReversiPlay, ReversiSetting
 COOKIE_NAME = 'reversi-game'
 ## cookie を送るパス。
 COOKIE_PATH = '/FrontController'
+## cookie の期限の秒数。30 日。
+COOKIE_MAX_AGE = 30 * 24 * 60 * 60
 ## cookie の最大の長さ。設定に 64 文字、着手に 20x20 マス分の 2 文字ずつ。
 MAX_COOKIE_LENGTH = 64 + 2 * 20 * 20
 ## ピリオドで区切った項目の数。
