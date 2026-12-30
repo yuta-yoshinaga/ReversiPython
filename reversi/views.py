@@ -5,7 +5,7 @@ from django.http.response import JsonResponse
 from django.conf import settings
 from .model import ReversiPlay
 from .session_state import dump_play, load_play
-from .game_cookie import COOKIE_NAME, COOKIE_PATH, decode_game, encode_game
+from .game_cookie import COOKIE_NAME, COOKIE_PATH, COOKIE_MAX_AGE, decode_game, encode_game
 from .setting_input import parse_int, parse_setting
 from . import FrontController
 
@@ -74,7 +74,7 @@ def frontController(request):
     if rvPlay.ended():
         response.delete_cookie(COOKIE_NAME, path=COOKIE_PATH, samesite='Lax')
     else:
-        response.set_cookie(COOKIE_NAME, encode_game(rvPlay), max_age=settings.SESSION_COOKIE_AGE,
+        response.set_cookie(COOKIE_NAME, encode_game(rvPlay), max_age=COOKIE_MAX_AGE,
                             path=COOKIE_PATH, secure=settings.SESSION_COOKIE_SECURE,
                             httponly=True, samesite='Lax')
     return response

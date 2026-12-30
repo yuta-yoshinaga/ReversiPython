@@ -437,7 +437,8 @@ class SessionStateTests(TestCase):
         self.assertEqual(cookie['path'], '/FrontController')
         self.assertTrue(cookie['httponly'])
         self.assertEqual(cookie['samesite'], 'Lax')
-        self.assertEqual(cookie['max-age'], 1209600)
+        self.assertEqual(cookie['max-age'], 2592000)
+        self.assertEqual(client.cookies['sessionid']['max-age'], 1209600)
         session_moves = load_play(client.session['rvPlay']).moves()
         client.cookies['reversi-game'] = 'bad'
         self.assertEqual(client.post('/FrontController', {'func': 'redraw'}).status_code, 200)
@@ -658,6 +659,21 @@ class SessionStateTests(TestCase):
         posted = client.post('/FrontController', {'func': 'setSetting', 'para': json.dumps(SETTING)},
                              HTTP_X_CSRFTOKEN=token_match.group(1))
         self.assertEqual(posted.status_code, 200)
+
+    @override_settings(STORAGES={'default': {'BACKEND': 'django.core.files.storage.FileSystemStorage'},
+                                  'staticfiles': {'BACKEND': 'django.contrib.staticfiles.storage.StaticFilesStorage'}})
+    def test_index_has_social_metadata_and_manifest(self):
+        html = Client().get('/').content.decode()
+        for tag in (
+                '<meta property="og:type" content="website">',
+                '<meta property="og:title" content="Reversi">',
+                '<meta property="og:description" content="CPU や友だちと遊べるリバーシ。強さ、盤の大きさ、色を選べます。">',
+                '<meta property="og:image" content="https://reversipython.onrender.com/static/reversi/images/preview.png">',
+                '<meta name="twitter:card" content="summary_large_image">',
+                '<link rel="manifest" href="/static/manifest.json">',
+        ):
+            with self.subTest(tag=tag):
+                self.assertIn(tag, html)
 
     def test_set_setting_alone_draws_all_64_initial_squares_and_four_stones(self):
         response = Client().post('/FrontController', {'func': 'setSetting', 'para': json.dumps(SETTING)})

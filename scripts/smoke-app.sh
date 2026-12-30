@@ -67,9 +67,15 @@ class StaticReferences(HTMLParser):
     def __init__(self):
         super().__init__()
         self.urls = []
+        self.manifest_url = None
+        self.og_image = None
 
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
+        if tag == 'link' and attrs.get('rel') == 'manifest':
+            self.manifest_url = attrs.get('href')
+        if tag == 'meta' and attrs.get('property') == 'og:image':
+            self.og_image = attrs.get('content')
         for key in ('src', 'href'):
             value = attrs.get(key, '')
             if '/static/' in value:
@@ -86,6 +92,10 @@ try:
     parser.feed(html)
     if not parser.urls:
         raise RuntimeError('page contains no /static/ src or href')
+    if not parser.manifest_url:
+        raise RuntimeError('page contains no manifest link')
+    if not parser.og_image:
+        raise RuntimeError('page contains no og:image')
     for url in parser.urls:
         with opener.open(url, timeout=5) as response:
             if response.status != 200:
@@ -93,6 +103,32 @@ try:
             content_type = response.headers.get('Content-Type', '').lower()
             if content_type.startswith('text/html'):
                 raise RuntimeError('{} returned HTML instead of a static asset'.format(url))
+    manifest_url = urllib.parse.urljoin(base + '/', parser.manifest_url)
+    with opener.open(manifest_url, timeout=5) as response:
+        manifest = json.loads(response.read().decode('utf-8'))
+    start_url = urllib.parse.urljoin(manifest_url, manifest.get('start_url', ''))
+    with opener.open(start_url, timeout=5) as response:
+        if response.status != 200:
+            raise RuntimeError('{} returned {}'.format(start_url, response.status))
+    icons = manifest.get('icons')
+    if not icons:
+        raise RuntimeError('manifest contains no icons')
+    for icon in icons:
+        icon_url = urllib.parse.urljoin(manifest_url, icon.get('src', ''))
+        with opener.open(icon_url, timeout=5) as response:
+            if response.status != 200:
+                raise RuntimeError('{} returned {}'.format(icon_url, response.status))
+            if not response.headers.get('Content-Type', '').lower().startswith('image/png'):
+                raise RuntimeError('{} did not return image/png'.format(icon_url))
+    og_image = urllib.parse.urlparse(parser.og_image)
+    if og_image.scheme != 'https' or not og_image.netloc:
+        raise RuntimeError('og:image is not an absolute HTTPS URL')
+    og_image_url = urllib.parse.urljoin(base + '/', og_image.path)
+    with opener.open(og_image_url, timeout=5) as response:
+        if response.status != 200:
+            raise RuntimeError('{} returned {}'.format(og_image_url, response.status))
+        if not response.headers.get('Content-Type', '').lower().startswith('image/png'):
+            raise RuntimeError('{} did not return image/png'.format(og_image_url))
     for path in ('/static/reversi/css/theme/Cerulean/bootstrap.min.css',
                  '/static/reversi/css/theme/fonts/glyphicons-halflings-regular.woff2'):
         url = base + path
