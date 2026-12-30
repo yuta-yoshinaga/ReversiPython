@@ -1,4 +1,4 @@
-# reversipython follows master; reversipython-dev follows develop.
+# reversipython follows master. Render reads this file from develop.
 # buildFilter lists every file the site is built from or runs. A change to any other file does not deploy.
 services:
   - type: web
@@ -32,37 +32,5 @@ services:
       - key: CSRF_TRUSTED_ORIGINS
         fromService:
           name: reversipython
-          type: web
-          envVarKey: RENDER_EXTERNAL_URL
-  - type: web
-    name: reversipython-dev
-    runtime: python
-    plan: free
-    region: oregon
-    branch: develop
-    autoDeployTrigger: commit
-    buildFilter:
-      paths:
-        - requirements.txt
-        - .python-version
-        - manage.py
-        - wsgi.py
-        - gunicorn.conf.py
-        - reversi/**
-        - reversiPython/**
-        - static/**
-        - templates/**
-      ignoredPaths:
-        - reversi/test/**
-        - reversi/tests.py
-    healthCheckPath: /
-    buildCommand: pip install -r requirements.txt && python manage.py collectstatic --noinput
-    startCommand: python manage.py migrate --noinput && gunicorn wsgi --bind 0.0.0.0:$PORT
-    envVars:
-      - key: SECRET_KEY
-        generateValue: true
-      - key: CSRF_TRUSTED_ORIGINS
-        fromService:
-          name: reversipython-dev
           type: web
           envVarKey: RENDER_EXTERNAL_URL

@@ -68,7 +68,7 @@ python manage.py migrate
 gunicorn wsgi --bind 0.0.0.0:8000
 ```
 
-Render では [render.yaml](render.yaml) の設定により、`develop` と `master` に、サイトで使うファイルの変更が入ると、各環境へ自動でデプロイされます。
+Render では [render.yaml](render.yaml) の設定により、`master` に、サイトで使うファイルの変更が入ると、本番環境へ自動でデプロイされます。
 
 ## 仕組み
 
@@ -109,7 +109,7 @@ Render では [render.yaml](render.yaml) の設定により、`develop` と `mas
 
 | ブランチ | 反映先 |
 |---|---|
-| `develop` | [開発環境](https://reversipython-dev.onrender.com/) |
+| `develop` | [API ドキュメント](https://yuta-yoshinaga.github.io/ReversiPython/) |
 | `master` | [本番環境](https://reversipython.onrender.com/)。[Release](https://github.com/yuta-yoshinaga/ReversiPython/releases) も作られます |
 
 依存関係と画面の更新は自動で Pull Request になります。ライブラリの小さな更新は CI が通れば自動でマージされ、ほかは人がマージします。詳しくは [CLAUDE.md](CLAUDE.md) を見てください。
