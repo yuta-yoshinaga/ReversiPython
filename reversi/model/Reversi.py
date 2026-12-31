@@ -960,7 +960,7 @@ class Reversi:
 	############################################################################
 	def getMasuSts(self, y, x):
 		ret = -1
-		if (self.checkPara(y,0,self.__mMasuCnt) == 0 and self.checkPara(x,0,self.__mMasuCnt) == 0):
+		if (self.checkPara(y,0,self.__mMasuCnt - 1) == 0 and self.checkPara(x,0,self.__mMasuCnt - 1) == 0):
 			ret = self.__mMasuSts[y][x]
 		return ret
 
@@ -977,7 +977,7 @@ class Reversi:
 	############################################################################
 	def getMasuStsOld(self, y, x):
 		ret = -1
-		if (self.checkPara(y, 0, self.__mMasuCnt) == 0 and self.checkPara(x, 0, self.__mMasuCnt) == 0) :
+		if (self.checkPara(y, 0, self.__mMasuCnt - 1) == 0 and self.checkPara(x, 0, self.__mMasuCnt - 1) == 0) :
 			ret = self.__mMasuStsOld[y][x]
 		return ret
 
@@ -995,7 +995,7 @@ class Reversi:
 	############################################################################
 	def getMasuStsEna(self, color, y, x):
 		ret = 0
-		if (self.checkPara(y,0,self.__mMasuCnt) == 0 and self.checkPara(x,0,self.__mMasuCnt) == 0):
+		if (self.checkPara(y,0,self.__mMasuCnt - 1) == 0 and self.checkPara(x,0,self.__mMasuCnt - 1) == 0):
 			if (color == ReversiConst.ReversiConst.REVERSI_STS_BLACK):
 				ret = self.__mMasuStsEnaB[y][x]
 			else:
@@ -1016,7 +1016,7 @@ class Reversi:
 	############################################################################
 	def getMasuStsCnt(self, color, y, x):
 		ret = -1
-		if (self.checkPara(y,0,self.__mMasuCnt) == 0 and self.checkPara(x,0,self.__mMasuCnt) == 0):
+		if (self.checkPara(y,0,self.__mMasuCnt - 1) == 0 and self.checkPara(x,0,self.__mMasuCnt - 1) == 0):
 			if(color == ReversiConst.ReversiConst.REVERSI_STS_BLACK):
 				ret = self.__mMasuStsCntB[y][x]
 			else:
@@ -1145,7 +1145,7 @@ class Reversi:
 	############################################################################
 	def getPoint(self, color, num):
 		ret = None
-		if(self.checkPara(num,0,(self.__mMasuCnt * self.__mMasuCnt)) == 0):
+		if(self.checkPara(num,0,(self.__mMasuCnt * self.__mMasuCnt) - 1) == 0):
 			if(color == ReversiConst.ReversiConst.REVERSI_STS_BLACK):
 				ret = self.__mMasuPointB[num]
 			else:
@@ -1201,7 +1201,7 @@ class Reversi:
 	############################################################################
 	def getHistory(self, num):
 		ret = None
-		if (self.checkPara(num,0,(self.__mMasuCnt * self.__mMasuCnt)) == 0):
+		if (self.checkPara(num,0,(self.__mMasuCnt * self.__mMasuCnt) - 1) == 0):
 			ret = self.__mMasuHist[num]
 		return ret
 

@@ -15,7 +15,7 @@ EXPECTED = {
     "ReversiHistoryTest": 3,
     "ReversiSettingTest": 17,
     "ReversiPlayTest": 22,
-    "ReversiTest": 36,
+    "ReversiTest": 41,
     "ReversiSearchTest": 6,
 }
 TIMEOUT = 60

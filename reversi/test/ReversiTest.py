@@ -345,6 +345,67 @@ class ReversiTest:
         else:
             print("TEST CASE44 NG " + str(ret))
 
+    def test_case46(self):
+        tgt = Reversi.Reversi(20, 20)
+        colors = (ReversiConst.ReversiConst.REVERSI_STS_BLACK, ReversiConst.ReversiConst.REVERSI_STS_WHITE)
+        results = []
+        for y, x in ((20, 0), (0, 20), (20, 20), (-1, 0), (0, -1)):
+            calls = (lambda: tgt.getMasuSts(y, x), lambda: tgt.getMasuStsOld(y, x),
+                     lambda: tgt.getMasuStsEna(colors[0], y, x),
+                     lambda: tgt.getMasuStsCnt(colors[0], y, x),
+                     lambda: tgt.setMasuSts(colors[0], y, x),
+                     lambda: tgt.setMasuSts(colors[1], y, x))
+            expected = (-1, -1, 0, -1, -1, -1)
+            actual = []
+            for call in calls:
+                try:
+                    actual.append(call())
+                except Exception as exc:
+                    actual.append(str(exc))
+            results.append(tuple(actual) == expected)
+        if all(results): print("TEST CASE46 OK")
+        else: print("TEST CASE46 NG " + str(results))
+
+    def test_case47(self):
+        tgt = Reversi.Reversi(20, 20)
+        color = ReversiConst.ReversiConst.REVERSI_STS_WHITE
+        ret = tgt.setMasuStsForcibly(color, 19, 19)
+        actual = (ret, tgt.getMasuSts(19, 19), tgt.getMasuStsOld(19, 19), tgt.getMasuStsCnt(ReversiConst.ReversiConst.REVERSI_STS_BLACK, 19, 19))
+        expected = (0, color, 0, 0)
+        if actual == expected: print("TEST CASE47 OK")
+        else: print("TEST CASE47 NG " + str(actual))
+
+    def test_case48(self):
+        tgt = Reversi.Reversi(20, 20)
+        colors = (ReversiConst.ReversiConst.REVERSI_STS_BLACK, ReversiConst.ReversiConst.REVERSI_STS_WHITE)
+        try:
+            actual = (tgt.getPoint(colors[0], 399) is not None, tgt.getPoint(colors[1], 399) is not None, tgt.getHistory(399) is not None, tgt.getPoint(colors[0], 400), tgt.getPoint(colors[1], 400), tgt.getHistory(400), tgt.getPoint(colors[0], -1), tgt.getPoint(colors[1], -1), tgt.getHistory(-1))
+        except Exception as exc:
+            actual = str(exc)
+        expected = (True, True, True, None, None, None, None, None, None)
+        if actual == expected: print("TEST CASE48 OK")
+        else: print("TEST CASE48 NG " + str(actual))
+
+    def test_case49(self):
+        tgt = Reversi.Reversi(10, 20)
+        color = ReversiConst.ReversiConst.REVERSI_STS_BLACK
+        ena = tgt.getMasuStsEna(color, 6, 4)
+        tgt.setMasuCnt(6)
+        try:
+            actual = (ena != 0, tgt.setMasuSts(color, 6, 4), tgt.getHistoryCnt())
+        except Exception as exc:
+            actual = (ena != 0, str(exc), tgt.getHistoryCnt())
+        expected = (True, -1, 0)
+        if actual == expected: print("TEST CASE49 OK")
+        else: print("TEST CASE49 NG " + str(actual))
+
+    def test_case50(self):
+        tgt = Reversi.Reversi(8, 20)
+        actual = (tgt.setMasuCnt(20), tgt.setMasuCnt(21), tgt.mMasuCnt)
+        expected = (0, -1, 20)
+        if actual == expected: print("TEST CASE50 OK")
+        else: print("TEST CASE50 NG " + str(actual))
+
 obj = ReversiTest()
 obj.test_case1()
 obj.test_case2()
@@ -382,3 +443,8 @@ obj.test_case42()
 obj.test_case43()
 obj.test_case44()
 obj.test_case45()
+obj.test_case46()
+obj.test_case47()
+obj.test_case48()
+obj.test_case49()
+obj.test_case50()

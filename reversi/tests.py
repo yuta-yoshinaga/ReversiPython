@@ -880,6 +880,22 @@ class RoutingAndCsrfTests(TestCase):
         self.assertTrue(any(call.get('param2') == 'そのマスには置けません。' for call in callbacks))
         self.assertEqual(client.session['rvPlay'], saved)
 
+    def test_out_of_board_moves_do_not_draw_or_change_game_cookie(self):
+        for size in (6, 8, 20):
+            with self.subTest(size=size):
+                client = Client()
+                setting = {**SETTING, 'mMasuCnt': size}
+                client.post('/FrontController', {'func': 'setSetting', 'para': json.dumps(setting)})
+                cookie = client.cookies['reversi-game'].value
+                for y, x in ((size, 0), (0, size), (size, size)):
+                    with self.subTest(y=y, x=x):
+                        response = client.post('/FrontController', {'func': 'reversiPlay', 'y': y, 'x': x})
+                        self.assertEqual(response.status_code, 200)
+                        funcs = response.json()['callbacks']['funcs'].values()
+                        self.assertTrue(any(call.get('param2') == 'そのマスには置けません。' for call in funcs))
+                        self.assertFalse(any(call.get('func') == 'DrawSingle' for call in funcs))
+                        self.assertEqual(client.cookies['reversi-game'].value, cookie)
+
     def test_csrf_rejects_untrusted_origin_and_accepts_trusted_origin(self):
         client = Client(enforce_csrf_checks=True)
         client.get('/')
