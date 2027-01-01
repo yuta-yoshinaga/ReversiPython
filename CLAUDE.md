@@ -19,7 +19,7 @@ python3 -m unittest scripts/test_run_tests.py  # Tests for scripts/run_tests.py
 PYTHON=<app venv>/bin/python scripts/smoke-app.sh  # Temporary-copy application smoke check
 python -m unittest discover -s e2e  # Browser tests; needs requirements-e2e.txt and playwright install chromium
 scripts/shared-page.sh check               # Verify the shared reversigo page assets
-scripts/shared-hooks.sh check              # Compare the shared hooks with the go_trumpcards commit they came from
+scripts/shared-hooks.sh check              # Compare the shared hooks with the repo-standards commit they came from
 ruff check .
 bash .claude/skills/coverage-gate/scripts/coverage-gate.sh  # Needs coverage; set PYTHON to use a venv
 for t in .claude/hooks/*.test.sh; do bash "$t" || echo "FAIL $t"; done  # Run after editing .claude/
@@ -42,7 +42,7 @@ Outside development, settings require `SECRET_KEY` in the environment. Run Djang
 - `views.py` returns those callbacks as JSON; the browser JavaScript executes them.
 - `reversi/model/` contains board, play, setting, and history logic. CPU search uses a fixed work budget, and ties are random.
 - `reversi/session_state.py` stores version 2 settings, colored moves, the board, and play flags as compact JSON; restore loads the board directly and rebuilds derived board data.
-- The agent safety hooks listed in `.claude/hooks/shared-hooks.manifest` are copies from [go_trumpcards](https://github.com/yuta-yoshinaga/go_trumpcards). Fix them there, not here. `scripts/shared-hooks.conf` names the commit; to move to another commit on its `develop` branch, run `scripts/shared-hooks.sh sync <40-digit SHA>` and read the diff. CI job Hook Tests fails when a copy differs. Put checks that only this repository needs in a separate hook, such as `python-ruff-guard.sh`.
+- The agent safety hooks listed in `.claude/hooks/shared-hooks.manifest` are copies from [repo-standards](https://github.com/yuta-yoshinaga/repo-standards). Fix them there, not here. `scripts/shared-hooks.conf` names the commit; to move to another commit on its `main` branch, run `scripts/shared-hooks.sh sync <40-digit SHA>` and read the diff. CI job Hook Tests fails when a copy differs. Put checks that only this repository needs in a separate hook, such as `python-ruff-guard.sh`.
 
 ## Testing
 
