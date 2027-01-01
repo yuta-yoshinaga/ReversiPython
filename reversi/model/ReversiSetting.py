@@ -12,7 +12,7 @@
 #
 ################################################################################
 
-from . import ReversiConst
+from .ReversiConst import ReversiConst
 
 ################################################################################
 #	@class		ReversiSetting
@@ -444,25 +444,25 @@ class ReversiSetting:
     ############################################################################
     def reset(self):
         ## 対戦の種類（0: CPU 戦、1: 二人対戦）。
-        self.__mMode = ReversiConst.ReversiConst.DEF_MODE_ONE
+        self.__mMode = ReversiConst.DEF_MODE_ONE
         ## CPU の強さ（0: 弱い、1: 普通、2: 強い、3: やや強い）。
-        self.__mType = ReversiConst.ReversiConst.DEF_TYPE_HARD
+        self.__mType = ReversiConst.DEF_TYPE_HARD
         ## プレイヤーの色（1: 黒、2: 白）。
-        self.__mPlayer = ReversiConst.ReversiConst.REVERSI_STS_BLACK
+        self.__mPlayer = ReversiConst.REVERSI_STS_BLACK
         ## 置ける場所を表示するか（0: しない、1: する）。
-        self.__mAssist = ReversiConst.ReversiConst.DEF_ASSIST_ON
+        self.__mAssist = ReversiConst.DEF_ASSIST_ON
         ## ゲームの速さ（0: 早い、1: 普通、2: 遅い）。
-        self.__mGameSpd = ReversiConst.ReversiConst.DEF_GAME_SPD_MID
+        self.__mGameSpd = ReversiConst.DEF_GAME_SPD_MID
         ## 終了アニメーション（0: なし、1: あり）。
-        self.__mEndAnim = ReversiConst.ReversiConst.DEF_END_ANIM_ON
+        self.__mEndAnim = ReversiConst.DEF_END_ANIM_ON
         ## 盤の大きさのメニューで選んだ番号。
-        self.__mMasuCntMenu = ReversiConst.ReversiConst.DEF_MASU_CNT_8
+        self.__mMasuCntMenu = ReversiConst.DEF_MASU_CNT_8
         ## 縦横のマス数。
-        self.__mMasuCnt = ReversiConst.ReversiConst.DEF_MASU_CNT_8_VAL
+        self.__mMasuCnt = ReversiConst.DEF_MASU_CNT_8_VAL
         ## CPU が打つ前に待つ時間（ミリ秒）。
-        self.__mPlayCpuInterVal = ReversiConst.ReversiConst.DEF_GAME_SPD_MID_VAL2
+        self.__mPlayCpuInterVal = ReversiConst.DEF_GAME_SPD_MID_VAL2
         ## 石を 1 つ描くごとに待つ時間（ミリ秒）。
-        self.__mPlayDrawInterVal = ReversiConst.ReversiConst.DEF_GAME_SPD_MID_VAL
+        self.__mPlayDrawInterVal = ReversiConst.DEF_GAME_SPD_MID_VAL
         ## 終了アニメーションで石を 1 つ描くごとに待つ時間（ミリ秒）。
         self.__mEndDrawInterVal = 100
         ## 終了アニメーションで、盤面を消し始める前に待つ時間（ミリ秒）。

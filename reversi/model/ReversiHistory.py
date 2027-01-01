@@ -12,7 +12,7 @@
 #
 ################################################################################
 
-from . import ReversiPoint
+from .ReversiPoint import ReversiPoint
 
 ################################################################################
 #	@class		ReversiHistory
@@ -32,7 +32,7 @@ class ReversiHistory:
     ############################################################################
     def __init__(self):
         ## 着手した座標。
-        self.__point = ReversiPoint.ReversiPoint()
+        self.__point: ReversiPoint = ReversiPoint()
         ## 置いた石の色。
         self.__color = 0
         self.reset()

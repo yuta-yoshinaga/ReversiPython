@@ -13,11 +13,11 @@
 ################################################################################
 
 import random
-from . import Reversi
-from . import ReversiSetting
-from . import ReversiConst
-from . import ReversiPoint
-from . import ReversiSearch
+from .Reversi import Reversi
+from .ReversiSetting import ReversiSetting
+from .ReversiConst import ReversiConst
+from .ReversiPoint import ReversiPoint
+from .ReversiSearch import ReversiSearch, cpu_budget, level_budget
 
 ################################################################################
 #	@class		ReversiPlay
@@ -36,16 +36,16 @@ class ReversiPlay:
 	############################################################################
 	def __init__(self):
 		## 盤面。
-		self.__mReversi	= Reversi.Reversi(ReversiConst.ReversiConst.DEF_MASU_CNT_MAX_VAL, ReversiConst.ReversiConst.DEF_MASU_CNT_MAX_VAL)
+		self.__mReversi: Reversi = Reversi(ReversiConst.DEF_MASU_CNT_MAX_VAL, ReversiConst.DEF_MASU_CNT_MAX_VAL)
 		## 対局の設定。
-		self.__mSetting	= ReversiSetting.ReversiSetting()
+		self.__mSetting: ReversiSetting = ReversiSetting()
 		## CPU が手を選ぶときの候補の座標（角の隣ではないマス）。
-		self.__mCpu		= [0 for i in range(ReversiConst.ReversiConst.DEF_MASU_CNT_MAX_VAL * ReversiConst.ReversiConst.DEF_MASU_CNT_MAX_VAL)]
+		self.__mCpu		= [0 for i in range(ReversiConst.DEF_MASU_CNT_MAX_VAL * ReversiConst.DEF_MASU_CNT_MAX_VAL)]
 		## CPU が手を選ぶときの候補の座標（角の隣のマス）。
-		self.__mEdge	= [0 for i in range(ReversiConst.ReversiConst.DEF_MASU_CNT_MAX_VAL * ReversiConst.ReversiConst.DEF_MASU_CNT_MAX_VAL)]
-		for i in range(ReversiConst.ReversiConst.DEF_MASU_CNT_MAX_VAL * ReversiConst.ReversiConst.DEF_MASU_CNT_MAX_VAL):
-			self.__mCpu[i]	= ReversiPoint.ReversiPoint()
-			self.__mEdge[i]	= ReversiPoint.ReversiPoint()
+		self.__mEdge	= [0 for i in range(ReversiConst.DEF_MASU_CNT_MAX_VAL * ReversiConst.DEF_MASU_CNT_MAX_VAL)]
+		for i in range(ReversiConst.DEF_MASU_CNT_MAX_VAL * ReversiConst.DEF_MASU_CNT_MAX_VAL):
+			self.__mCpu[i]	= ReversiPoint()
+			self.__mEdge[i]	= ReversiPoint()
 
 		## いま打つ色（0: 対局前、1: 黒、2: 白）。
 		self.__mCurColor	= 0
@@ -279,21 +279,21 @@ class ReversiPlay:
 		self.__mPlayLock = 1
 		if (self.mReversi.getColorEna(self.__mCurColor) == 0):
 			if (self.mReversi.setMasuSts(self.__mCurColor, y, x) == 0):
-				if (self.__mSetting.getmAssist() == ReversiConst.ReversiConst.DEF_ASSIST_ON):
+				if (self.__mSetting.getmAssist() == ReversiConst.DEF_ASSIST_ON):
 					# *** メッセージ送信 ***
-					self.execMessage(ReversiConst.ReversiConst.LC_MSG_ERASE_INFO_ALL, None)
+					self.execMessage(ReversiConst.LC_MSG_ERASE_INFO_ALL, None)
 
 				self.sendDrawMsg(y, x)																# 描画
 				self.sendLastMove()
-				self.drawUpdate(ReversiConst.ReversiConst.DEF_ASSIST_OFF)							# その他コマ描画
+				self.drawUpdate(ReversiConst.DEF_ASSIST_OFF)							# その他コマ描画
 				if (self.__mReversi.getGameEndSts() == 0):
-					if (tmpCol == ReversiConst.ReversiConst.REVERSI_STS_BLACK):
-						tmpCol = ReversiConst.ReversiConst.REVERSI_STS_WHITE
+					if (tmpCol == ReversiConst.REVERSI_STS_BLACK):
+						tmpCol = ReversiConst.REVERSI_STS_WHITE
 					else:
-						tmpCol = ReversiConst.ReversiConst.REVERSI_STS_BLACK
+						tmpCol = ReversiConst.REVERSI_STS_BLACK
 
 					if (self.__mReversi.getColorEna(tmpCol) == 0):
-						if (self.__mSetting.getmMode() == ReversiConst.ReversiConst.DEF_MODE_ONE):	# CPU対戦
+						if (self.__mSetting.getmMode() == ReversiConst.DEF_MODE_ONE):	# CPU対戦
 							cpuEna = 1
 						else:																		# 二人対戦
 							self.__mCurColor = tmpCol
@@ -311,13 +311,13 @@ class ReversiPlay:
 				self.ViewMsgDlgLocal('エラー', 'そのマスには置けません。')
 		else:
 			if (self.__mReversi.getGameEndSts() == 0):
-				if (tmpCol == ReversiConst.ReversiConst.REVERSI_STS_BLACK):
-					tmpCol = ReversiConst.ReversiConst.REVERSI_STS_WHITE
+				if (tmpCol == ReversiConst.REVERSI_STS_BLACK):
+					tmpCol = ReversiConst.REVERSI_STS_WHITE
 				else:
-					tmpCol = ReversiConst.ReversiConst.REVERSI_STS_BLACK
+					tmpCol = ReversiConst.REVERSI_STS_BLACK
 
 				if (self.__mReversi.getColorEna(tmpCol) == 0):
-					if (self.__mSetting.getmMode() == ReversiConst.ReversiConst.DEF_MODE_ONE):		# CPU対戦
+					if (self.__mSetting.getmMode() == ReversiConst.DEF_MODE_ONE):		# CPU対戦
 						update = 1
 						cpuEna = 1
 					else:																			# 二人対戦
@@ -330,9 +330,9 @@ class ReversiPlay:
 				# *** ゲーム終了メッセージ ***
 				self.reversiPlayEnd()
 
-		if (passFlag == 1 and self.__mSetting.getmAssist() == ReversiConst.ReversiConst.DEF_ASSIST_ON):
+		if (passFlag == 1 and self.__mSetting.getmAssist() == ReversiConst.DEF_ASSIST_ON):
 			# *** 同じプレイヤーが続けて打つので、置ける場所を描き直す ***
-			self.execMessage(ReversiConst.ReversiConst.LC_MSG_DRAW_INFO_ALL, None)
+			self.execMessage(ReversiConst.LC_MSG_DRAW_INFO_ALL, None)
 
 		if (update == 1):
 			waitTime = 0
@@ -391,11 +391,11 @@ class ReversiPlay:
 			self.WaitLocal(waitTime)
 			self.sendResult()
 
-			if (self.__mSetting.getmEndAnim() == ReversiConst.ReversiConst.DEF_END_ANIM_ON):
+			if (self.__mSetting.getmEndAnim() == ReversiConst.DEF_END_ANIM_ON):
 				# *** メッセージ送信 ***
-				self.execMessage(ReversiConst.ReversiConst.LC_MSG_CUR_COL, None)
+				self.execMessage(ReversiConst.LC_MSG_CUR_COL, None)
 				# *** メッセージ送信 ***
-				self.execMessage(ReversiConst.ReversiConst.LC_MSG_CUR_STS, None)
+				self.execMessage(ReversiConst.LC_MSG_CUR_STS, None)
 
 	############################################################################
 	#	@brief			リバーシプレイパス
@@ -409,13 +409,13 @@ class ReversiPlay:
 	############################################################################
 	def reversiPlayPass(self, color):
 		# *** パスメッセージ ***
-		if (self.__mSetting.getmMode() == ReversiConst.ReversiConst.DEF_MODE_ONE):
+		if (self.__mSetting.getmMode() == ReversiConst.DEF_MODE_ONE):
 			if (color == self.__mCurColor):
 				self.ViewMsgDlgLocal('', 'あなたはパスです。')
 			else:
 				self.ViewMsgDlgLocal('', 'CPUはパスです。')
 		else:
-			if (color == ReversiConst.ReversiConst.REVERSI_STS_BLACK):
+			if (color == ReversiConst.REVERSI_STS_BLACK):
 				self.ViewMsgDlgLocal('', 'プレイヤー1はパスです。')
 			else:
 				self.ViewMsgDlgLocal('', 'プレイヤー2はパスです。')
@@ -441,14 +441,14 @@ class ReversiPlay:
 			if (cpuEna == 1):
 				cpuEna = 0
 				# *** CPU対戦 ***
-				if self.__mSetting.getmType() in (ReversiConst.ReversiConst.DEF_TYPE_HARD,
-						ReversiConst.ReversiConst.DEF_TYPE_FAIR):
+				if self.__mSetting.getmType() in (ReversiConst.DEF_TYPE_HARD,
+						ReversiConst.DEF_TYPE_FAIR):
 					size = self.__mSetting.getmMasuCnt()
 					flat_board = [self.__mReversi.getMasuSts(y, x)
 						for y in range(size) for x in range(size)]
-					budget = ReversiSearch.level_budget(
-						self.__mSetting.getmType(), size, ReversiSearch.cpu_budget(move_index))
-					choices = ReversiSearch.ReversiSearch(flat_board, size, budget).best(color)
+					budget = level_budget(
+						self.__mSetting.getmType(), size, cpu_budget(move_index))
+					choices = ReversiSearch(flat_board, size, budget).best(color)
 					if choices:
 						setY, setX = random.choice(choices)
 						if self.__mReversi.setMasuSts(color, setY, setX) == 0:
@@ -461,7 +461,7 @@ class ReversiPlay:
 				if (pInfo != None):
 					setY = pInfo.getY()
 					setX = pInfo.getX()
-					if (self.__mSetting.getmType() != ReversiConst.ReversiConst.DEF_TYPE_EASY):
+					if (self.__mSetting.getmType() != ReversiConst.DEF_TYPE_EASY):
 						# 強いコンピューター
 						cpuflg0 = 0
 						cpuflg1 = 0
@@ -473,10 +473,10 @@ class ReversiPlay:
 						kadocnt = 0
 						loop = self.__mSetting.getmMasuCnt() * self.__mSetting.getmMasuCnt()
 						pcnt = 0
-						if (color == ReversiConst.ReversiConst.REVERSI_STS_BLACK):
-							othColor = ReversiConst.ReversiConst.REVERSI_STS_WHITE
+						if (color == ReversiConst.REVERSI_STS_BLACK):
+							othColor = ReversiConst.REVERSI_STS_WHITE
 						else:
-							othColor = ReversiConst.ReversiConst.REVERSI_STS_BLACK
+							othColor = ReversiConst.REVERSI_STS_BLACK
 						othBet = self.__mReversi.getBetCnt(othColor)				# 対戦相手のコマ数
 						for i in range(loop):
 							self.__mCpu[i].setX(0)
@@ -497,7 +497,7 @@ class ReversiPlay:
 										self.__mCpu[rcnt1].setY(i)
 										rcnt1 += 1
 
-									if (self.__mSetting.getmType() == ReversiConst.ReversiConst.DEF_TYPE_NOR):
+									if (self.__mSetting.getmType() == ReversiConst.DEF_TYPE_NOR):
 										# *** 角に置けるなら優先的にとらせるため場所を記憶させる ***
 										if (self.__mReversi.getEdgeSideZero(i, j) == 0):
 											cpuflg1 = 1
@@ -551,10 +551,10 @@ class ReversiPlay:
 				break
 
 		if (update == 1):
-			self.drawUpdate(ReversiConst.ReversiConst.DEF_ASSIST_OFF)
-			if (self.__mSetting.getmAssist() == ReversiConst.ReversiConst.DEF_ASSIST_ON):
+			self.drawUpdate(ReversiConst.DEF_ASSIST_OFF)
+			if (self.__mSetting.getmAssist() == ReversiConst.DEF_ASSIST_ON):
 				# *** メッセージ送信 ***
-				self.execMessage(ReversiConst.ReversiConst.LC_MSG_DRAW_INFO_ALL, None)
+				self.execMessage(ReversiConst.LC_MSG_DRAW_INFO_ALL, None)
 		return update
 
 	############################################################################
@@ -568,7 +568,7 @@ class ReversiPlay:
 	#
 	############################################################################
 	def drawUpdate(self, assist):
-		if (assist == ReversiConst.ReversiConst.DEF_ASSIST_ON):
+		if (assist == ReversiConst.DEF_ASSIST_ON):
 			for i in range(self.__mSetting.getmMasuCnt()):
 				for j in range(self.__mSetting.getmMasuCnt()):
 					self.sendDrawInfoMsg(i, j)
@@ -581,9 +581,9 @@ class ReversiPlay:
 					self.sendDrawMsg(i, j)
 
 		# *** メッセージ送信 ***
-		self.execMessage(ReversiConst.ReversiConst.LC_MSG_CUR_COL, None)
+		self.execMessage(ReversiConst.LC_MSG_CUR_COL, None)
 		# *** メッセージ送信 ***
-		self.execMessage(ReversiConst.ReversiConst.LC_MSG_CUR_STS, None)
+		self.execMessage(ReversiConst.LC_MSG_CUR_STS, None)
 
 	############################################################################
 	#	@brief			マス描画強制更新
@@ -596,15 +596,15 @@ class ReversiPlay:
 	#
 	############################################################################
 	def drawUpdateForcibly(self, assist):
-		if assist == ReversiConst.ReversiConst.DEF_ASSIST_ON:
-			self.execMessage(ReversiConst.ReversiConst.LC_MSG_DRAW_ALL, None)
-			self.execMessage(ReversiConst.ReversiConst.LC_MSG_DRAW_INFO_ALL, None)
+		if assist == ReversiConst.DEF_ASSIST_ON:
+			self.execMessage(ReversiConst.LC_MSG_DRAW_ALL, None)
+			self.execMessage(ReversiConst.LC_MSG_DRAW_INFO_ALL, None)
 		else:
-			self.execMessage(ReversiConst.ReversiConst.LC_MSG_ERASE_INFO_ALL, None)
+			self.execMessage(ReversiConst.LC_MSG_ERASE_INFO_ALL, None)
 		self.sendLastMove()
 		self.sendMoves()
-		self.execMessage(ReversiConst.ReversiConst.LC_MSG_CUR_COL, None)
-		self.execMessage(ReversiConst.ReversiConst.LC_MSG_CUR_STS, None)
+		self.execMessage(ReversiConst.LC_MSG_CUR_COL, None)
+		self.execMessage(ReversiConst.LC_MSG_CUR_STS, None)
 
 	############################################################################
 	#	@brief			ゲームの速さと盤の大きさから、描画・CPU・終了アニメーションの待ち時間を決める
@@ -615,20 +615,20 @@ class ReversiPlay:
 	############################################################################
 	def setSpeedIntervals(self):
 		speed = self.__mSetting.getmGameSpd()
-		if speed == ReversiConst.ReversiConst.DEF_GAME_SPD_FAST:
-			self.__mSetting.setmPlayDrawInterVal(ReversiConst.ReversiConst.DEF_GAME_SPD_FAST_VAL)
-			self.__mSetting.setmPlayCpuInterVal(ReversiConst.ReversiConst.DEF_GAME_SPD_FAST_VAL2)
-		elif speed == ReversiConst.ReversiConst.DEF_GAME_SPD_MID:
-			self.__mSetting.setmPlayDrawInterVal(ReversiConst.ReversiConst.DEF_GAME_SPD_MID_VAL)
-			self.__mSetting.setmPlayCpuInterVal(ReversiConst.ReversiConst.DEF_GAME_SPD_MID_VAL2)
+		if speed == ReversiConst.DEF_GAME_SPD_FAST:
+			self.__mSetting.setmPlayDrawInterVal(ReversiConst.DEF_GAME_SPD_FAST_VAL)
+			self.__mSetting.setmPlayCpuInterVal(ReversiConst.DEF_GAME_SPD_FAST_VAL2)
+		elif speed == ReversiConst.DEF_GAME_SPD_MID:
+			self.__mSetting.setmPlayDrawInterVal(ReversiConst.DEF_GAME_SPD_MID_VAL)
+			self.__mSetting.setmPlayCpuInterVal(ReversiConst.DEF_GAME_SPD_MID_VAL2)
 		else:
-			self.__mSetting.setmPlayDrawInterVal(ReversiConst.ReversiConst.DEF_GAME_SPD_SLOW_VAL)
-			self.__mSetting.setmPlayCpuInterVal(ReversiConst.ReversiConst.DEF_GAME_SPD_SLOW_VAL2)
-		end_interval = ReversiConst.ReversiConst.DEF_GAME_SPD_SLOW_END
-		if speed == ReversiConst.ReversiConst.DEF_GAME_SPD_FAST:
-			end_interval = ReversiConst.ReversiConst.DEF_GAME_SPD_FAST_END
-		elif speed == ReversiConst.ReversiConst.DEF_GAME_SPD_MID:
-			end_interval = ReversiConst.ReversiConst.DEF_GAME_SPD_MID_END
+			self.__mSetting.setmPlayDrawInterVal(ReversiConst.DEF_GAME_SPD_SLOW_VAL)
+			self.__mSetting.setmPlayCpuInterVal(ReversiConst.DEF_GAME_SPD_SLOW_VAL2)
+		end_interval = ReversiConst.DEF_GAME_SPD_SLOW_END
+		if speed == ReversiConst.DEF_GAME_SPD_FAST:
+			end_interval = ReversiConst.DEF_GAME_SPD_FAST_END
+		elif speed == ReversiConst.DEF_GAME_SPD_MID:
+			end_interval = ReversiConst.DEF_GAME_SPD_MID_END
 		self.__mSetting.setmEndDrawInterVal(end_interval // (self.__mSetting.getmMasuCnt() ** 2))
 
 	############################################################################
@@ -644,17 +644,17 @@ class ReversiPlay:
 		self.setSpeedIntervals()
 
 		self.__mCurColor = self.__mSetting.getmPlayer()
-		if (self.__mSetting.getmMode() == ReversiConst.ReversiConst.DEF_MODE_TWO): self.__mCurColor = ReversiConst.ReversiConst.REVERSI_STS_BLACK
+		if (self.__mSetting.getmMode() == ReversiConst.DEF_MODE_TWO): self.__mCurColor = ReversiConst.REVERSI_STS_BLACK
 
 		self.__mReversi.setMasuCnt(self.__mSetting.getmMasuCnt())										# マスの数設定
 
 		self.__mReversi.reset()
-		if (self.__mSetting.getmMode() == ReversiConst.ReversiConst.DEF_MODE_ONE):
-			if (self.__mCurColor == ReversiConst.ReversiConst.REVERSI_STS_WHITE):
-				pCnt = self.__mReversi.getPointCnt(ReversiConst.ReversiConst.REVERSI_STS_BLACK)
-				pInfo = self.__mReversi.getPoint(ReversiConst.ReversiConst.REVERSI_STS_BLACK, random.randint(0, pCnt - 1))
+		if (self.__mSetting.getmMode() == ReversiConst.DEF_MODE_ONE):
+			if (self.__mCurColor == ReversiConst.REVERSI_STS_WHITE):
+				pCnt = self.__mReversi.getPointCnt(ReversiConst.REVERSI_STS_BLACK)
+				pInfo = self.__mReversi.getPoint(ReversiConst.REVERSI_STS_BLACK, random.randint(0, pCnt - 1))
 				if (pInfo != None):
-					self.__mReversi.setMasuSts(ReversiConst.ReversiConst.REVERSI_STS_BLACK, pInfo.getY(), pInfo.getX())
+					self.__mReversi.setMasuSts(ReversiConst.REVERSI_STS_BLACK, pInfo.getY(), pInfo.getX())
 
 		self.__mPlayLock = 1
 		self.__mGameEndSts = 0
@@ -664,7 +664,7 @@ class ReversiPlay:
 
 		# *** 終了通知 ***
 		# *** メッセージ送信 ***
-		self.execMessage(ReversiConst.ReversiConst.LC_MSG_DRAW_END, None)
+		self.execMessage(ReversiConst.LC_MSG_DRAW_END, None)
 
 	############################################################################
 	#	@brief			ゲーム終了アニメーション
@@ -680,24 +680,24 @@ class ReversiPlay:
 		wCnt = 0
 		ret = 0
 
-		if (self.__mSetting.getmEndAnim() == ReversiConst.ReversiConst.DEF_END_ANIM_ON):
-			bCnt = self.__mReversi.getBetCnt(ReversiConst.ReversiConst.REVERSI_STS_BLACK)
-			wCnt = self.__mReversi.getBetCnt(ReversiConst.ReversiConst.REVERSI_STS_WHITE)
+		if (self.__mSetting.getmEndAnim() == ReversiConst.DEF_END_ANIM_ON):
+			bCnt = self.__mReversi.getBetCnt(ReversiConst.REVERSI_STS_BLACK)
+			wCnt = self.__mReversi.getBetCnt(ReversiConst.REVERSI_STS_WHITE)
 
 			# *** 色、コマ数表示消去 ***
 			# *** メッセージ送信 ***
-			self.execMessage(ReversiConst.ReversiConst.LC_MSG_CUR_COL_ERASE, None)
+			self.execMessage(ReversiConst.LC_MSG_CUR_COL_ERASE, None)
 			# *** メッセージ送信 ***
-			self.execMessage(ReversiConst.ReversiConst.LC_MSG_CUR_STS_ERASE, None)
+			self.execMessage(ReversiConst.LC_MSG_CUR_STS_ERASE, None)
 
 			self.WaitLocal(self.__mSetting.getmEndInterVal())
 			# *** マス消去 ***
 			for i in range(self.__mSetting.getmMasuCnt()):
 				for j in range(self.__mSetting.getmMasuCnt()):
-					self.__mReversi.setMasuStsForcibly(ReversiConst.ReversiConst.REVERSI_STS_NONE, i, j)
+					self.__mReversi.setMasuStsForcibly(ReversiConst.REVERSI_STS_NONE, i, j)
 
 			# *** メッセージ送信 ***
-			self.execMessage(ReversiConst.ReversiConst.LC_MSG_ERASE_ALL, None)
+			self.execMessage(ReversiConst.LC_MSG_ERASE_ALL, None)
 			self.sendLastMove()
 
 			# *** マス描画 ***
@@ -709,14 +709,14 @@ class ReversiPlay:
 				for j in range(self.__mSetting.getmMasuCnt()):
 					if (bCnt2 < bCnt):
 						bCnt2 += 1
-						self.__mReversi.setMasuStsForcibly(ReversiConst.ReversiConst.REVERSI_STS_BLACK, i, j)
+						self.__mReversi.setMasuStsForcibly(ReversiConst.REVERSI_STS_BLACK, i, j)
 						self.sendDrawMsg(i, j)
 					else:
 						bEnd = 1
 					
 					if (wCnt2 < wCnt):
 						wCnt2 += 1
-						self.__mReversi.setMasuStsForcibly(ReversiConst.ReversiConst.REVERSI_STS_WHITE, (self.__mSetting.getmMasuCnt() - 1) - i, (self.__mSetting.getmMasuCnt() - 1) - j)
+						self.__mReversi.setMasuStsForcibly(ReversiConst.REVERSI_STS_WHITE, (self.__mSetting.getmMasuCnt() - 1) - i, (self.__mSetting.getmMasuCnt() - 1) - j)
 						self.sendDrawMsg((self.__mSetting.getmMasuCnt() - 1) - i, (self.__mSetting.getmMasuCnt() - 1) - j)
 					else:
 						wEnd = 1
@@ -740,11 +740,11 @@ class ReversiPlay:
 	#
 	############################################################################
 	def sendDrawMsg(self, y, x):
-		mTmpPoint = ReversiPoint.ReversiPoint()
+		mTmpPoint = ReversiPoint()
 		mTmpPoint.setY(y)
 		mTmpPoint.setX(x)
 		# *** メッセージ送信 ***
-		self.execMessage(ReversiConst.ReversiConst.LC_MSG_DRAW, mTmpPoint)
+		self.execMessage(ReversiConst.LC_MSG_DRAW, mTmpPoint)
 
 	############################################################################
 	#	@brief			情報描画メッセージ送信
@@ -758,11 +758,11 @@ class ReversiPlay:
 	#
 	############################################################################
 	def sendDrawInfoMsg(self, y, x):
-		mTmpPoint = ReversiPoint.ReversiPoint()
+		mTmpPoint = ReversiPoint()
 		mTmpPoint.setY(y)
 		mTmpPoint.setX(x)
 		# *** メッセージ送信 ***
-		self.execMessage(ReversiConst.ReversiConst.LC_MSG_DRAW_INFO, mTmpPoint)
+		self.execMessage(ReversiConst.LC_MSG_DRAW_INFO, mTmpPoint)
 
 	############################################################################
 	#	@brief			メッセージ
@@ -779,30 +779,30 @@ class ReversiPlay:
 		dMode = 0
 		dBack = 0
 		dCnt = 0
-		if (what == ReversiConst.ReversiConst.LC_MSG_DRAW):
+		if (what == ReversiConst.LC_MSG_DRAW):
 			# *** マス描画 ***
 			msgPoint = obj
 			dMode = self.__mReversi.getMasuSts(msgPoint.getY(), msgPoint.getX())
 			dBack = self.__mReversi.getMasuStsEna(self.__mCurColor, msgPoint.getY(), msgPoint.getX())
 			dCnt = self.__mReversi.getMasuStsCnt(self.__mCurColor, msgPoint.getY(), msgPoint.getX())
 			self.DrawSingleLocal(msgPoint.getY(), msgPoint.getX(), dMode, dBack, str(dCnt))
-		elif (what == ReversiConst.ReversiConst.LC_MSG_ERASE):
+		elif (what == ReversiConst.LC_MSG_ERASE):
 			# *** マス消去 ***
 			msgPoint = obj
 			self.DrawSingleLocal(msgPoint.getY(), msgPoint.getX(), 0, 0, '0')
-		elif (what == ReversiConst.ReversiConst.LC_MSG_DRAW_INFO):
+		elif (what == ReversiConst.LC_MSG_DRAW_INFO):
 			# *** マス情報描画 ***
 			msgPoint = obj
 			dMode = self.__mReversi.getMasuSts(msgPoint.getY(), msgPoint.getX())
 			dBack = self.__mReversi.getMasuStsEna(self.__mCurColor, msgPoint.getY(), msgPoint.getX())
 			dCnt = self.__mReversi.getMasuStsCnt(self.__mCurColor, msgPoint.getY(), msgPoint.getX())
 			self.DrawSingleLocal(msgPoint.getY(), msgPoint.getX(), dMode, dBack, str(dCnt))
-		elif (what == ReversiConst.ReversiConst.LC_MSG_ERASE_INFO):
+		elif (what == ReversiConst.LC_MSG_ERASE_INFO):
 			# *** マス情報消去 ***
 			msgPoint = obj
 			dMode = self.__mReversi.getMasuSts(msgPoint.getY(), msgPoint.getX())
 			self.DrawSingleLocal(msgPoint.getY(), msgPoint.getX(), dMode, 0, '0')
-		elif (what == ReversiConst.ReversiConst.LC_MSG_DRAW_ALL):
+		elif (what == ReversiConst.LC_MSG_DRAW_ALL):
 			# *** 全マス描画 ***
 			for i in range(self.__mSetting.getmMasuCnt()):
 				for j in range(self.__mSetting.getmMasuCnt()):
@@ -810,12 +810,12 @@ class ReversiPlay:
 					dBack = self.__mReversi.getMasuStsEna(self.__mCurColor, i, j)
 					dCnt = self.__mReversi.getMasuStsCnt(self.__mCurColor, i, j)
 					self.DrawSingleLocal(i, j, dMode, dBack, str(dCnt))
-		elif (what == ReversiConst.ReversiConst.LC_MSG_ERASE_ALL):
+		elif (what == ReversiConst.LC_MSG_ERASE_ALL):
 			# *** 全マス消去 ***
 			for i in range(self.__mSetting.getmMasuCnt()):
 				for j in range(self.__mSetting.getmMasuCnt()):
 					self.DrawSingleLocal(i, j, 0, 0, '0')
-		elif (what == ReversiConst.ReversiConst.LC_MSG_DRAW_INFO_ALL):
+		elif (what == ReversiConst.LC_MSG_DRAW_INFO_ALL):
 			# *** 全マス情報描画 ***
 			for i in range(self.__mSetting.getmMasuCnt()):
 				for j in range(self.__mSetting.getmMasuCnt()):
@@ -823,36 +823,36 @@ class ReversiPlay:
 					dBack = self.__mReversi.getMasuStsEna(self.__mCurColor, i, j)
 					dCnt = self.__mReversi.getMasuStsCnt(self.__mCurColor, i, j)
 					self.DrawSingleLocal(i, j, dMode, dBack, str(dCnt))
-		elif (what == ReversiConst.ReversiConst.LC_MSG_ERASE_INFO_ALL):
+		elif (what == ReversiConst.LC_MSG_ERASE_INFO_ALL):
 			# *** 全マス情報消去 ***
 			for i in range(self.__mSetting.getmMasuCnt()):
 				for j in range(self.__mSetting.getmMasuCnt()):
 					dMode = self.__mReversi.getMasuSts(i, j)
 					self.DrawSingleLocal(i, j, dMode, 0, '0')
-		elif (what == ReversiConst.ReversiConst.LC_MSG_DRAW_END):
+		elif (what == ReversiConst.LC_MSG_DRAW_END):
 			self.__mPlayLock = 0
-		elif (what == ReversiConst.ReversiConst.LC_MSG_CUR_COL):
+		elif (what == ReversiConst.LC_MSG_CUR_COL):
 			tmpStr = ''
-			if (self.__mSetting.getmMode() == ReversiConst.ReversiConst.DEF_MODE_ONE):
-				if (self.__mCurColor == ReversiConst.ReversiConst.REVERSI_STS_BLACK):
+			if (self.__mSetting.getmMode() == ReversiConst.DEF_MODE_ONE):
+				if (self.__mCurColor == ReversiConst.REVERSI_STS_BLACK):
 					tmpStr = 'あなたはプレイヤー1です '
 				else:
 					tmpStr = 'あなたはプレイヤー2です '
 			else:
-				if (self.__mCurColor == ReversiConst.ReversiConst.REVERSI_STS_BLACK):
+				if (self.__mCurColor == ReversiConst.REVERSI_STS_BLACK):
 					tmpStr = 'プレイヤー1の番です '
 				else:
 					tmpStr = 'プレイヤー2の番です '
 			self.CurColMsgLocal(tmpStr)
-		elif (what == ReversiConst.ReversiConst.LC_MSG_CUR_COL_ERASE):
+		elif (what == ReversiConst.LC_MSG_CUR_COL_ERASE):
 			self.CurColMsgLocal('')
-		elif (what == ReversiConst.ReversiConst.LC_MSG_CUR_STS):
-			tmpStr = 'プレイヤー1 = ' + str(self.__mReversi.getBetCnt(ReversiConst.ReversiConst.REVERSI_STS_BLACK)) + ' プレイヤー2 = ' + str(self.__mReversi.getBetCnt(ReversiConst.ReversiConst.REVERSI_STS_WHITE))
+		elif (what == ReversiConst.LC_MSG_CUR_STS):
+			tmpStr = 'プレイヤー1 = ' + str(self.__mReversi.getBetCnt(ReversiConst.REVERSI_STS_BLACK)) + ' プレイヤー2 = ' + str(self.__mReversi.getBetCnt(ReversiConst.REVERSI_STS_WHITE))
 			self.CurStsMsgLocal(tmpStr)
-		elif (what == ReversiConst.ReversiConst.LC_MSG_CUR_STS_ERASE):
+		elif (what == ReversiConst.LC_MSG_CUR_STS_ERASE):
 			self.CurStsMsgLocal('')
-		#elif (what == ReversiConst.ReversiConst.LC_MSG_MSG_DLG):
-		#elif (what == ReversiConst.ReversiConst.LC_MSG_DRAW_ALL_RESET):
+		#elif (what == ReversiConst.LC_MSG_MSG_DLG):
+		#elif (what == ReversiConst.LC_MSG_DRAW_ALL_RESET):
 
 	############################################################################
 	#	@brief			メッセージダイアログ
@@ -958,7 +958,7 @@ class ReversiPlay:
 	def fromSessionState(cls, state):
 		"""Build a game from validated session fields."""
 		play = cls()
-		setting = ReversiSetting.ReversiSetting()
+		setting = ReversiSetting()
 		for name, value in state['setting'].items():
 			setattr(setting, name, value)
 		play.__mSetting = setting
@@ -1005,7 +1005,7 @@ class ReversiPlay:
 	############################################################################
 	def sendLastMove(self):
 		y, x = -1, -1
-		sorted_board = self.ended() and self.__mSetting.getmEndAnim() == ReversiConst.ReversiConst.DEF_END_ANIM_ON
+		sorted_board = self.ended() and self.__mSetting.getmEndAnim() == ReversiConst.DEF_END_ANIM_ON
 		if self.__mReversi.getHistoryCnt() > 0 and not sorted_board:
 			point = self.__mReversi.getHistory(self.__mReversi.getHistoryCnt() - 1).getPoint()
 			y, x = point.getY(), point.getX()
@@ -1037,7 +1037,7 @@ class ReversiPlay:
 	#
 	############################################################################
 	def redraw(self):
-		assist = ReversiConst.ReversiConst.DEF_ASSIST_OFF if self.ended() else self.__mSetting.getmAssist()
+		assist = ReversiConst.DEF_ASSIST_OFF if self.ended() else self.__mSetting.getmAssist()
 		self.drawUpdateForcibly(assist)
 		if self.ended():
 			self.sendResult()
@@ -1052,7 +1052,7 @@ class ReversiPlay:
 	def movesToKeep(self):
 		history = [self.__mReversi.getHistory(i) for i in range(self.__mReversi.getHistoryCnt())]
 		for index in range(len(history) - 1, -1, -1):
-			if (self.__mSetting.getmMode() == ReversiConst.ReversiConst.DEF_MODE_TWO or
+			if (self.__mSetting.getmMode() == ReversiConst.DEF_MODE_TWO or
 				history[index].getColor() == self.__mCurColor):
 				return history[:index]
 		return None
@@ -1082,7 +1082,7 @@ class ReversiPlay:
 	############################################################################
 	def replay(self, moves):
 		self.__mReversi.reset()
-		turn = ReversiConst.ReversiConst.REVERSI_STS_BLACK
+		turn = ReversiConst.REVERSI_STS_BLACK
 		for index, move in enumerate(moves):
 			if not isinstance(move, (tuple, list)) or len(move) != 2 or any(type(value) is not int for value in move):
 				raise ValueError('invalid move at index ' + str(index))
@@ -1112,7 +1112,7 @@ class ReversiPlay:
 	#
 	############################################################################
 	def replayReversiPlay(cls, setting, moves, undone=False, game=None):
-		if type(setting) is not ReversiSetting.ReversiSetting:
+		if type(setting) is not ReversiSetting:
 			raise ValueError('invalid setting')
 		values = (
 			setting.getmMode(), setting.getmType(), setting.getmPlayer(), setting.getmAssist(),
@@ -1130,7 +1130,7 @@ class ReversiPlay:
 		play.__mReversi.setMasuCnt(setting.getmMasuCnt())
 		turn = play.replay(moves)
 		if (play.__mReversi.getGameEndSts() != 0 or
-				(setting.getmMode() == ReversiConst.ReversiConst.DEF_MODE_ONE and turn != setting.getmPlayer()) or
+				(setting.getmMode() == ReversiConst.DEF_MODE_ONE and turn != setting.getmPlayer()) or
 				play.__mReversi.getColorEna(turn) != 0):
 			raise ValueError('invalid turn')
 		play.__mCurColor = turn
@@ -1159,26 +1159,26 @@ class ReversiPlay:
 	#
 	############################################################################
 	def sendResult(self):
-		black = self.__mReversi.getBetCnt(ReversiConst.ReversiConst.REVERSI_STS_BLACK)
-		white = self.__mReversi.getBetCnt(ReversiConst.ReversiConst.REVERSI_STS_WHITE)
-		winner = ReversiConst.ReversiConst.REVERSI_STS_NONE
+		black = self.__mReversi.getBetCnt(ReversiConst.REVERSI_STS_BLACK)
+		white = self.__mReversi.getBetCnt(ReversiConst.REVERSI_STS_WHITE)
+		winner = ReversiConst.REVERSI_STS_NONE
 		if black != white:
-			winner = ReversiConst.ReversiConst.REVERSI_STS_BLACK if black > white else ReversiConst.ReversiConst.REVERSI_STS_WHITE
+			winner = ReversiConst.REVERSI_STS_BLACK if black > white else ReversiConst.REVERSI_STS_WHITE
 		player = 0
 		level = 0
-		if (self.__mSetting.getmMode() == ReversiConst.ReversiConst.DEF_MODE_ONE and
+		if (self.__mSetting.getmMode() == ReversiConst.DEF_MODE_ONE and
 				not self.undone):
 			player = self.__mSetting.getmPlayer()
 			level = self.__mSetting.getmType()
-		if winner == ReversiConst.ReversiConst.REVERSI_STS_NONE:
+		if winner == ReversiConst.REVERSI_STS_NONE:
 			text = '引き分けです。'
-		elif self.__mSetting.getmMode() == ReversiConst.ReversiConst.DEF_MODE_TWO:
+		elif self.__mSetting.getmMode() == ReversiConst.DEF_MODE_TWO:
 			text = 'プレイヤー' + str(winner) + 'の勝ちです。'
 		elif winner == self.__mCurColor:
 			text = 'あなたの勝ちです。'
 		else:
 			text = 'あなたの負けです。'
-		if self.__mSetting.getmMode() == ReversiConst.ReversiConst.DEF_MODE_ONE and self.undone:
+		if self.__mSetting.getmMode() == ReversiConst.DEF_MODE_ONE and self.undone:
 			text += '\n待ったを使ったので、戦績には数えません。'
 		if self.__mDelegate is not None:
 			self.__mDelegate.GameResult(winner, player, level)
