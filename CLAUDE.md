@@ -70,6 +70,8 @@ Renovate (`renovate.json`) opens update PRs against `develop` on Monday mornings
 
 Shared Page Update checks reversigo's latest release weekly and opens a pull request when the shared page changes. CI starts after a person approves it, and the workflow never merges the pull request. Closing the pull request skips that release; failures are reported in an issue.
 
+The Verify Deploy workflow checks production after pushes to `master` and daily. Render serves `https://reversipython.onrender.com`; `/version` returns `RENDER_GIT_COMMIT` (or `unknown`) so the workflow can confirm the deployed revision. Keep `scripts/verify-deploy.sh` site files in sync with the `render.yaml` Build Filter; `reversi/test/**` and `reversi/tests.py` are excluded.
+
 ## Commit message format
 
 Use Conventional Commits: `<type>[optional scope]: <description>`. Use a lowercase imperative description without a trailing period. Common types include `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, and `chore`. Mark breaking changes with `!` or a `BREAKING CHANGE:` footer.

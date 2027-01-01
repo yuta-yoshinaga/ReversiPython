@@ -7,6 +7,7 @@ import socket
 import subprocess
 import sys
 import time
+from unittest import mock
 
 from django.test import TestCase, override_settings
 from django.test.client import Client
@@ -24,6 +25,29 @@ SETTING = {
     'mPlayerColor1': '#000000', 'mPlayerColor2': '#FFFFFF',
     'mBackGroundColor': '#00FF00', 'mBorderColor': '#000000',
 }
+
+
+class VersionEndpointTests(TestCase):
+    def assert_version_response(self, expected):
+        response = self.client.get('/version')
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.content, (expected + '\n').encode())
+        self.assertEqual(response['Content-Type'], 'text/plain; charset=utf-8')
+        self.assertEqual(response['Cache-Control'], 'no-store')
+        self.assertEqual(response['X-Content-Type-Options'], 'nosniff')
+        self.assertNotIn('Set-Cookie', response)
+        self.assertNotIn('sessionid', self.client.cookies)
+
+    def test_returns_render_commit_without_creating_session_or_cookie(self):
+        with mock.patch.dict(os.environ, {'RENDER_GIT_COMMIT': 'a' * 40}):
+            self.assert_version_response('a' * 40)
+
+    def test_returns_unknown_when_render_commit_is_missing_or_empty(self):
+        with mock.patch.dict(os.environ):
+            os.environ.pop('RENDER_GIT_COMMIT', None)
+            self.assert_version_response('unknown')
+        with mock.patch.dict(os.environ, {'RENDER_GIT_COMMIT': ''}):
+            self.assert_version_response('unknown')
 
 
 class SessionStateTests(TestCase):
