@@ -12,8 +12,8 @@ FILES = {
     "images": ["apple-touch-icon.png", "favicon.ico"],
     "fonts": ["glyphicons-halflings-regular.woff2"],
 }
-CSS = ["bootstrap.min.css", "bootstrap-theme.min.css", "jquery.minicolors.css", "style.css"]
-JS = ["jquery-3.8.0.min.js", "jQuery.stringify.js", "bootstrap.min.js",
+CSS = ["bootstrap.min.css", "jquery.minicolors.css", "style.css"]
+JS = ["jquery-4.1.0.min.js", "jQuery.stringify.js", "bootstrap.min.js",
       "jquery.minicolors.min.js", "ReversiSetting.js", "markup.js", "func.js"]
 
 
