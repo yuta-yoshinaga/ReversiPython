@@ -130,7 +130,7 @@ try:
         if not response.headers.get('Content-Type', '').lower().startswith('image/png'):
             raise RuntimeError('{} did not return image/png'.format(og_image_url))
     for path in ('/static/reversi/css/theme/Cerulean/bootstrap.min.css',
-                 '/static/reversi/css/theme/fonts/glyphicons-halflings-regular.woff2'):
+                 '/static/reversi/js/markup.js'):
         url = base + path
         with opener.open(url, timeout=5) as response:
             if response.status != 200:

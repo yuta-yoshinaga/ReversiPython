@@ -1,6 +1,8 @@
+import os
+
 from django.views.decorators.csrf import csrf_protect
 from django.shortcuts import render
-from django.http import Http404
+from django.http import Http404, HttpResponse
 from django.http.response import JsonResponse
 from django.conf import settings
 from .model import ReversiPlay
@@ -8,6 +10,15 @@ from .session_state import dump_play, load_play
 from .game_cookie import COOKIE_NAME, COOKIE_PATH, COOKIE_MAX_AGE, decode_game, encode_game
 from .setting_input import parse_int, parse_setting
 from . import FrontController
+
+
+def version(request):
+    commit = os.environ.get('RENDER_GIT_COMMIT') or 'unknown'
+    return HttpResponse(
+        commit + '\n',
+        content_type='text/plain; charset=utf-8',
+        headers={'Cache-Control': 'no-store'},
+    )
 
 
 def index_template(request):

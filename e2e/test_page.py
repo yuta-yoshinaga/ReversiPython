@@ -238,7 +238,7 @@ class BrowserGameTests(unittest.TestCase):
         moves = self.page.locator(".moves li").all_inner_texts()
         self.assertGreater(self.mark_count(), 0)
         self.page.locator(".setting").click()
-        self.page.locator('#mAssist label:has(input[value="0"])').click()
+        self.page.locator('label[for="mAssist-0"]').click()
         with self.page.expect_response(lambda r: r.request.method == "POST" and r.url.endswith("/FrontController"), timeout=20000):
             self.page.locator("#appMenuModal .apply").click()
         self.idle()
@@ -264,7 +264,7 @@ class BrowserGameTests(unittest.TestCase):
     def test_fair_cpu_option_starts_and_responds(self):
         self.open_game(Type=0, Player=2, MasuCntMenu=0, MasuCnt=6)
         self.page.locator(".setting").click()
-        option = self.page.locator('#mType label:has(input[value="3"])')
+        option = self.page.locator('label[for="mType-3"]')
         option.wait_for(state="visible")
         option.click()
         self.page.locator("#appMenuModal .apply").click()
@@ -303,7 +303,7 @@ class BrowserGameTests(unittest.TestCase):
     def test_board_size_persists(self):
         self.open_game()
         self.page.locator(".setting").click()
-        self.page.locator('#mMasuCntMenu label:has(input[value="2"])').click()
+        self.page.locator('label[for="mMasuCntMenu-2"]').click()
         with self.page.expect_response(lambda r: r.request.method == "POST" and r.url.endswith("/FrontController"), timeout=20000):
             self.page.locator("#appMenuModal .apply").click()
         self.idle()
