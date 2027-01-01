@@ -13,9 +13,9 @@
 ################################################################################
 
 import copy
-from . import ReversiPoint
-from . import ReversiHistory
-from . import ReversiConst
+from .ReversiPoint import ReversiPoint
+from .ReversiHistory import ReversiHistory
+from .ReversiConst import ReversiConst
 
 ################################################################################
 #	@class		Reversi
@@ -58,7 +58,7 @@ class Reversi:
 		self.__mMasuPointB = [0 for i in range(
 		    self.__mMasuCntMax * self.__mMasuCntMax)]
 		for i in range(self.__mMasuCntMax * self.__mMasuCntMax):
-			self.__mMasuPointB[i] = ReversiPoint.ReversiPoint()
+			self.__mMasuPointB[i] = ReversiPoint()
 
 		## 黒が置けるマスの数。
 		self.__mMasuPointCntB = 0
@@ -73,7 +73,7 @@ class Reversi:
 		self.__mMasuPointW = [0 for i in range(
 		    self.__mMasuCntMax * self.__mMasuCntMax)]
 		for i in range(self.__mMasuCntMax * self.__mMasuCntMax):
-			self.mMasuPointW[i] = ReversiPoint.ReversiPoint()
+			self.mMasuPointW[i] = ReversiPoint()
 
 		## 白が置けるマスの数。
 		self.__mMasuPointCntW = 0
@@ -85,7 +85,7 @@ class Reversi:
 		self.__mMasuHist = [0 for i in range(
 		    self.__mMasuCntMax * self.__mMasuCntMax)]
 		for i in range(self.__mMasuCntMax * self.__mMasuCntMax):
-			self.__mMasuHist[i] = ReversiHistory.ReversiHistory()
+			self.__mMasuHist[i] = ReversiHistory()
 
 		## 履歴にある着手の数。
 		self.__mMasuHistCur = 0
@@ -539,14 +539,14 @@ class Reversi:
 	def reset(self):
 		for i in range(self.__mMasuCnt):
 			for j in range(self.__mMasuCnt):
-				self.__mMasuSts[i][j] = ReversiConst.ReversiConst.REVERSI_STS_NONE
+				self.__mMasuSts[i][j] = ReversiConst.REVERSI_STS_NONE
 
-		self.__mMasuSts[(self.__mMasuCnt >> 1) - 1][(self.__mMasuCnt >> 1) - 1] = ReversiConst.ReversiConst.REVERSI_STS_BLACK
-		self.__mMasuSts[(self.__mMasuCnt >> 1) - 1][(self.__mMasuCnt >> 1)] = ReversiConst.ReversiConst.REVERSI_STS_WHITE
-		self.__mMasuSts[(self.__mMasuCnt >> 1)][(self.__mMasuCnt >> 1) - 1] = ReversiConst.ReversiConst.REVERSI_STS_WHITE
-		self.__mMasuSts[(self.__mMasuCnt >> 1)][(self.__mMasuCnt >> 1)] = ReversiConst.ReversiConst.REVERSI_STS_BLACK
-		self.makeMasuSts(ReversiConst.ReversiConst.REVERSI_STS_BLACK)
-		self.makeMasuSts(ReversiConst.ReversiConst.REVERSI_STS_WHITE)
+		self.__mMasuSts[(self.__mMasuCnt >> 1) - 1][(self.__mMasuCnt >> 1) - 1] = ReversiConst.REVERSI_STS_BLACK
+		self.__mMasuSts[(self.__mMasuCnt >> 1) - 1][(self.__mMasuCnt >> 1)] = ReversiConst.REVERSI_STS_WHITE
+		self.__mMasuSts[(self.__mMasuCnt >> 1)][(self.__mMasuCnt >> 1) - 1] = ReversiConst.REVERSI_STS_WHITE
+		self.__mMasuSts[(self.__mMasuCnt >> 1)][(self.__mMasuCnt >> 1)] = ReversiConst.REVERSI_STS_BLACK
+		self.makeMasuSts(ReversiConst.REVERSI_STS_BLACK)
+		self.makeMasuSts(ReversiConst.REVERSI_STS_WHITE)
 		self.__mMasuHistCur = 0
 		for i in range(self.__mMasuCntMax):
 			self.__mMasuStsOld[i] = copy.deepcopy(self.__mMasuSts[i])
@@ -574,7 +574,7 @@ class Reversi:
 
 		for i in range(self.__mMasuCnt):
 			for j in range(self.__mMasuCnt):
-				if (color == ReversiConst.ReversiConst.REVERSI_STS_BLACK) :
+				if (color == ReversiConst.REVERSI_STS_BLACK) :
 					self.__mMasuStsEnaB[i][j] = 0
 					self.__mMasuStsCntB[i][j] = 0
 				else:
@@ -583,14 +583,14 @@ class Reversi:
 
 		loop = self.__mMasuCnt * self.__mMasuCnt
 		for i in range(loop):
-			if (color == ReversiConst.ReversiConst.REVERSI_STS_BLACK) :
+			if (color == ReversiConst.REVERSI_STS_BLACK) :
 				self.__mMasuPointB[i].setX(0)
 				self.__mMasuPointB[i].setY(0)
 			else:
 				self.__mMasuPointW[i].setX(0)
 				self.__mMasuPointW[i].setY(0)
 
-		if (color == ReversiConst.ReversiConst.REVERSI_STS_BLACK) :
+		if (color == ReversiConst.REVERSI_STS_BLACK) :
 			self.__mMasuPointCntB = 0
 		else:
 			self.__mMasuPointCntW = 0
@@ -602,12 +602,12 @@ class Reversi:
 			for j in range(self.__mMasuCnt):
 				okflg = 0
 				count2 = 0
-				if (self.__mMasuSts[i][j] == ReversiConst.ReversiConst.REVERSI_STS_NONE):
+				if (self.__mMasuSts[i][j] == ReversiConst.REVERSI_STS_NONE):
 					# 何も置かれていないマスなら
 					cnt1 = i
 					count1 = flg = 0
 					# *** 上方向を調べる ***
-					while ((cnt1 > 0) and (self.__mMasuSts[cnt1-1][j] != ReversiConst.ReversiConst.REVERSI_STS_NONE and self.__mMasuSts[cnt1-1][j] != color)) :
+					while ((cnt1 > 0) and (self.__mMasuSts[cnt1-1][j] != ReversiConst.REVERSI_STS_NONE and self.__mMasuSts[cnt1-1][j] != color)) :
 						flg = 1
 						cnt1 -= 1
 						count1 += 1
@@ -618,7 +618,7 @@ class Reversi:
 					cnt1 = i
 					count1 = flg = 0
 					# *** 下方向を調べる ***
-					while ((cnt1 < (self.__mMasuCnt-1)) and (self.__mMasuSts[cnt1+1][j] != ReversiConst.ReversiConst.REVERSI_STS_NONE and self.__mMasuSts[cnt1+1][j] != color)) :
+					while ((cnt1 < (self.__mMasuCnt-1)) and (self.__mMasuSts[cnt1+1][j] != ReversiConst.REVERSI_STS_NONE and self.__mMasuSts[cnt1+1][j] != color)) :
 						flg = 1
 						cnt1 += 1
 						count1 += 1
@@ -628,7 +628,7 @@ class Reversi:
 					cnt2 = j
 					count1 = flg = 0
 					# *** 右方向を調べる ***
-					while((cnt2 < (self.__mMasuCnt-1)) and (self.__mMasuSts[i][cnt2+1] != ReversiConst.ReversiConst.REVERSI_STS_NONE and self.__mMasuSts[i][cnt2+1] != color)) :
+					while((cnt2 < (self.__mMasuCnt-1)) and (self.__mMasuSts[i][cnt2+1] != ReversiConst.REVERSI_STS_NONE and self.__mMasuSts[i][cnt2+1] != color)) :
 						flg = 1
 						cnt2 += 1
 						count1 += 1
@@ -638,7 +638,7 @@ class Reversi:
 					cnt2 = j
 					count1 = flg = 0
 					# *** 左方向を調べる ***
-					while ((cnt2 > 0) and (self.__mMasuSts[i][cnt2-1] != ReversiConst.ReversiConst.REVERSI_STS_NONE and self.__mMasuSts[i][cnt2-1] != color)) :
+					while ((cnt2 > 0) and (self.__mMasuSts[i][cnt2-1] != ReversiConst.REVERSI_STS_NONE and self.__mMasuSts[i][cnt2-1] != color)) :
 						flg = 1
 						cnt2 -= 1
 						count1 += 1
@@ -649,7 +649,7 @@ class Reversi:
 					cnt1 = i
 					count1 = flg = 0
 					# *** 右上方向を調べる ***
-					while (((cnt2 < (self.__mMasuCnt-1)) and (cnt1 > 0)) and (self.__mMasuSts[cnt1-1][cnt2+1] != ReversiConst.ReversiConst.REVERSI_STS_NONE and self.__mMasuSts[cnt1-1][cnt2+1] != color)) :
+					while (((cnt2 < (self.__mMasuCnt-1)) and (cnt1 > 0)) and (self.__mMasuSts[cnt1-1][cnt2+1] != ReversiConst.REVERSI_STS_NONE and self.__mMasuSts[cnt1-1][cnt2+1] != color)) :
 						flg = 1
 						cnt1 -= 1
 						cnt2 += 1
@@ -661,7 +661,7 @@ class Reversi:
 					cnt1 = i
 					count1 = flg = 0
 					# *** 左上方向を調べる ***
-					while (((cnt2 > 0) and (cnt1 > 0)) and (self.__mMasuSts[cnt1-1][cnt2-1] != ReversiConst.ReversiConst.REVERSI_STS_NONE and self.__mMasuSts[cnt1-1][cnt2-1] != color)) :
+					while (((cnt2 > 0) and (cnt1 > 0)) and (self.__mMasuSts[cnt1-1][cnt2-1] != ReversiConst.REVERSI_STS_NONE and self.__mMasuSts[cnt1-1][cnt2-1] != color)) :
 						flg = 1
 						cnt1 -= 1
 						cnt2 -= 1
@@ -673,7 +673,7 @@ class Reversi:
 					cnt1 = i
 					count1 = flg = 0
 					# *** 右下方向を調べる ***
-					while (((cnt2 < (self.__mMasuCnt-1)) and (cnt1 < (self.__mMasuCnt-1))) and (self.__mMasuSts[cnt1+1][cnt2+1] != ReversiConst.ReversiConst.REVERSI_STS_NONE and self.__mMasuSts[cnt1+1][cnt2+1] != color)) :
+					while (((cnt2 < (self.__mMasuCnt-1)) and (cnt1 < (self.__mMasuCnt-1))) and (self.__mMasuSts[cnt1+1][cnt2+1] != ReversiConst.REVERSI_STS_NONE and self.__mMasuSts[cnt1+1][cnt2+1] != color)) :
 						flg = 1
 						cnt1 += 1
 						cnt2 += 1
@@ -685,7 +685,7 @@ class Reversi:
 					cnt1 = i
 					count1 = flg = 0
 					# *** 左下方向を調べる ***
-					while (((cnt2 > 0) and (cnt1 < (self.__mMasuCnt-1))) and (self.__mMasuSts[cnt1+1][cnt2-1] != ReversiConst.ReversiConst.REVERSI_STS_NONE and self.__mMasuSts[cnt1+1][cnt2-1] != color)) :
+					while (((cnt2 > 0) and (cnt1 < (self.__mMasuCnt-1))) and (self.__mMasuSts[cnt1+1][cnt2-1] != ReversiConst.REVERSI_STS_NONE and self.__mMasuSts[cnt1+1][cnt2-1] != color)) :
 						flg = 1
 						cnt1 += 1
 						cnt2 -= 1
@@ -694,7 +694,7 @@ class Reversi:
 						okflg = 1
 						count2 += count1
 					if (okflg == 1) :
-						if (color == ReversiConst.ReversiConst.REVERSI_STS_BLACK) :
+						if (color == ReversiConst.REVERSI_STS_BLACK) :
 							self.__mMasuStsEnaB[i][j] = 1
 							self.__mMasuStsCntB[i][j] = count2
 							# *** 置ける場所をリニアに保存、置けるポイント数も保存 ***
@@ -711,15 +711,15 @@ class Reversi:
 						ret = 0
 						if(countMax < count2):
 							countMax = count2
-				elif(self.__mMasuSts[i][j] == ReversiConst.ReversiConst.REVERSI_STS_BLACK) :
+				elif(self.__mMasuSts[i][j] == ReversiConst.REVERSI_STS_BLACK) :
 					self.__mMasuBetCntB += 1
-				elif(self.__mMasuSts[i][j] == ReversiConst.ReversiConst.REVERSI_STS_WHITE) :
+				elif(self.__mMasuSts[i][j] == ReversiConst.REVERSI_STS_WHITE) :
 					self.__mMasuBetCntW += 1
 
 		# *** 一番枚数を獲得できるマスを設定 ***
 		for i in range(self.__mMasuCnt):
 			for j in range(self.__mMasuCnt):
-				if (color == ReversiConst.ReversiConst.REVERSI_STS_BLACK) :
+				if (color == ReversiConst.REVERSI_STS_BLACK) :
 					if(self.__mMasuStsEnaB[i][j] != 0 and self.__mMasuStsCntB[i][j] == countMax) :
 						self.__mMasuStsEnaB[i][j] = 2
 				else:
@@ -751,13 +751,13 @@ class Reversi:
 		cnt1 = x
 		cnt2 = y
 		while (cnt1 > 0) :
-			if(self.__mMasuSts[cnt2][cnt1-1] != ReversiConst.ReversiConst.REVERSI_STS_NONE and self.__mMasuSts[cnt2][cnt1-1] != color) :
+			if(self.__mMasuSts[cnt2][cnt1-1] != ReversiConst.REVERSI_STS_NONE and self.__mMasuSts[cnt2][cnt1-1] != color) :
 				# *** プレイヤー以外の色の駒があるなら ***
 				cnt1 -= 1
 			elif(self.__mMasuSts[cnt2][cnt1-1] == color) :
 				flg = 1
 				break
-			elif(self.__mMasuSts[cnt2][cnt1-1] == ReversiConst.ReversiConst.REVERSI_STS_NONE) :
+			elif(self.__mMasuSts[cnt2][cnt1-1] == ReversiConst.REVERSI_STS_NONE) :
 				break
 
 		if (flg == 1) :
@@ -772,13 +772,13 @@ class Reversi:
 		cnt1 = x
 		cnt2 = y
 		while (cnt1 < (self.__mMasuCnt-1)) :
-			if(self.__mMasuSts[cnt2][cnt1+1] != ReversiConst.ReversiConst.REVERSI_STS_NONE and self.__mMasuSts[cnt2][cnt1+1] != color):
+			if(self.__mMasuSts[cnt2][cnt1+1] != ReversiConst.REVERSI_STS_NONE and self.__mMasuSts[cnt2][cnt1+1] != color):
 				# *** プレイヤー以外の色の駒があるなら ***
 				cnt1 += 1
 			elif(self.__mMasuSts[cnt2][cnt1+1] == color) :
 				flg = 1
 				break
-			elif(self.__mMasuSts[cnt2][cnt1+1] == ReversiConst.ReversiConst.REVERSI_STS_NONE) :
+			elif(self.__mMasuSts[cnt2][cnt1+1] == ReversiConst.REVERSI_STS_NONE) :
 				break
 
 		if (flg == 1) :
@@ -793,13 +793,13 @@ class Reversi:
 		cnt1 = x
 		cnt2 = y
 		while (cnt2 > 0) :
-			if (self.__mMasuSts[cnt2-1][cnt1] != ReversiConst.ReversiConst.REVERSI_STS_NONE and self.__mMasuSts[cnt2-1][cnt1] != color) :
+			if (self.__mMasuSts[cnt2-1][cnt1] != ReversiConst.REVERSI_STS_NONE and self.__mMasuSts[cnt2-1][cnt1] != color) :
 				# *** プレイヤー以外の色の駒があるなら ***
 				cnt2 -= 1
 			elif(self.__mMasuSts[cnt2-1][cnt1] == color) :
 				flg = 1
 				break
-			elif(self.__mMasuSts[cnt2-1][cnt1] == ReversiConst.ReversiConst.REVERSI_STS_NONE) :
+			elif(self.__mMasuSts[cnt2-1][cnt1] == ReversiConst.REVERSI_STS_NONE) :
 				break
 
 		if (flg == 1) :
@@ -814,13 +814,13 @@ class Reversi:
 		cnt1 = x
 		cnt2 = y
 		while (cnt2 < (self.__mMasuCnt-1)) :
-			if(self.__mMasuSts[cnt2+1][cnt1] != ReversiConst.ReversiConst.REVERSI_STS_NONE and self.__mMasuSts[cnt2+1][cnt1] != color) :
+			if(self.__mMasuSts[cnt2+1][cnt1] != ReversiConst.REVERSI_STS_NONE and self.__mMasuSts[cnt2+1][cnt1] != color) :
 				# *** プレイヤー以外の色の駒があるなら ***
 				cnt2 += 1
 			elif(self.__mMasuSts[cnt2+1][cnt1] == color) :
 				flg = 1
 				break
-			elif(self.__mMasuSts[cnt2+1][cnt1] == ReversiConst.ReversiConst.REVERSI_STS_NONE) :
+			elif(self.__mMasuSts[cnt2+1][cnt1] == ReversiConst.REVERSI_STS_NONE) :
 				break
 
 		if (flg == 1) :
@@ -835,14 +835,14 @@ class Reversi:
 		cnt1 = x
 		cnt2 = y
 		while (cnt2 > 0 and cnt1 > 0) :
-			if (self.__mMasuSts[cnt2-1][cnt1-1] != ReversiConst.ReversiConst.REVERSI_STS_NONE and self.__mMasuSts[cnt2-1][cnt1-1] != color) :
+			if (self.__mMasuSts[cnt2-1][cnt1-1] != ReversiConst.REVERSI_STS_NONE and self.__mMasuSts[cnt2-1][cnt1-1] != color) :
 				# *** プレイヤー以外の色の駒があるなら ***
 				cnt2 -= 1
 				cnt1 -= 1
 			elif(self.__mMasuSts[cnt2-1][cnt1-1] == color) :
 				flg = 1
 				break
-			elif(self.__mMasuSts[cnt2-1][cnt1-1] == ReversiConst.ReversiConst.REVERSI_STS_NONE) :
+			elif(self.__mMasuSts[cnt2-1][cnt1-1] == ReversiConst.REVERSI_STS_NONE) :
 				break
 
 		if (flg == 1) :
@@ -859,14 +859,14 @@ class Reversi:
 		cnt1 = x
 		cnt2 = y
 		while (cnt2 < (self.__mMasuCnt-1) and cnt1 > 0) :
-			if(self.__mMasuSts[cnt2+1][cnt1-1] != ReversiConst.ReversiConst.REVERSI_STS_NONE and self.__mMasuSts[cnt2+1][cnt1-1] != color) :
+			if(self.__mMasuSts[cnt2+1][cnt1-1] != ReversiConst.REVERSI_STS_NONE and self.__mMasuSts[cnt2+1][cnt1-1] != color) :
 				# *** プレイヤー以外の色の駒があるなら ***
 				cnt2 += 1
 				cnt1 -= 1
 			elif(self.__mMasuSts[cnt2+1][cnt1-1] == color) :
 				flg = 1
 				break
-			elif(self.__mMasuSts[cnt2+1][cnt1-1] == ReversiConst.ReversiConst.REVERSI_STS_NONE) :
+			elif(self.__mMasuSts[cnt2+1][cnt1-1] == ReversiConst.REVERSI_STS_NONE) :
 				break
 
 		if (flg == 1) :
@@ -883,14 +883,14 @@ class Reversi:
 		cnt1 = x
 		cnt2 = y
 		while (cnt2 > 0 and cnt1 < (self.__mMasuCnt-1)) :
-			if (self.__mMasuSts[cnt2-1][cnt1+1] != ReversiConst.ReversiConst.REVERSI_STS_NONE and self.__mMasuSts[cnt2-1][cnt1+1] != color) :
+			if (self.__mMasuSts[cnt2-1][cnt1+1] != ReversiConst.REVERSI_STS_NONE and self.__mMasuSts[cnt2-1][cnt1+1] != color) :
 				# *** プレイヤー以外の色の駒があるなら ***
 				cnt2 -= 1
 				cnt1 += 1
 			elif(self.__mMasuSts[cnt2-1][cnt1+1] == color) :
 				flg = 1
 				break
-			elif(self.__mMasuSts[cnt2-1][cnt1+1] == ReversiConst.ReversiConst.REVERSI_STS_NONE) :
+			elif(self.__mMasuSts[cnt2-1][cnt1+1] == ReversiConst.REVERSI_STS_NONE) :
 				break
 
 		if (flg == 1) :
@@ -907,14 +907,14 @@ class Reversi:
 		cnt1 = x
 		cnt2 = y
 		while (cnt2 < (self.__mMasuCnt-1) and cnt1 < (self.__mMasuCnt-1)) :
-			if (self.__mMasuSts[cnt2+1][cnt1+1] != ReversiConst.ReversiConst.REVERSI_STS_NONE and self.__mMasuSts[cnt2+1][cnt1+1] != color) :
+			if (self.__mMasuSts[cnt2+1][cnt1+1] != ReversiConst.REVERSI_STS_NONE and self.__mMasuSts[cnt2+1][cnt1+1] != color) :
 				# *** プレイヤー以外の色の駒があるなら ***
 				cnt2 += 1
 				cnt1 += 1
 			elif(self.__mMasuSts[cnt2+1][cnt1+1] == color) :
 				flg = 1
 				break
-			elif(self.__mMasuSts[cnt2+1][cnt1+1] == ReversiConst.ReversiConst.REVERSI_STS_NONE) :
+			elif(self.__mMasuSts[cnt2+1][cnt1+1] == ReversiConst.REVERSI_STS_NONE) :
 				break
 
 		if (flg == 1) :
@@ -996,7 +996,7 @@ class Reversi:
 	def getMasuStsEna(self, color, y, x):
 		ret = 0
 		if (self.checkPara(y,0,self.__mMasuCnt - 1) == 0 and self.checkPara(x,0,self.__mMasuCnt - 1) == 0):
-			if (color == ReversiConst.ReversiConst.REVERSI_STS_BLACK):
+			if (color == ReversiConst.REVERSI_STS_BLACK):
 				ret = self.__mMasuStsEnaB[y][x]
 			else:
 				ret = self.__mMasuStsEnaW[y][x]
@@ -1017,7 +1017,7 @@ class Reversi:
 	def getMasuStsCnt(self, color, y, x):
 		ret = -1
 		if (self.checkPara(y,0,self.__mMasuCnt - 1) == 0 and self.checkPara(x,0,self.__mMasuCnt - 1) == 0):
-			if(color == ReversiConst.ReversiConst.REVERSI_STS_BLACK):
+			if(color == ReversiConst.REVERSI_STS_BLACK):
 				ret = self.__mMasuStsCntB[y][x]
 			else:
 				ret = self.__mMasuStsCntW[y][x]
@@ -1053,9 +1053,9 @@ class Reversi:
 	############################################################################
 	def getGameEndSts(self):
 		ret = 1
-		if (self.getColorEna(ReversiConst.ReversiConst.REVERSI_STS_BLACK) == 0):
+		if (self.getColorEna(ReversiConst.REVERSI_STS_BLACK) == 0):
 			ret = 0
-		if (self.getColorEna(ReversiConst.ReversiConst.REVERSI_STS_WHITE) == 0):
+		if (self.getColorEna(ReversiConst.REVERSI_STS_WHITE) == 0):
 			ret = 0
 		return ret
 
@@ -1080,8 +1080,8 @@ class Reversi:
 
 			self.__mMasuSts[y][x] = color
 			self.revMasuSts(color,y,x)
-			self.makeMasuSts(ReversiConst.ReversiConst.REVERSI_STS_BLACK)
-			self.makeMasuSts(ReversiConst.ReversiConst.REVERSI_STS_WHITE)
+			self.makeMasuSts(ReversiConst.REVERSI_STS_BLACK)
+			self.makeMasuSts(ReversiConst.REVERSI_STS_WHITE)
 			# *** 履歴保存 ***
 			if (self.__mMasuHistCur < (self.__mMasuCntMax * self.__mMasuCntMax)):
 				self.__mMasuHist[self.__mMasuHistCur].setColor(color)
@@ -1146,7 +1146,7 @@ class Reversi:
 	def getPoint(self, color, num):
 		ret = None
 		if(self.checkPara(num,0,(self.__mMasuCnt * self.__mMasuCnt) - 1) == 0):
-			if(color == ReversiConst.ReversiConst.REVERSI_STS_BLACK):
+			if(color == ReversiConst.REVERSI_STS_BLACK):
 				ret = self.__mMasuPointB[num]
 			else:
 				ret = self.__mMasuPointW[num]
@@ -1164,7 +1164,7 @@ class Reversi:
 	############################################################################
 	def getPointCnt(self, color):
 		ret = 0
-		if(color == ReversiConst.ReversiConst.REVERSI_STS_BLACK):
+		if(color == ReversiConst.REVERSI_STS_BLACK):
 			ret = self.__mMasuPointCntB
 		else:
 			ret = self.__mMasuPointCntW
@@ -1182,7 +1182,7 @@ class Reversi:
 	############################################################################
 	def getBetCnt(self, color):
 		ret = 0
-		if (color == ReversiConst.ReversiConst.REVERSI_STS_BLACK):
+		if (color == ReversiConst.REVERSI_STS_BLACK):
 			ret = self.__mMasuBetCntB
 		else:
 			ret = self.__mMasuBetCntW
@@ -1244,9 +1244,9 @@ class Reversi:
 			while (loop < self.__mMasuCnt):
 				if (self.getMasuSts(y,loop) == color):
 					flg1 = 1
-				if (flg1 == 1 and self.getMasuSts(y,loop) == ReversiConst.ReversiConst.REVERSI_STS_NONE):
+				if (flg1 == 1 and self.getMasuSts(y,loop) == ReversiConst.REVERSI_STS_NONE):
 					break
-				if ((flg1 == 1) and (self.getMasuSts(y,loop) != color) and (self.getMasuSts(y,loop) != ReversiConst.ReversiConst.REVERSI_STS_NONE)):
+				if ((flg1 == 1) and (self.getMasuSts(y,loop) != color) and (self.getMasuSts(y,loop) != ReversiConst.REVERSI_STS_NONE)):
 					flg2 = 1
 				loop += 1
 
@@ -1260,9 +1260,9 @@ class Reversi:
 			while (loop < self.__mMasuCnt):
 				if (self.getMasuSts(loop,x) == color):
 					flg1 = 1
-				if (flg1 == 1 and self.getMasuSts(loop,x) == ReversiConst.ReversiConst.REVERSI_STS_NONE):
+				if (flg1 == 1 and self.getMasuSts(loop,x) == ReversiConst.REVERSI_STS_NONE):
 					break
-				if ((flg1 == 1) and (self.getMasuSts(loop,x) != color) and (self.getMasuSts(loop,x) != ReversiConst.ReversiConst.REVERSI_STS_NONE)):
+				if ((flg1 == 1) and (self.getMasuSts(loop,x) != color) and (self.getMasuSts(loop,x) != ReversiConst.REVERSI_STS_NONE)):
 					flg2 = 1
 				loop += 1
 
@@ -1276,9 +1276,9 @@ class Reversi:
 			while (loop < self.__mMasuCnt):
 				if (self.getMasuSts(loop,loop) == color):
 					flg1 = 1
-				if (flg1 == 1 and self.getMasuSts(loop,loop) == ReversiConst.ReversiConst.REVERSI_STS_NONE):
+				if (flg1 == 1 and self.getMasuSts(loop,loop) == ReversiConst.REVERSI_STS_NONE):
 					break
-				if ((flg1 == 1) and (self.getMasuSts(loop,loop) != color) and (self.getMasuSts(loop,loop) != ReversiConst.ReversiConst.REVERSI_STS_NONE)):
+				if ((flg1 == 1) and (self.getMasuSts(loop,loop) != color) and (self.getMasuSts(loop,loop) != ReversiConst.REVERSI_STS_NONE)):
 					flg2 = 1
 				loop += 1
 
@@ -1292,9 +1292,9 @@ class Reversi:
 			while (loop >= 0):
 				if (self.getMasuSts(y,loop) == color):
 					flg1 = 1
-				if (flg1 == 1 and self.getMasuSts(y,loop) == ReversiConst.ReversiConst.REVERSI_STS_NONE):
+				if (flg1 == 1 and self.getMasuSts(y,loop) == ReversiConst.REVERSI_STS_NONE):
 					break
-				if ((flg1 == 1) and (self.getMasuSts(y,loop) != color) and (self.getMasuSts(y,loop) != ReversiConst.ReversiConst.REVERSI_STS_NONE)):
+				if ((flg1 == 1) and (self.getMasuSts(y,loop) != color) and (self.getMasuSts(y,loop) != ReversiConst.REVERSI_STS_NONE)):
 					flg2 = 1
 				loop -= 1
 
@@ -1308,9 +1308,9 @@ class Reversi:
 			while (loop < self.__mMasuCnt):
 				if (self.getMasuSts(loop,x) == color):
 					flg1 = 1
-				if (flg1 == 1 and self.getMasuSts(loop,x) == ReversiConst.ReversiConst.REVERSI_STS_NONE):
+				if (flg1 == 1 and self.getMasuSts(loop,x) == ReversiConst.REVERSI_STS_NONE):
 					break
-				if ((flg1 == 1) and (self.getMasuSts(loop,x) != color) and (self.getMasuSts(loop,x) != ReversiConst.ReversiConst.REVERSI_STS_NONE)):
+				if ((flg1 == 1) and (self.getMasuSts(loop,x) != color) and (self.getMasuSts(loop,x) != ReversiConst.REVERSI_STS_NONE)):
 					flg2 = 1
 				loop += 1
 
@@ -1325,9 +1325,9 @@ class Reversi:
 			while (loop < self.__mMasuCnt):
 				if (self.getMasuSts(loop,loop2) == color):
 					flg1 = 1
-				if (flg1 == 1 and self.getMasuSts(loop,loop2) == ReversiConst.ReversiConst.REVERSI_STS_NONE):
+				if (flg1 == 1 and self.getMasuSts(loop,loop2) == ReversiConst.REVERSI_STS_NONE):
 					break
-				if ((flg1 == 1) and (self.getMasuSts(loop,loop2) != color) and (self.getMasuSts(loop,loop2) != ReversiConst.ReversiConst.REVERSI_STS_NONE)):
+				if ((flg1 == 1) and (self.getMasuSts(loop,loop2) != color) and (self.getMasuSts(loop,loop2) != ReversiConst.REVERSI_STS_NONE)):
 					flg2 = 1
 				loop += 1
 				loop2 -= 1
@@ -1342,9 +1342,9 @@ class Reversi:
 			while (loop >= 0):
 				if (self.getMasuSts(loop,x) == color):
 					flg1 = 1
-				if (flg1 == 1 and self.getMasuSts(loop,x) == ReversiConst.ReversiConst.REVERSI_STS_NONE):
+				if (flg1 == 1 and self.getMasuSts(loop,x) == ReversiConst.REVERSI_STS_NONE):
 					break
-				if ((flg1 == 1) and (self.getMasuSts(loop,x) != color) and (self.getMasuSts(loop,x) != ReversiConst.ReversiConst.REVERSI_STS_NONE)):
+				if ((flg1 == 1) and (self.getMasuSts(loop,x) != color) and (self.getMasuSts(loop,x) != ReversiConst.REVERSI_STS_NONE)):
 					flg2 = 1
 				loop -= 1
 
@@ -1358,9 +1358,9 @@ class Reversi:
 			while (loop < self.__mMasuCnt):
 				if (self.getMasuSts(y,loop) == color):
 					flg1 = 1
-				if (flg1 == 1 and self.getMasuSts(y,loop) == ReversiConst.ReversiConst.REVERSI_STS_NONE):
+				if (flg1 == 1 and self.getMasuSts(y,loop) == ReversiConst.REVERSI_STS_NONE):
 					break
-				if ((flg1 == 1) and (self.getMasuSts(y,loop) != color) and (self.getMasuSts(y,loop) != ReversiConst.ReversiConst.REVERSI_STS_NONE)):
+				if ((flg1 == 1) and (self.getMasuSts(y,loop) != color) and (self.getMasuSts(y,loop) != ReversiConst.REVERSI_STS_NONE)):
 					flg2 = 1
 				loop += 1
 
@@ -1375,9 +1375,9 @@ class Reversi:
 			while (loop >= 0):
 				if (self.getMasuSts(loop,loop2) == color):
 					flg1 = 1
-				if (flg1 == 1 and self.getMasuSts(loop,loop2) == ReversiConst.ReversiConst.REVERSI_STS_NONE):
+				if (flg1 == 1 and self.getMasuSts(loop,loop2) == ReversiConst.REVERSI_STS_NONE):
 					break
-				if ((flg1 == 1) and (self.getMasuSts(loop,loop2) != color) and (self.getMasuSts(loop,loop2) != ReversiConst.ReversiConst.REVERSI_STS_NONE)):
+				if ((flg1 == 1) and (self.getMasuSts(loop,loop2) != color) and (self.getMasuSts(loop,loop2) != ReversiConst.REVERSI_STS_NONE)):
 					flg2 = 1
 				loop -= 1
 				loop2 += 1
@@ -1392,9 +1392,9 @@ class Reversi:
 			while (loop >= 0):
 				if (self.getMasuSts(loop,x) == color):
 					flg1 = 1
-				if (flg1 == 1 and self.getMasuSts(loop,x) == ReversiConst.ReversiConst.REVERSI_STS_NONE):
+				if (flg1 == 1 and self.getMasuSts(loop,x) == ReversiConst.REVERSI_STS_NONE):
 					break
-				if ((flg1 == 1) and (self.getMasuSts(loop,x) != color) and (self.getMasuSts(loop,x) != ReversiConst.ReversiConst.REVERSI_STS_NONE)):
+				if ((flg1 == 1) and (self.getMasuSts(loop,x) != color) and (self.getMasuSts(loop,x) != ReversiConst.REVERSI_STS_NONE)):
 					flg2 = 1
 				loop -= 1
 
@@ -1408,9 +1408,9 @@ class Reversi:
 			while (loop >= 0):
 				if (self.getMasuSts(y,loop) == color):
 					flg1 = 1
-				if (flg1 == 1 and self.getMasuSts(y,loop) == ReversiConst.ReversiConst.REVERSI_STS_NONE):
+				if (flg1 == 1 and self.getMasuSts(y,loop) == ReversiConst.REVERSI_STS_NONE):
 					break
-				if ((flg1 == 1) and (self.getMasuSts(y,loop) != color) and (self.getMasuSts(y,loop) != ReversiConst.ReversiConst.REVERSI_STS_NONE)):
+				if ((flg1 == 1) and (self.getMasuSts(y,loop) != color) and (self.getMasuSts(y,loop) != ReversiConst.REVERSI_STS_NONE)):
 					flg2 = 1
 				loop -= 1
 
@@ -1425,9 +1425,9 @@ class Reversi:
 			while (loop >= 0):
 				if (self.getMasuSts(loop,loop2) == color):
 					flg1 = 1
-				if (flg1 == 1 and self.getMasuSts(loop,loop2) == ReversiConst.ReversiConst.REVERSI_STS_NONE):
+				if (flg1 == 1 and self.getMasuSts(loop,loop2) == ReversiConst.REVERSI_STS_NONE):
 					break
-				if ((flg1 == 1) and (self.getMasuSts(loop,loop2) != color) and (self.getMasuSts(loop,loop2) != ReversiConst.ReversiConst.REVERSI_STS_NONE)):
+				if ((flg1 == 1) and (self.getMasuSts(loop,loop2) != color) and (self.getMasuSts(loop,loop2) != ReversiConst.REVERSI_STS_NONE)):
 					flg2 = 1
 				loop -= 1
 				loop2 -= 1

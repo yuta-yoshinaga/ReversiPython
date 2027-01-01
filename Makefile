@@ -5,7 +5,7 @@ test:
 	$(PYTHON) scripts/run_tests.py
 
 test-harness:
-	$(PYTHON) -m unittest scripts/test_run_tests.py scripts/test_check_versions.py scripts/test_version_issue.py scripts/test_shared_page.py scripts/test_shared_page_update.py
+	$(PYTHON) -m unittest scripts/test_run_tests.py scripts/test_check_versions.py scripts/test_version_issue.py scripts/test_shared_page.py scripts/test_shared_page_update.py scripts/test_check_api_docs.py
 
 test-e2e:
 	$(PYTHON) -m unittest discover -s e2e -v
