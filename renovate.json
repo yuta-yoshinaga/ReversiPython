@@ -3,6 +3,21 @@
   "extends": ["github>yuta-yoshinaga/repo-standards", ":semanticCommits", ":semanticCommitTypeAll(chore)"],
   "baseBranchPatterns": ["develop"],
   "platformAutomerge": false,
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "Track the Doxygen release tag",
+      "managerFilePatterns": [
+        "/^\\.github\\/workflows\\/api-docs\\.yml$/"
+      ],
+      "matchStrings": [
+        "DOXYGEN_TAG:\\s*(?<currentValue>Release_\\d+_\\d+_\\d+)"
+      ],
+      "datasourceTemplate": "github-releases",
+      "depNameTemplate": "doxygen/doxygen",
+      "versioningTemplate": "regex:^Release_(?<major>\\d+)_(?<minor>\\d+)_(?<patch>\\d+)$"
+    }
+  ],
   "packageRules": [
     {
       "description": "Small library updates arrive as one PR and merge into develop once every check passes",
@@ -30,6 +45,16 @@
       "description": "version-watch.yml reports Python releases",
       "matchDepNames": ["python"],
       "enabled": false
+    },
+    {
+      "description": "Update the Doxygen release",
+      "matchDepNames": ["doxygen/doxygen"],
+      "groupName": "Doxygen",
+      "groupSlug": "doxygen",
+      "automerge": false,
+      "prBodyNotes": [
+        "Update DOXYGEN_SHA256 in .github/workflows/api-docs.yml by hand; otherwise Build API Docs fails."
+      ]
     }
   ]
 }
