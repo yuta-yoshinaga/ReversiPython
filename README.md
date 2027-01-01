@@ -96,6 +96,12 @@ Render では [render.yaml](render.yaml) の設定により、`master` に、サ
 
 4 色のリバーシには、[Java](https://github.com/yuta-yoshinaga/reversi4colorjava) と [PHP](https://github.com/yuta-yoshinaga/reversi4colorphp) の版があります。
 
+PC に入れて遊ぶアプリもあります。
+
+2 色: [Electron（Windows・Mac・Linux）](https://github.com/yuta-yoshinaga/electron_reversi) ／ [WPF（Windows）](https://github.com/yuta-yoshinaga/reversiwpf) ／ [Windows Forms（Windows）](https://github.com/yuta-yoshinaga/reversiform)
+
+4 色: [Electron（Windows・Mac・Linux）](https://github.com/yuta-yoshinaga/electron_reversi4color) ／ [WPF（Windows）](https://github.com/yuta-yoshinaga/reversi4colorwpf) ／ [Windows Forms（Windows）](https://github.com/yuta-yoshinaga/reversi4colorform)
+
 ## 開発
 
 開発用のライブラリは `python -m pip install -r requirements-dev.txt` で入れます。
