@@ -88,7 +88,7 @@ Render では [render.yaml](render.yaml) の設定により、`master` に、サ
 
 クラスの説明は [API ドキュメント](https://yuta-yoshinaga.github.io/ReversiPython/) で読めます。`develop` にマージするたびに更新されます。
 
-## ほかの言語の版
+## ほかの版
 
 同じリバーシを、ほかの言語でも作っています。
 
