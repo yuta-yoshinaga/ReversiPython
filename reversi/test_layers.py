@@ -14,9 +14,10 @@ def forbidden_imports(path, source=None):
     package = '.'.join(path.relative_to(ROOT.parent).parts[:-1])
     allowed_local = {
         'model': ('reversi.model',),
-        'usecase': ('reversi.model',),
-        'adapter': ('reversi.model', 'reversi.usecase'),
-    }.get(layer, ())
+        'usecase': ('reversi.model', 'reversi.usecase'),
+        'adapter': ('reversi.model', 'reversi.usecase', 'reversi.adapter'),
+    }[layer]
+    forbidden = {'django', 'http', 'urllib', 'reversiPython'} | (set() if layer == 'adapter' else {'json'})
     found = []
     for node in ast.walk(tree):
         if isinstance(node, ast.Import):
@@ -32,7 +33,7 @@ def forbidden_imports(path, source=None):
         else:
             continue
         for name in imported:
-            if name == 'django' or name.startswith('django.'):
+            if name.split('.')[0] in forbidden:
                 found.append(name)
             elif name == 'reversi' or name.startswith('reversi.'):
                 if not any(name == prefix or name.startswith(prefix + '.') for prefix in allowed_local):
@@ -60,7 +61,11 @@ class LayerTests(unittest.TestCase):
                 ('model', 'from ..views import frontController', 'reversi.views'),
                 ('usecase', 'from ..adapter.json_presenter import JsonPresenter', 'reversi.adapter.json_presenter'),
                 ('adapter', 'from .. import views', 'reversi.views'),
-                ('adapter', 'import django.http', 'django.http')):
+                ('adapter', 'import django.http', 'django.http'),
+                ('model', 'import json', 'json'),
+                ('usecase', 'import http.cookies', 'http.cookies'),
+                ('usecase', 'from reversiPython import settings', 'reversiPython'),
+                ('adapter', 'from urllib import parse', 'urllib')):
             with self.subTest(source=source):
                 self.assertIn(expected, forbidden_imports(ROOT / folder / 'x.py', source))
 

@@ -16,21 +16,30 @@ class InteractorTests(unittest.TestCase):
         self.presenter = Mock()
         self.interactor = Interactor(self.game, self.presenter)
 
+    def record(self, method):
+        """Make a method of the mock note the delegate and the setting that it sees."""
+        seen = []
+        getattr(self.game, method).side_effect = lambda *args: seen.append((self.game.mDelegate, self.game.mSetting))
+        return seen
+
     def test_reset_redraw_undo_and_play(self):
-        """Dispatch the four direct operations and clear delegate each time."""
+        """Dispatch the four direct operations with the presenter connected only meanwhile."""
         for method, args in (("reset", ()), ("redraw", ()), ("undo", ()), ("play", (2, 4))):
-            getattr(self.interactor, method)(*args)
-            getattr(self.game, method).assert_called_once_with(*args)
-            self.assertIsNone(self.game.mDelegate)
-            getattr(self.game, method).reset_mock()
+            with self.subTest(method=method):
+                seen = self.record(method)
+                getattr(self.interactor, method)(*args)
+                getattr(self.game, method).assert_called_once_with(*args)
+                self.assertEqual([delegate for delegate, _ in seen], [self.presenter])
+                self.assertIsNone(self.game.mDelegate)
+                getattr(self.game, method).reset_mock()
 
     def test_set_setting_uses_loaded_game_and_resets(self):
         """Apply settings to the existing game before resetting it."""
         setting = object()
+        seen = self.record('reset')
         self.interactor.set_setting(setting)
         self.assertIs(self.interactor.game, self.game)
-        self.assertIs(self.game.mSetting, setting)
-        self.game.reset.assert_called_once_with()
+        self.assertEqual(seen, [(self.presenter, setting)])
         self.assertIsNone(self.game.mDelegate)
 
     def test_set_setting_creates_missing_game(self):

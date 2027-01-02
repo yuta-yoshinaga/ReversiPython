@@ -10,7 +10,6 @@ from .adapter.json_presenter import JsonPresenter
 from .session_state import dump_play, load_play
 from .game_cookie import COOKIE_NAME, COOKIE_PATH, COOKIE_MAX_AGE, decode_game, encode_game
 from .setting_input import parse_int, parse_setting
-from .model import ReversiPlay
 
 
 def version(request):
@@ -48,6 +47,7 @@ def frontController(request):
         try:
             rvPlay = decode_game(request.COOKIES.get(COOKIE_NAME, ''))
         except ValueError:
+            # A new game here would answer for the lost one, so let the page start it with setSetting.
             if func in ('reversiPlay', 'reset', 'redraw', 'undo'):
                 return JsonResponse({'auth': '', 'callbacks': {}}, status=409)
             rvPlay = None

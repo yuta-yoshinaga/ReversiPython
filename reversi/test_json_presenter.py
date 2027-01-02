@@ -30,6 +30,14 @@ class JsonPresenterTests(unittest.TestCase):
         presenter.Moves('', False)
         self.assertEqual(presenter.response()['callbacks']['funcs'][0]['param2'], '')
 
+    def test_commands_keep_their_order(self):
+        """Number the commands from zero in the order of the calls."""
+        presenter = JsonPresenter()
+        presenter.Wait(2)
+        presenter.CurColMsg('black')
+        self.assertEqual(presenter.response()['callbacks']['funcs'], {
+            0: {'func': 'Wait', 'param1': 2}, 1: {'func': 'CurColMsg', 'param1': 'black'}})
+
     def test_empty_response(self):
         """Return the success envelope with empty funcs when no commands exist."""
         self.assertEqual(JsonPresenter().response(), {'auth': '[SUCCESS]', 'callbacks': {'funcs': {}}})
