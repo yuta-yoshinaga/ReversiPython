@@ -5,7 +5,6 @@ exclude = ["docs"]
 select = ["E9", "F"]
 
 [lint.per-file-ignores]
-"reversi/FrontController.py" = ["F401"]
 "reversi/admin.py" = ["F401"]
 "reversi/models.py" = ["F401"]
 "reversi/views.py" = ["F401"]

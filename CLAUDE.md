@@ -37,16 +37,17 @@ Outside development, settings require `SECRET_KEY` in the environment. Run Djang
 - `templates/reversi/index.html` loads the browser code in `static/reversi/js/`. The JavaScript posts commands to `/FrontController`.
 - `reversi/urls.py` routes `/FrontController` to `reversi/views.py:frontController`.
 - Invalid input to `/FrontController` returns HTTP 400.
-- `frontController` reads the session, then the `reversi-game` cookie, then starts a new game if neither has one; it attaches `reversi/FrontController.py:FrontController` and dispatches `setSetting`, `resume`, `reset`, `reversiPlay`, `redraw` or `undo`. Without a readable game, `reversiPlay`, `reset`, `redraw` and `undo` return 409 without saving a game; `resume` continues an unfinished game when mode, opponent strength, player color and board size match, applying changes to assist, speed and end animation.
-- `reversi/model/ReversiPlay.py` runs game actions. Its delegate calls collect drawing and UI callbacks in `FrontController`.
-- `views.py` returns those callbacks as JSON; the browser JavaScript executes them.
-- `reversi/model/` contains board, play, setting, and history logic. CPU search uses a fixed work budget, and ties are random.
+- `frontController` validates input, reads the session then the `reversi-game` cookie, and delegates game operations to `reversi/usecase/interactor.py:Interactor`. Without a readable game, `reversiPlay`, `reset`, `redraw` and `undo` return 409 without saving a game; `resume` continues an unfinished game when mode, opponent strength, player color and board size match, applying changes to assist, speed and end animation.
+- `reversi/model/ReversiPlay.py` runs game actions. `reversi/usecase/interactor.py` temporarily connects the presenter as its delegate.
+- `reversi/adapter/json_presenter.py` collects drawing and UI callbacks as JSON; the browser JavaScript executes them.
+- `reversi/model/` contains board, play, setting, and history logic, and uses only the Python standard library. CPU search uses a fixed work budget, and ties are random.
+- `reversi/usecase/` coordinates game operations using the model. `reversi/adapter/` builds page replies using the use case and model. HTTP, sessions, cookies, and input validation stay in `views.py`, `session_state.py`, `game_cookie.py`, `setting_input.py`, and `urls.py`.
 - `reversi/session_state.py` stores version 2 settings, colored moves, the board, and play flags as compact JSON; restore loads the board directly and rebuilds derived board data.
 - The agent safety hooks listed in `.claude/hooks/shared-hooks.manifest` are copies from [repo-standards](https://github.com/yuta-yoshinaga/repo-standards). Fix them there, not here. `scripts/shared-hooks.conf` names the commit; to move to another commit on its `main` branch, run `scripts/shared-hooks.sh sync <40-digit SHA>` and read the diff. CI job Hook Tests fails when a copy differs. Put checks that only this repository needs in a separate hook, such as `python-ruff-guard.sh`.
 
 ## Testing
 
-The six legacy print-based suites under `reversi/test/` are run by `./test.sh` through `scripts/run_tests.py`. Each case prints `OK` or `NG`; the runner checks failures, expected case counts, and unexpected test files. Update its expected-count table when adding cases. Run the harness tests after changing the runner. Statement coverage for `reversi/model` is about 78%, with a gate floor of 75% and a goal of 80%; `ReversiPlay.py` is the main low-coverage file. Print `OK` only after checking a condition. CPU move selection is random, so arrange board states directly in tests rather than relying on a chosen CPU move.
+The six legacy print-based suites under `reversi/test/` are run by `./test.sh` through `scripts/run_tests.py`. Each case prints `OK` or `NG`; the runner checks failures, expected case counts, and unexpected test files. Update its expected-count table when adding cases. Run the harness tests after changing the runner. Statement coverage for `reversi/model/`, `reversi/usecase/`, and `reversi/adapter/` is measured together, with a gate floor of 75% and a goal of 80%. Print `OK` only after checking a condition. CPU move selection is random, so arrange board states directly in tests rather than relying on a chosen CPU move.
 
 ## Self-review checklist
 
