@@ -50,7 +50,11 @@ jobs:
         with:
           python-version: '3.12'
       - run: python -m pip install -r requirements-e2e.txt
-      - run: python -m playwright install --with-deps chromium
+      - uses: yuta-yoshinaga/repo-standards/.github/actions/playwright@d2a82f2838898fae0a91ebdae99716e97d37ff03
+        with:
+          browser: chromium
+          directory: .
+          command: python -m playwright
       - run: python -m unittest discover -s e2e -v
 
   hook-tests:
