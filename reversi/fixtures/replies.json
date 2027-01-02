@@ -1,0 +1,42 @@
+{
+  "two players": {
+    "requests": 42,
+    "replies": "850222298687edae10ca3c4d5635fa1fc48281df5dcda39d9e4ef828c16795da"
+  },
+  "black against the easy CPU": {
+    "requests": 27,
+    "replies": "688fce0cae2d01e54f60ee47fe5b8241d2a0f53f6d1e7ea7f36413d8919f1cce"
+  },
+  "white against the easy CPU": {
+    "requests": 25,
+    "replies": "2236617c54231eb07a5243b40f203427fc672b5ec5db90b23dd01bc742b66322"
+  },
+  "black against the normal CPU": {
+    "requests": 25,
+    "replies": "3045e779c3028b2e37bffce3ef7990dc119e36256976883fbb1eb842dd25467d"
+  },
+  "white against the normal CPU": {
+    "requests": 24,
+    "replies": "3ae47856fb5c8f4ea42cc12fcdfeb84139b8e0ac4dfc705f4bcf874a51716ac4"
+  },
+  "black against the hard CPU": {
+    "requests": 24,
+    "replies": "04186a43dabce4eca66fb2d7136dbe3a0ff4f168736b8c73e093fc7e4503026e"
+  },
+  "white against the hard CPU": {
+    "requests": 24,
+    "replies": "0b53d73c5140d4564b706b18fb71bd009e82e185f9e5fc9354b8e892f824399d"
+  },
+  "black against the fair CPU": {
+    "requests": 26,
+    "replies": "8e00be57229c0160b16ffd43139478d2d5eaeba0c0a21b41391493358ba10394"
+  },
+  "white against the fair CPU": {
+    "requests": 25,
+    "replies": "4f3e4850ffe0dc14c895a7ecfb1a49784ce53a7fab2c01c8854287f061cd898a"
+  },
+  "without a game": {
+    "requests": 32,
+    "replies": "76bf94d15990855445e8b4b17b4593e7686c584de346d08a8611bf6d33698770"
+  }
+}

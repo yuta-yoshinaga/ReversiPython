@@ -29,7 +29,7 @@ The Makefile wraps these as `test`, `test-harness`, `lint`, `coverage`, and `hoo
 
 For development, set `DEBUG = True` in the git-ignored `reversiPython/local_settings.py` and start the server with `bash runserver.sh`.
 
-Outside development, settings require `SECRET_KEY` in the environment. Run Django application tests with `SECRET_KEY=test python manage.py test reversi`; run the model tests with `./test.sh`. `reversi/model/` needs no Django dependency.
+Outside development, settings require `SECRET_KEY` in the environment. Run Django application tests with `SECRET_KEY=test python manage.py test reversi` (`--parallel 6` is faster). `reversi/test_replies.py` plays nine games and the refused commands through the view, and compares the status, the cookie and the bytes of every reply with `reversi/fixtures/replies.json`; `UPDATE_REPLIES=1` records them again; run the model tests with `./test.sh`. `reversi/model/` needs no Django dependency.
 
 ## Architecture
 
