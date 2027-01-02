@@ -5,11 +5,11 @@ from django.shortcuts import render
 from django.http import Http404, HttpResponse
 from django.http.response import JsonResponse
 from django.conf import settings
-from .model import ReversiPlay
+from .usecase.interactor import Interactor
+from .adapter.json_presenter import JsonPresenter
 from .session_state import dump_play, load_play
 from .game_cookie import COOKIE_NAME, COOKIE_PATH, COOKIE_MAX_AGE, decode_game, encode_game
 from .setting_input import parse_int, parse_setting
-from . import FrontController
 
 
 def version(request):
@@ -29,9 +29,6 @@ def index_template(request):
 def frontController(request):
     if request.method != 'POST':
         raise Http404
-    frc = FrontController.FrontController()
-    resJson = {}
-    rvPlay = None
     func = request.POST.get('func')
     if func not in ('setSetting', 'resume', 'reset', 'reversiPlay', 'redraw', 'undo'):
         return JsonResponse({'auth': '', 'callbacks': {'funcs': {}}})
@@ -44,7 +41,6 @@ def frontController(request):
             move = parse_int(request.POST.get('y')), parse_int(request.POST.get('x'))
     except ValueError:
         return JsonResponse({'auth': '', 'callbacks': {}}, status=400)
-    found = True
     try:
         rvPlay = load_play(request.session.get('rvPlay'))
     except ValueError:
@@ -54,34 +50,24 @@ def frontController(request):
             # A new game here would answer for the lost one, so let the page start it with setSetting.
             if func in ('reversiPlay', 'reset', 'redraw', 'undo'):
                 return JsonResponse({'auth': '', 'callbacks': {}}, status=409)
-            rvPlay = ReversiPlay.ReversiPlay()
-            found = False
-    # コールバック登録
-    rvPlay.mDelegate = frc
-
-    if func == 'setSetting' or (func == 'resume' and not (found and rvPlay.canContinue(setting))):
-        rvPlay.mSetting = setting
-        rvPlay.reset()
-        resJson['auth'] = '[SUCCESS]'
-    elif (func == 'reset'):
-        rvPlay.reset()
-        resJson['auth'] = '[SUCCESS]'
-    elif (func == 'reversiPlay'):
-        rvPlay.play(*move)
-        resJson['auth'] = '[SUCCESS]'
-    elif func == 'resume' or func == 'redraw':
-        if func == 'resume':
-            rvPlay.mSetting = setting
-            rvPlay.setSpeedIntervals()
-        rvPlay.redraw()
-        resJson['auth'] = '[SUCCESS]'
+            rvPlay = None
+    presenter = JsonPresenter()
+    interactor = Interactor(rvPlay, presenter)
+    if func == 'setSetting':
+        interactor.set_setting(setting)
+    elif func == 'resume':
+        interactor.resume(setting)
+    elif func == 'reset':
+        interactor.reset()
+    elif func == 'reversiPlay':
+        interactor.play(*move)
+    elif func == 'redraw':
+        interactor.redraw()
     elif func == 'undo':
-        rvPlay.undo()
-        resJson['auth'] = '[SUCCESS]'
-
-    resJson['callbacks'] = frc.callbacks
+        interactor.undo()
+    rvPlay = interactor.game
+    response = JsonResponse(presenter.response())
     request.session['rvPlay'] = dump_play(rvPlay)
-    response = JsonResponse(resJson)
     if rvPlay.ended():
         response.delete_cookie(COOKIE_NAME, path=COOKIE_PATH, samesite='Lax')
     else:

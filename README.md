@@ -77,7 +77,9 @@ Render では [render.yaml](render.yaml) の設定により、`master` に、サ
 | 場所 | 役割 |
 |---|---|
 | `reversi/model/` | ルール、CPU の思考、着手の履歴。標準ライブラリだけで動き、Django に依存しません |
-| `reversi/views.py` | `/FrontController` の処理 |
+| `reversi/views.py` | `/FrontController` の HTTP 処理 |
+| `reversi/usecase/` | 対局操作の調整 |
+| `reversi/adapter/` | ページ向け JSON コールバック |
 | `reversi/session_state.py` | 対局と JSON の相互変換 |
 | `templates/reversi/index.html` | 画面テンプレート |
 | `static/reversi/{js,css,images,fonts}/` | reversigo と共通の画面素材。直接編集せず `scripts/shared-page.sh sync <tag>` で同期 |

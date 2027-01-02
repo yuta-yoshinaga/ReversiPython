@@ -100,7 +100,21 @@ def main(argv=None):
             futures = [pool.submit(run_module, name, temp_path / "pycache", args.timeout, args.coverage)
                        for name in modules]
             results = [future.result() for future in futures]
+        coverage_test = None
+        if args.coverage and (ROOT / "reversi" / "test_interactor.py").is_file():
+            env = os.environ.copy()
+            env["COVERAGE_FILE"] = str(temp_path / ".coverage")
+            command = [sys.executable, "-m", "coverage", "run", "--parallel-mode",
+                       "--source=reversi.model,reversi.usecase,reversi.adapter", "-m", "unittest",
+                       "reversi.test_interactor", "reversi.test_json_presenter", "reversi.test_layers"]
+            coverage_test = subprocess.run(command, cwd=str(ROOT), env=env, text=True,
+                                           stdout=subprocess.PIPE, stderr=subprocess.PIPE)
         failed = False
+        if coverage_test is not None and coverage_test.returncode:
+            failed = True
+            print("FAIL layer unit tests under coverage")
+            print(coverage_test.stdout.rstrip())
+            print(coverage_test.stderr.rstrip())
         for result in results:
             module, rc, stdout, stderr, reason, ng_lines, count = result
             if reason:

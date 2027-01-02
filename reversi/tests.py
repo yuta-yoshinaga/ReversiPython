@@ -12,7 +12,7 @@ from unittest import mock
 from django.test import TestCase, override_settings
 from django.test.client import Client
 
-from . import FrontController
+from .adapter.json_presenter import JsonPresenter
 from .model import ReversiPlay, ReversiSetting
 from .game_cookie import decode_game
 from .session_state import dump_play, load_play
@@ -58,16 +58,16 @@ class SessionStateTests(TestCase):
         setting.mMasuCnt = 6
         play.mSetting = setting
         play.reset()
-        recorder = FrontController.FrontController()
+        recorder = JsonPresenter()
         play.mDelegate = recorder
 
         self.assertTrue(play.canContinue(setting))
         self.assertFalse(play.ended())
         play.play(1, 3)
-        names = [event['func'] for event in recorder.callbacks['funcs'].values()]
+        names = [event['func'] for event in recorder.response()['callbacks']['funcs'].values()]
         self.assertIn('LastMove', names)
         self.assertEqual(names[-1], 'Moves')
-        emitted = list(recorder.callbacks['funcs'].values())
+        emitted = list(recorder.response()['callbacks']['funcs'].values())
         last_move = next(event for event in emitted if event['func'] == 'LastMove')
         self.assertEqual((last_move['param1'], last_move['param2']), (1, 3))
         self.assertEqual(emitted[-1]['param1'], '1d2')
@@ -118,7 +118,7 @@ class SessionStateTests(TestCase):
             setting.mMasuCnt = 6
             play.mSetting = setting
             play.reset()
-            recorder = FrontController.FrontController()
+            recorder = JsonPresenter()
             play.mDelegate = recorder
             if undone:
                 random.seed(23)
@@ -126,10 +126,10 @@ class SessionStateTests(TestCase):
                 play.undo()
                 self.assertTrue(play.undone)
             play.reversiPlayEnd()
-            result = next(event for event in recorder.callbacks['funcs'].values()
+            result = next(event for event in recorder.response()['callbacks']['funcs'].values()
                           if event['func'] == 'GameResult')
             self.assertEqual((result['param2'], result['param3']), expected)
-            message = next(event for event in recorder.callbacks['funcs'].values()
+            message = next(event for event in recorder.response()['callbacks']['funcs'].values()
                            if event['func'] == 'ViewMsgDlg')['param2']
             self.assertEqual('戦績には数えません' in message, undone)
 
@@ -141,10 +141,10 @@ class SessionStateTests(TestCase):
         setting.mMasuCnt = 6
         play.mSetting = setting
         play.reset()
-        recorder = FrontController.FrontController()
+        recorder = JsonPresenter()
         play.mDelegate = recorder
         play.reversiPlayEnd()
-        last_move = [event for event in recorder.callbacks['funcs'].values()
+        last_move = [event for event in recorder.response()['callbacks']['funcs'].values()
                      if event['func'] == 'LastMove'][-1]
         self.assertEqual((last_move['param1'], last_move['param2']), (-1, -1))
 
@@ -157,11 +157,11 @@ class SessionStateTests(TestCase):
         setting.mMasuCnt = 6
         play.mSetting = setting
         play.reset()
-        recorder = FrontController.FrontController()
+        recorder = JsonPresenter()
         play.mDelegate = recorder
         self.assertEqual(len(play.moves()), 1)
         play.sendMoves()
-        moves_event = next(event for event in recorder.callbacks['funcs'].values()
+        moves_event = next(event for event in recorder.response()['callbacks']['funcs'].values()
                            if event['func'] == 'Moves')
         self.assertEqual(moves_event['param2'], '')
         play.undo()
@@ -229,16 +229,16 @@ class SessionStateTests(TestCase):
         play.mSetting.mMode = 1
         play.mSetting.mMasuCnt = 6
         play.reset()
-        recorder = FrontController.FrontController()
+        recorder = JsonPresenter()
         play.mDelegate = recorder
         play.mReversi.setMasuStsForcibly(1, 0, 0)
         play.mGameEndSts = 1
         play.reversiPlayEnd()
         before = ([row[:6] for row in play.mReversi.getmMasuSts()[:6]], play.moves(), play.mGameEndSts)
-        recorder.callbacks['funcs'].clear()
+        recorder.response()['callbacks']['funcs'].clear()
         play.undo()
         self.assertEqual(([row[:6] for row in play.mReversi.getmMasuSts()[:6]], play.moves(), play.mGameEndSts), before)
-        events = list(recorder.callbacks['funcs'].values())
+        events = list(recorder.response()['callbacks']['funcs'].values())
         self.assertTrue(any(event['func'] == 'GameResult' for event in events))
         moves_event = next(event for event in events if event['func'] == 'Moves')
         self.assertEqual(moves_event['param2'], '')
@@ -263,7 +263,7 @@ class SessionStateTests(TestCase):
         setting.mEndAnim = end_anim
         play.mSetting = setting
         play.reset()
-        recorder = FrontController.FrontController()
+        recorder = JsonPresenter()
         play.mDelegate = recorder
         game = play.mReversi
         while game.getGameEndSts() == 0:
@@ -279,7 +279,7 @@ class SessionStateTests(TestCase):
                 play = load_play(json.loads(json.dumps(dump_play(play))))
                 play.mDelegate = recorder
                 game = play.mReversi
-        return list(recorder.callbacks['funcs'].values())
+        return list(recorder.response()['callbacks']['funcs'].values())
 
     def test_two_player_events_match_after_round_trips_and_followup_actions(self):
         for size in (6, 7, 8):
@@ -294,7 +294,7 @@ class SessionStateTests(TestCase):
         play.mSetting.mMasuCnt = size
         play.mSetting.mEndAnim = size % 2
         play.reset()
-        recorder = FrontController.FrontController()
+        recorder = JsonPresenter()
         play.mDelegate = recorder
         game = play.mReversi
         undo_at = size * size // 2
@@ -320,7 +320,7 @@ class SessionStateTests(TestCase):
         play.undo()
         play.reset()
         play.redraw()
-        return list(recorder.callbacks['funcs'].values())
+        return list(recorder.response()['callbacks']['funcs'].values())
 
     def test_rejects_corrupt_state(self):
         play = ReversiPlay.ReversiPlay()
@@ -358,7 +358,7 @@ class SessionStateTests(TestCase):
         with self.assertRaises(ValueError):
             dump_play(play)
         play.mGameEndSts = 0
-        play.mDelegate = FrontController.FrontController()
+        play.mDelegate = JsonPresenter()
         self.assertIsNone(load_play(json.loads(json.dumps(dump_play(play)))).mDelegate)
 
     def test_view_restores_board_and_discards_invalid_or_legacy_state(self):
@@ -639,15 +639,15 @@ class SessionStateTests(TestCase):
                     setting.mMode, setting.mMasuCnt, setting.mGameSpd = 1, size, speed
                     setting.mEndDrawInterVal = 100
                     play.mSetting = setting
-                    recorder = FrontController.FrontController()
+                    recorder = JsonPresenter()
                     play.mDelegate = recorder
                     play.reset()
                     for i in range(size * size):
                         play.mReversi.setMasuStsForcibly(1, i // size, i % size)
-                    recorder = FrontController.FrontController()
+                    recorder = JsonPresenter()
                     play.mDelegate = recorder
                     play.reversiPlayEnd()
-                    total = sum(event['param1'] for event in recorder.callbacks['funcs'].values()
+                    total = sum(event['param1'] for event in recorder.response()['callbacks']['funcs'].values()
                                  if event['func'] == 'Wait')
                     self.assertGreater(total, setting.mEndInterVal)
                     self.assertLessEqual(total, limit + setting.mEndInterVal)
