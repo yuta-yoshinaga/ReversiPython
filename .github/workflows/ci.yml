@@ -11,7 +11,8 @@ permissions:
 
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: ${{ github.ref != 'refs/heads/master' }}
+  # develop must finish: only there, every test runs for every change.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   shared-page:
@@ -30,15 +31,22 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+      - id: changes
+        uses: yuta-yoshinaga/repo-standards/.github/actions/changes@b65de99a6d6b4763862b7748c5eb4a700201ae83
+      - if: steps.changes.outputs.product != 'false'
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.12'
-      - run: python -m pip install -r requirements.txt
-      - run: python manage.py check
+      - if: steps.changes.outputs.product != 'false'
+        run: python -m pip install -r requirements.txt
+      - if: steps.changes.outputs.product != 'false'
+        run: python manage.py check
         env:
           DJANGO_SETTINGS_MODULE: reversiPython.settings
-      - run: python manage.py test reversi
-      - run: scripts/smoke-app.sh
+      - if: steps.changes.outputs.product != 'false'
+        run: python manage.py test reversi
+      - if: steps.changes.outputs.product != 'false'
+        run: scripts/smoke-app.sh
 
   browser-tests:
     name: Browser Tests
@@ -46,16 +54,22 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+      - id: changes
+        uses: yuta-yoshinaga/repo-standards/.github/actions/changes@b65de99a6d6b4763862b7748c5eb4a700201ae83
+      - if: steps.changes.outputs.product != 'false'
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.12'
-      - run: python -m pip install -r requirements-e2e.txt
-      - uses: yuta-yoshinaga/repo-standards/.github/actions/playwright@d2a82f2838898fae0a91ebdae99716e97d37ff03
+      - if: steps.changes.outputs.product != 'false'
+        run: python -m pip install -r requirements-e2e.txt
+      - if: steps.changes.outputs.product != 'false'
+        uses: yuta-yoshinaga/repo-standards/.github/actions/playwright@d2a82f2838898fae0a91ebdae99716e97d37ff03
         with:
           browser: chromium
           directory: .
           command: python -m playwright
-      - run: python -m unittest discover -s e2e -v
+      - if: steps.changes.outputs.product != 'false'
+        run: python -m unittest discover -s e2e -v
 
   hook-tests:
     name: Hook Tests
@@ -123,11 +137,15 @@ jobs:
         python-version: ['3.12', '3.14']
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+      - id: changes
+        uses: yuta-yoshinaga/repo-standards/.github/actions/changes@b65de99a6d6b4763862b7748c5eb4a700201ae83
+      - if: steps.changes.outputs.product != 'false'
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: ${{ matrix.python-version }}
-      - if: matrix.python-version == '3.12'
+      - if: matrix.python-version == '3.12' && steps.changes.outputs.product != 'false'
         run: python -m pip install -r requirements-dev.txt
-      - run: ./test.sh
-      - if: matrix.python-version == '3.12'
+      - if: steps.changes.outputs.product != 'false'
+        run: ./test.sh
+      - if: matrix.python-version == '3.12' && steps.changes.outputs.product != 'false'
         run: python scripts/run_tests.py --coverage
