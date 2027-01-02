@@ -122,6 +122,16 @@ PC に入れて遊ぶアプリもあります。
 
 依存関係と画面の更新は自動で Pull Request になります。ライブラリの小さな更新は CI が通れば自動でマージされ、ほかは人がマージします。詳しくは [CLAUDE.md](CLAUDE.md) を見てください。
 
+## コントリビューション
+
+コントリビューション歓迎です！手順は [CONTRIBUTING.md](CONTRIBUTING.md) を参照してください。
+
+1. Fork する
+2. `develop` からブランチを作る (`git switch -c feat/amazing-feature`)
+3. コミットする (`git commit -m 'feat: add amazing feature'`)
+4. push する (`git push origin feat/amazing-feature`)
+5. `develop` へ Pull Request を送る
+
 ## ライセンス
 
 [MIT](LICENSE)
